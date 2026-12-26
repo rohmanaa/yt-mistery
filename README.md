@@ -19,7 +19,7 @@ engine/            Mesin bersama (tidak bergantung pada episode)
 episodes/
   ep01/            Rivermist Hotel: env/, props/
   ep02/, ep03/     Abandoned Village, Train Station (belum diproduksi)
-characters/        profil permanen Ari dan Lina (lihat CHARACTERS.md)
+characters/        profil permanen Ari dan Lina (lihat docs/characters/CHARACTER_BIBLE.md)
 story/             lore dan aturan seri
 app/               pratinjau: main.js, scenes.js, stages/ (karakter, uji animasi, properti)
 tests/ css/ references/ renders/ audio/
