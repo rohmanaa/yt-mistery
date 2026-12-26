@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 
-const { createVoxelCharacter } = await import('../js/characters.js');
-const { AnimationController, ACTIONS } = await import('../js/anim/AnimationController.js');
+const { createVoxelCharacter } = await import('../engine/character/builder.js');
+const { AnimationController, ACTIONS } = await import('../engine/animation/AnimationController.js');
 const NAMES = ['ari', 'lina', 'attendant'];
 const make = (name) => new AnimationController(createVoxelCharacter(name));
 const run = (a, seconds, fps = 60, each) => { for (let i = 0; i < Math.round(seconds * fps); i++) { a.update(1 / fps); each?.(i / fps); } };

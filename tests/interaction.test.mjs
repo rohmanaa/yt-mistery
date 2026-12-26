@@ -3,9 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 
-const { createVoxelCharacter } = await import('../js/characters.js');
-const { AnimationController } = await import('../js/anim/AnimationController.js');
-const { buildLab } = await import('../js/env/lab.js');
+const { createVoxelCharacter } = await import('../engine/character/builder.js');
+const { AnimationController } = await import('../engine/animation/AnimationController.js');
+const { buildLab } = await import('../app/stages/lab.js');
 const NAMES = ['ari', 'lina', 'attendant'];
 const V = (...a) => new THREE.Vector3(...a);
 

@@ -3,9 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 
-const { createVoxelCharacter } = await import('../js/characters.js');
-const { JOINTS, ANKLE_HEIGHT, HIP_HEIGHT } = await import('../js/anim/RigBuilder.js');
-const { JointController, Pose, solveLeg, solveArm } = await import('../js/anim/JointController.js');
+const { createVoxelCharacter } = await import('../engine/character/builder.js');
+const { JOINTS, ANKLE_HEIGHT, HIP_HEIGHT } = await import('../engine/character/RigBuilder.js');
+const { JointController, Pose, solveLeg, solveArm } = await import('../engine/animation/JointController.js');
 const NAMES = ['ari', 'lina', 'attendant'];
 const world = (o) => o.getWorldPosition(new THREE.Vector3());
 

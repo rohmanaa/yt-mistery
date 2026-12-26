@@ -28,7 +28,7 @@ Belum ada aset berstatus `Lolos`.
 | CH-02 | Lina | A, B | jaket merah lengan putih, tas selempang, buku catatan, pena | Menunggu |
 | CH-03 | Petugas Hotel | A, B | seragam merah marun, detail emas, topi | Menunggu |
 
-**Detail V2 (js/details.js):** rambut berlapis, mata beriris, 9 bentuk mulut, alis bertekuk, detail pakaian, sepatu, dan perlengkapan. Ukuran pivot dan tinggi badan tetap (selisih kotak pembatas ±1% dari tambalan detail permukaan). Lina memegang pena biru sesuai Sheet.
+**Detail V2 (engine/character/details.js):** rambut berlapis, mata beriris, 9 bentuk mulut, alis bertekuk, detail pakaian, sepatu, dan perlengkapan. Ukuran pivot dan tinggi badan tetap (selisih kotak pembatas ±1% dari tambalan detail permukaan). Lina memegang pena biru sesuai Sheet.
 
 ## Ekspresi (pilih di menu pratinjau)
 | Karakter | Ekspresi | Status |
@@ -39,9 +39,9 @@ Belum ada aset berstatus `Lolos`.
 
 **Polish akhir karakter (V3):** lapisan rambut, detail mata/alis/mulut, Yakin dan Tenang terpejam, hoodie dan gesper Ari, tas Lina diturunkan agar terlihat, emblem dan pita emas topi, insignia dan epaulet. Ukuran dasar, pivot, dan lingkungan tidak berubah.
 
-**Expression System V3 (js/expression.js):** alis, kelopak, arah mata, mulut, pose kepala, dan bahasa tubuh diinterpolasi; kedip dan lirikan saat diam. API: setExpression, transitionExpression, setEyeDirection, setEyebrows, setMouth, setHeadPose. Lembar pembanding: renders/expressions-v3.png.
+**Expression System V3 (engine/character/expression.js):** alis, kelopak, arah mata, mulut, pose kepala, dan bahasa tubuh diinterpolasi; kedip dan lirikan saat diam. API: setExpression, transitionExpression, setEyeDirection, setEyebrows, setMouth, setHeadPose. Lembar pembanding: renders/expressions-v3.png.
 
-**Hair V4 (js/hair.js):** rambut voxel berlapis dengan volume di atas, belakang, samping, dan poni. Render: renders/hair-v4.png.
+**Hair V4 (engine/character/hair.js):** rambut voxel berlapis dengan volume di atas, belakang, samping, dan poni. Render: renders/hair-v4.png.
 
 **Rambut Lina dirampingkan:** satu lapis tipis di mahkota, belakang, dan samping; panjang sebahu dan poni tetap.
 
@@ -93,6 +93,6 @@ Penempatan Lina, Petugas, dan properti per adegan adalah usulan; storyboard tida
 ## Gerbang produksi
 Produksi adegan final dimulai hanya setelah semua baris CH, EN, PR, dan ekspresi berstatus `Lolos`.
 
-**Animation Overhaul V4 (js/anim/):** 16 state dengan prioritas dan transisi, penanaman kaki (IK), lari dengan percepatan, kaget 4 fase, gemetar 3 tingkat, gerak sekunder ransel/tas. Tes: `npm test`. Status: Menunggu.
+**Animation Overhaul V4 (engine/animation/):** 16 state dengan prioritas dan transisi, penanaman kaki (IK), lari dengan percepatan, kaget 4 fase, gemetar 3 tingkat, gerak sekunder ransel/tas. Tes: `npm test`. Status: Menunggu.
 
 **Interaksi V4:** buka/tutup pintu (dorong/tarik, tangan mengunci ke gagang), ambil benda, senter mengikuti sasaran; lokasi "Uji animasi".
