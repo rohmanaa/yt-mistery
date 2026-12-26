@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { EXPRESSIONS } from './characters.js';
 
 // Arah lengan kanan dari bahu ke dagu (pose "berpikir").
-const CHIN = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(1.33, -0.05, 1.5).normalize()));
+const CHIN = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(1.62, 0.22, 1.5).normalize()));
 
 export const ACTIONS = {
   ari: ['idle', 'jalan', 'lari', 'kiri', 'kanan', 'melihat sekitar', 'angkat senter', 'buka pintu', 'kaget'],

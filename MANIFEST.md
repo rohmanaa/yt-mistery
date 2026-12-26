@@ -28,7 +28,7 @@ Belum ada aset berstatus `Lolos`.
 | CH-02 | Lina | A, B | jaket merah lengan putih, tas selempang, buku catatan, pena | Menunggu |
 | CH-03 | Petugas Hotel | A, B | seragam merah marun, detail emas, topi | Menunggu |
 
-**Detail V2 (js/details.js):** rambut berlapis, mata beriris, 9 bentuk mulut, alis bertekuk, detail pakaian, sepatu, dan perlengkapan. Ukuran pivot dan tinggi badan tetap (selisih kotak pembatas ±1% dari tambalan detail permukaan). Lina kini memegang pensil, bukan pena.
+**Detail V2 (js/details.js):** rambut berlapis, mata beriris, 9 bentuk mulut, alis bertekuk, detail pakaian, sepatu, dan perlengkapan. Ukuran pivot dan tinggi badan tetap (selisih kotak pembatas ±1% dari tambalan detail permukaan). Lina memegang pena biru sesuai Sheet.
 
 ## Ekspresi (pilih di menu pratinjau)
 | Karakter | Ekspresi | Status |
@@ -36,6 +36,8 @@ Belum ada aset berstatus `Lolos`.
 | Ari | netral, penasaran, kaget, serius, berpikir, yakin, takut, bingung | Menunggu |
 | Lina | netral, berpikir, khawatir, yakin, waspada, kaget, tersenyum | Menunggu |
 | Petugas | netral, ramah, menyelidik, misterius, senyum tipis, menatap, bingung, tenang | Menunggu |
+
+**Polish akhir karakter (V3):** lapisan rambut, detail mata/alis/mulut, Yakin dan Tenang terpejam, hoodie dan gesper Ari, tas Lina diturunkan agar terlihat, emblem dan pita emas topi, insignia dan epaulet. Ukuran dasar, pivot, dan lingkungan tidak berubah.
 
 ## Lingkungan
 | ID | Lokasi | Ref | Status |

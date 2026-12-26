@@ -22,16 +22,18 @@ export function addStitches(parent, x, y, z, length, c, vertical = false, step =
   for (let t = -length / 2; t <= length / 2; t += step) add(parent, vertical ? 0.035 : 0.1, vertical ? 0.1 : 0.035, 0.02, c, x + (vertical ? 0 : t), y + (vertical ? t : 0), z);
 }
 
+const brass = () => flat(0xd9a32c, 0.42, 0.25); // emas seragam, tetap terbaca saat redup
+
 // ---------- Wajah ----------
 export const FACE_STYLES = {
   penasaran: { mouth: 'kecil', brow: 0.05 }, kaget: { mouth: 'terbuka' }, takut: { mouth: 'lebar', brow: -0.07 }, bingung: { mouth: 'miring' },
-  serius: { mouth: 'datar', brow: 0.07 }, berpikir: { mouth: 'miring' }, yakin: { mouth: 'seringai', brow: 0.05 }, waspada: { mouth: 'kecil', brow: 0.05 },
-  khawatir: { mouth: 'cemberut', brow: -0.08 }, tersenyum: { mouth: 'senyum', closed: true }, ramah: { mouth: 'senyum' }, 'senyum tipis': { mouth: 'seringai' },
-  menatap: { mouth: 'datar' }, menyelidik: { mouth: 'miring', brow: 0.06 }, tenang: { mouth: 'kecil' }, misterius: { mouth: 'seringai', brow: 0.04 },
+  serius: { mouth: 'datar', brow: 0.07 }, berpikir: { mouth: 'miring' }, yakin: { mouth: 'senyum', closed: 'closed' }, waspada: { mouth: 'kecil', brow: 0.05 },
+  khawatir: { mouth: 'cemberut', brow: -0.08 }, tersenyum: { mouth: 'senyum', closed: 'closed' }, ramah: { mouth: 'senyum' }, 'senyum tipis': { mouth: 'seringai' },
+  menatap: { mouth: 'datar' }, menyelidik: { mouth: 'miring', brow: 0.06 }, tenang: { mouth: 'kecil', closed: 'calm' }, misterius: { mouth: 'seringai', brow: 0.04 },
 };
 const MOUTHS = {
-  datar: [[0, 0, 0.6, 0.12]],
-  kecil: [[0, 0, 0.34, 0.12]],
+  datar: [[0, 0, 0.6, 0.12], [0, -0.11, 0.34, 0.07, 0xc98470]],
+  kecil: [[0, 0, 0.34, 0.12], [0, -0.11, 0.2, 0.07, 0xc98470]],
   senyum: [[0, -0.07, 0.56, 0.11], [-0.36, 0.03, 0.17, 0.11], [0.36, 0.03, 0.17, 0.11]],
   seringai: [[-0.06, 0, 0.46, 0.11], [0.25, 0.08, 0.18, 0.11]],
   cemberut: [[0, 0.04, 0.42, 0.11], [-0.28, -0.06, 0.16, 0.11], [0.28, -0.06, 0.16, 0.11]],
@@ -51,13 +53,18 @@ export function createFace(head, c, skin) {
     add(pupil, 0.3, 0.46, 0.02, iris, -side * 0.1, 0, 0.03);
     add(pupil, 0.18, 0.28, 0.02, 0x120a08, -side * 0.1, -0.03, 0.045);
     add(pupil, 0.08, 0.08, 0.02, 0xffffff, -side * 0.1 - 0.05, 0.12, 0.06);
-    add(open, 0.6, 0.07, 0.04, 0x2a1a16, 0, 0.25, 0.03); // kelopak atas
+    add(open, 0.62, 0.09, 0.05, 0x2a1a16, 0, 0.26, 0.035); // kelopak atas
+    add(open, 0.55, 0.035, 0.03, 0xb9785c, 0, -0.25, 0.02); // garis kelopak bawah
+    add(pupil, 0.045, 0.045, 0.02, 0xffffff, -side * 0.1 + 0.06, -0.12, 0.062); // kilau kedua
     for (const [px, py] of [[-0.19, -0.05], [0, 0.06], [0.19, -0.05]]) add(closed, 0.2, 0.11, 0.05, 0x2a1a16, px, py, 0);
-    closed.visible = false;
-    eye.userData = { open, closed };
+    const calm = group(eye, 0, 0, 0); // terpejam tenang (garis datar)
+    add(calm, 0.56, 0.1, 0.05, 0x2a1a16, 0, -0.02, 0); add(calm, 0.12, 0.07, 0.05, 0x2a1a16, side * 0.3, -0.08, 0);
+    closed.visible = calm.visible = false;
+    eye.userData = { open, closed, calm };
     face.eyes.push(eye); face.pupils.push(pupil);
     const brow = group(head, x, 1.68, 1.23);
-    add(brow, 0.46, 0.14, 0.08, c.hair, -side * 0.11, 0, 0);
+    add(brow, 0.46, 0.15, 0.08, c.hair, -side * 0.11, 0, 0);
+    add(brow, 0.24, 0.05, 0.085, shade(c.hair, 1.5), -side * 0.18, 0.05, 0);
     const tip = group(brow, 0, 0, 0);
     add(tip, 0.26, 0.13, 0.08, c.hair, side * 0.23, 0, 0);
     brow.userData.tip = tip;
@@ -95,27 +102,48 @@ export function addHairLayers(head, c) {
     tile(s * 1.55, 2.2 - (j % 3) * 0.2, z, j, 0.12, 0.42, 0.24);
     if (long) { tile(s * 1.52, 1.05 - (j % 2) * 0.25, z, j + 1, 0.12, 0.6, 0.24); tile(s * 1.45, 0.05 - (j % 3) * 0.18, z, j + 2, 0.16, 0.4, 0.24); }
   }
-  if (long) for (const s of [-1, 1]) for (let k = 0; k < 4; k++) tile(s * 1.34, 1.9 - k * 0.58, 1.16, k, 0.16, 0.44, 0.16);
+  if (long) for (const s of [-1, 1]) [[2.3, 0.62], [1.72, 0.56], [1.18, 0.54], [0.66, 0.52], [0.18, 0.46]].forEach(([y, h], k) => {
+    add(head, 0.34, h, 0.34, k % 2 ? c.hairAlt : c.hair, s * (1.36 + (k % 2) * 0.05), y - 0.18, 0.46 - (k % 2) * 0.06); // juntaian depan berlapis
+  });
+  // ujung belakang bergerigi
+  if (long) for (let i = 0; i < 6; i++) add(head, 0.42, 0.3 + (i % 3) * 0.14, 0.34, i % 2 ? c.hairAlt : c.hair, -1.1 + i * 0.44, -0.55 - (i % 3) * 0.07, -1.34);
   if (!cap) (long ? [-1.02, -0.62, -0.28, 0.82, 1.1] : [-0.95, -0.55, -0.08, 0.42, 0.9]).forEach((x, i) => tile(x, (long ? 2.18 : 2.16) + (i % 2) * 0.1, 1.5, i, 0.22, 0.28, 0.14));
   else for (const [x, y] of [[-1.1, 2.4], [-0.8, 2.48], [0.82, 2.48], [1.12, 2.38]]) tile(x, y, 1.27, 1, 0.34, 0.22, 0.14);
 }
 
+/** Gumpalan kubus sedang: menambah lapisan siluet dari empat arah. */
+export function addHairClumps(head, c) {
+  if (c.hairStyle === 'cap') {
+    for (const s of [-1, 1]) for (const [y, z] of [[2.15, 0.95], [1.75, 0.75]]) add(head, 0.3, 0.42, 0.34, c.hairAlt, s * 1.36, y, z);
+    return;
+  }
+  const clump = (w, h, d, x, y, z, alt) => add(head, w, h, d, alt ? c.hairAlt : c.hair, x, y, z);
+  [[-0.95, 3.0, 0.75], [-0.2, 3.08, 0.45], [0.6, 3.04, 0.8], [1.05, 2.98, 0.05], [-1.05, 2.98, -0.35], [0.25, 3.06, -0.55], [-0.45, 3.0, -1.05], [0.8, 2.98, -1.0]]
+    .forEach(([x, y, z], i) => clump(0.66, 0.26, 0.6, x, y, z, i % 2));
+  for (const s of [-1, 1]) [[2.72, 0.8], [2.55, -0.15], [2.1, -0.95], [1.65, -0.55]].forEach(([y, z], i) => clump(0.26, 0.5, 0.56, s * 1.46, y, z, i % 2 === 0));
+  if (c.hairStyle === 'short') {
+    [[-1.18, 1.98, 0.62], [-0.72, 2.38, 0.34], [0.55, 2.42, 0.34], [1.2, 2.1, 0.5]].forEach(([x, y, h], i) => clump(0.34, h, 0.22, x, y, 1.42, i % 2));
+  }
+}
+
 // ---------- Badan ----------
 export function detailTorso(t, c, name) {
-  const seam = shade(c.top, 0.55), hi = shade(c.top, 1.3), gold = mat('gold');
+  const seam = shade(c.top, 0.55), hi = shade(c.top, 1.3), gold = brass();
   if (name === 'attendant') {
     for (const s of [-1, 1]) {
       add(t, 0.07, 2.25, 0.03, gold, s * 0.98, 1.2, 0.645); // lis depan
       add(t, 0.55, 0.3, 0.12, 0x8a1f31, s * 0.36, 2.36, 0.68); // kerah berdiri
       add(t, 0.55, 0.06, 0.13, gold, s * 0.36, 2.52, 0.69);
-      for (const y of [0.6, 1.2, 1.8]) addButton(t, s * 0.45, y, 0.72);
+      for (const y of [0.6, 1.2, 1.8]) addButton(t, s * 0.45, y, 0.72, brass(), 0.2);
       add(t, 0.5, 0.06, 0.04, gold, s * 0.66, 0.42, 0.65); // lis saku
       addStitches(t, s * 1.115, 1.2, 0, 2.1, seam, true);
     }
-    add(t, 0.36, 0.42, 0.05, gold, 0.66, 1.92, 0.66); // insignia hotel: R
-    addPixels(t, ['110', '101', '110', '101'], 0.075, 0x4a0f18, 0.66, 1.92, 0.7);
+    add(t, 0.46, 0.52, 0.05, brass(), 0.68, 1.94, 0.66); // insignia hotel: R berbingkai
+    add(t, 0.36, 0.42, 0.04, 0x4a0f18, 0.68, 1.94, 0.695);
+    addPixels(t, ['110', '101', '110', '101'], 0.075, brass(), 0.68, 1.94, 0.725);
+    for (const s of [-1, 1]) add(t, 0.2, 0.14, 0.04, brass(), s * 0.36, 2.4, 0.76); // lencana kerah
     add(t, 2.27, 0.05, 1.31, seam, 0, 0.22, 0);
-    for (const x of [-0.7, 0, 0.7]) addButton(t, x, 0.5, -0.66);
+    for (const x of [-0.7, 0, 0.7]) addButton(t, x, 0.5, -0.66, brass());
     add(t, 0.05, 2.1, 0.02, seam, 0, 1.15, -0.635);
   } else {
     for (const s of [-1, 1]) {
@@ -130,6 +158,7 @@ export function detailTorso(t, c, name) {
     }
     add(t, 0.1, 0.2, 0.06, mat('metal'), 0.43, 2.0, 0.73); // kepala resleting
     add(t, 0.42, 0.08, 0.06, c.inner === 0xe4e6ea ? 0xc3c8d1 : c.inner, 0, 2.42, 0.66);
+    for (const s of [-1, 1]) { add(t, 0.05, 0.42, 0.03, mat('metal'), s * 0.93, 1.3, 0.65).rotation.z = s * 0.35; add(t, 0.26, 0.05, 0.08, shade(c.top, 1.45), s * 0.68, 2.48, 0.7).rotation.z = s * -0.45; }
     add(t, 2.22, 0.2, 0.04, seam, 0, 0.1, -0.645);
   }
   add(t, 2.16, 0.14, 1.27, shade(c.pants, 0.55), 0, -0.04, 0); // sabuk
@@ -142,9 +171,11 @@ export function detailArm(arm, c, side, formal) {
   add(arm, 0.02, 1.5, 0.05, seam, side * 0.415, -0.8, 0);
   add(arm, 0.6, 0.04, 0.02, seam, 0, -0.82, 0.48); add(arm, 0.4, 0.04, 0.02, seam, 0.1, -0.98, 0.48); // lipatan siku
   if (formal) {
-    for (const y of [-1.56, -1.66]) add(arm, 0.88, 0.04, 1.01, mat('gold'), 0, y, 0);
+    for (const y of [-1.56, -1.66]) add(arm, 0.88, 0.04, 1.01, brass(), 0, y, 0);
     addButton(arm, side * 0.45, -1.42, 0.2);
-    add(arm, 0.9, 0.1, 1.02, mat('gold'), 0, 0.24, 0); add(arm, 0.7, 0.05, 0.8, 0x6f1726, 0, 0.3, 0); // epaulet
+    add(arm, 0.92, 0.12, 1.04, brass(), 0, 0.24, 0); add(arm, 0.66, 0.05, 0.76, 0x6f1726, 0, 0.32, 0); // epaulet
+    addButton(arm, 0, 0.36, 0.2, brass(), 0.14);
+    for (let k = -2; k <= 2; k++) add(arm, 0.04, 0.16, 0.09, brass(), side * 0.46, 0.11, k * 0.2); // rumbai bahu
   } else {
     add(arm, 0.89, 0.07, 1.02, cuff, 0, -1.6, 0);
     add(arm, 0.89, 0.07, 1.02, cuff, 0, -1.84, 0);
@@ -177,28 +208,38 @@ export function detailBackpack(t) {
     add(t, 0.24, 0.07, 1.4, strap, x, 2.53, 0.02); // tali lewat bahu
     addBuckle(t, x, 1.2, 0.79, 0.32, mat('gold'));
     add(t, 0.16, 0.3, 0.05, dark, x, 0.68, 0.73);
+    add(t, 0.3, 0.1, 0.09, dark, x, 0.9, 0.76); // penahan tali
+    addStitches(t, x, 1.95, 0.765, 0.8, 0xc09060, true, 0.18);
   }
   add(t, 1.96, 0.5, 0.91, 0x8d5a30, 0, 2.06, -1.1); // tutup atas
   add(t, 0.6, 0.14, 0.2, dark, 0, 2.42, -1.2); // pegangan
-  for (const x of [-0.5, 0.5]) addBuckle(t, x, 1.78, -1.6, 0.28, mat('gold'));
+  for (const x of [-0.5, 0.5]) { add(t, 0.34, 0.34, 0.03, dark, x, 1.78, -1.585); addBuckle(t, x, 1.78, -1.61, 0.3, brass()); }
   add(t, 1.3, 0.05, 0.03, mat('metal'), 0, 1.06, -1.735); add(t, 0.08, 0.18, 0.05, mat('metal'), 0.45, 0.97, -1.75);
   for (const s of [-1, 1]) { add(t, 0.14, 0.8, 0.6, 0x6a3f20, s * 1.0, 0.75, -1.12); add(t, 0.16, 0.08, 0.62, dark, s * 1.0, 1.14, -1.12); }
   addStitches(t, 0, 0.55, -1.735, 1.2, 0xc09060);
+}
+export function detailHood(t, c) {
+  add(t, 1.98, 0.3, 0.62, c.top, 0, 2.62, -0.82);
+  add(t, 1.6, 0.14, 0.4, shade(c.top, 0.62), 0, 2.8, -0.76);
+  for (const s of [-1, 1]) add(t, 0.28, 0.4, 0.9, c.top, s * 0.98, 2.55, -0.3);
 }
 export function detailFlashlight(torch) {
   for (const z of [-0.05, 0.13, 0.31, 0.49]) add(torch, 0.47, 0.47, 0.06, 0x23262c, 0, 0, z); // grip
   add(torch, 0.5, 0.5, 0.14, mat('metal'), 0, 0, -0.34); // tutup belakang
   add(torch, 0.14, 0.08, 0.22, 0xc0392b, 0, 0.25, 0.62); // sakelar
   add(torch, 0.66, 0.66, 0.06, 0x23262c, 0, 0, 0.84);
+  add(torch, 0.63, 0.63, 0.08, brass(), 0, 0, 0.95); // cincin kepala senter
   for (const s of [-1, 1]) { add(torch, 0.64, 0.08, 0.09, mat('gold'), 0, s * 0.28, 1.21); add(torch, 0.08, 0.48, 0.09, mat('gold'), s * 0.28, 0, 1.21); }
 }
-export function detailBag(t) {
-  add(t, 0.66, 0.42, 1.26, 0x3a3036, 1.42, 0.48, 0); // tutup tas
-  addBuckle(t, 1.78, 0.28, 0, 0.3);
-  add(t, 0.62, 0.05, 1.22, 0x171216, 1.43, -0.28, 0);
-  addStitches(t, 1.42, -0.18, 0.615, 0.45, 0x6a5c64);
+export function detailBag(t, bag) {
+  add(bag, 0.74, 0.44, 1.36, 0x453a42, 0, 0.36, 0); // tutup tas
+  add(bag, 0.76, 0.05, 1.38, 0x6a5c64, 0, 0.13, 0);
+  addBuckle(bag, 0, 0.2, 0.71, 0.3, brass());
+  add(bag, 0.7, 0.05, 1.34, 0x171216, 0, -0.34, 0);
+  addStitches(bag, 0, -0.44, 0.67, 0.5, 0x8a7a84);
+  add(bag, 0.14, 0.45, 0.12, 0x221c20, -0.12, 0.74, 0.2); // sambungan tali
   const onStrap = group(t, 0, 1.3, 0.84); onStrap.rotation.z = -0.72;
-  addBuckle(onStrap, 0, 0.25, 0, 0.4, mat('gold'));
+  addBuckle(onStrap, 0, 0.25, 0, 0.4, brass());
   for (const y of [-1.0, -0.6, 0.95]) add(onStrap, 0.18, 0.04, 0.02, 0x6a5c64, 0, y, -0.01);
 }
 export function detailNotebook(book) {
@@ -208,22 +249,26 @@ export function detailNotebook(book) {
   add(book, 0.55, 0.02, 0.34, 0xe8dcc0, 0.02, 0.255, -0.2);
   for (const y of [0.11, 0.165]) add(book, 0.02, 0.012, 1.17, 0xa89f8c, 0.445, y, 0); // tepi halaman
   add(book, 0.1, 0.3, 0.06, mat('gold'), 0.2, 0.11, 0.66); // pembatas
+  add(book, 0.09, 0.03, 1.27, 0x2a1014, 0.3, 0.26, 0); // karet pengikat
 }
-export function createPencil(g) {
-  add(g, 0.13, 0.13, 0.8, 0xe3b23c, 0, 0, 0.2);
-  add(g, 0.14, 0.14, 0.1, mat('metal'), 0, 0, -0.24);
-  add(g, 0.13, 0.13, 0.13, 0xd8767a, 0, 0, -0.35);
-  add(g, 0.1, 0.1, 0.12, 0xe8c39a, 0, 0, 0.65);
-  add(g, 0.05, 0.05, 0.08, 0x23201f, 0, 0, 0.74);
+export function createPen(g) {
+  add(g, 0.17, 0.17, 0.9, 0x2456a8, 0, 0, 0.2);
+  add(g, 0.19, 0.19, 0.26, 0x17325f, 0, 0, -0.36); // tutup
+  add(g, 0.06, 0.05, 0.45, mat('metal'), 0, 0.12, -0.22); // klip
+  add(g, 0.19, 0.19, 0.08, mat('metal'), 0, 0, 0.6);
+  add(g, 0.11, 0.11, 0.14, mat('metal'), 0, 0, 0.71);
+  add(g, 0.05, 0.05, 0.08, 0x23201f, 0, 0, 0.81);
 }
 
 // ---------- Topi petugas ----------
 export function detailCap(head) {
-  const gold = mat('gold');
-  add(head, 2.79, 0.07, 2.69, gold, 0, 3.6, 0); // lis atas
+  const gold = brass();
+  add(head, 2.89, 0.2, 2.79, gold, 0, 2.76, 0); // pita emas
+  add(head, 2.93, 0.05, 2.83, 0x8a6418, 0, 2.65, 0);
+  add(head, 2.79, 0.08, 2.69, gold, 0, 3.6, 0); // lis atas
   add(head, 2.4, 0.08, 2.3, 0x8a2032, 0, 3.66, 0);
-  add(head, 2.87, 0.05, 2.77, 0x8a6418, 0, 2.72, 0);
-  for (const s of [-1, 1]) addButton(head, s * 1.2, 2.72, 1.4);
-  addPixels(head, ['0001000', '0111110', '1111111', '0111110', '0011100'], 0.13, gold, 0, 3.2, 1.36, 0.07);
-  addPixels(head, ['010', '111', '010'], 0.08, 0xb3293a, 0, 3.19, 1.41, 0.04);
+  for (const s of [-1, 1]) addButton(head, s * 1.22, 2.76, 1.45, gold);
+  add(head, 0.56, 0.56, 0.07, gold, 0, 3.17, 1.36); // emblem persegi
+  add(head, 0.38, 0.38, 0.03, 0x7c1a2a, 0, 3.17, 1.405);
+  add(head, 0.18, 0.18, 0.04, gold, 0, 3.17, 1.43).rotation.z = Math.PI / 4; // permata belah ketupat
 }

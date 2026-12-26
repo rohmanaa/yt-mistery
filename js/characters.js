@@ -47,25 +47,26 @@ export function createVoxelHair(head, c) {
   const long = c.hairStyle === 'long';
   part(head, 2.66, 0.34, 2.56, c.hair, 0, 2.68, -0.02);
   part(head, 2.7, long ? 2.9 : 2.0, 0.3, c.hair, 0, long ? 1.25 : 1.7, -1.3);
-  for (const side of [-1.32, 1.32]) part(head, 0.22, long ? 2.7 : 1.1, long ? 1.9 : 1.7, c.hair, side, long ? 1.3 : 2.15, long ? -0.3 : -0.4);
+  for (const side of [-1.32, 1.32]) part(head, 0.22, long ? 2.7 : 1.1, long ? 1.5 : 1.7, c.hair, side, long ? 1.3 : 2.15, long ? -0.5 : -0.4);
   const xs = [-1.2, -0.72, -0.24, 0.24, 0.72, 1.2];
+  const cap = c.hairStyle === 'cap';
   xs.forEach((x, i) => {
-    [-1.2, -0.72, -0.24, 0.24, 0.72, 1.15].forEach((z, j) => cube(x, 2.7 + ((i * 3 + j) % 3) * 0.07, z, (i + j) % 3 === 0));
+    if (!cap) [-1.2, -0.72, -0.24, 0.24, 0.72, 1.15].forEach((z, j) => cube(x, 2.7 + ((i * 3 + j) % 3) * 0.07, z, (i + j) % 3 === 0));
     const low = c.hairStyle === 'long' ? -0.6 : 0.45;
     for (let y = 2.3; y >= low; y -= 0.46) cube(x, y, -1.32, (i + Math.round(y * 2)) % 3 === 0);
   });
   for (const side of [-1.34, 1.34]) {
     const low = c.hairStyle === 'long' ? -0.4 : 1.5;
-    [-0.9, -0.42, 0.06, 0.54].forEach((z, j) => {
+    (c.hairStyle === 'long' ? [-0.9, -0.42, 0.06] : [-0.9, -0.42, 0.06, 0.54]).forEach((z, j) => {
       for (let y = 2.35; y >= (j > 2 && c.hairStyle !== 'long' ? 2 : low); y -= 0.46) cube(side, y, z, (j + Math.round(y * 3)) % 3 === 0);
     });
-    if (c.hairStyle === 'long') for (let y = 2.3; y > 0; y -= 0.46) cube(side * 0.98, y, 0.98, false, 0.85);
   }
   if (c.hairStyle !== 'cap') {
     const fringe = c.hairStyle === 'long' ? [[-1.1, 2.35], [-0.65, 2.45], [-0.2, 2.55], [0.7, 2.5], [1.12, 2.3]] : [[-1.1, 2.3], [-0.65, 2.5], [-0.2, 2.35], [0.25, 2.5], [0.7, 2.55], [1.12, 2.35]];
     fringe.forEach(([x, y], i) => cube(x, y, 1.3, i % 2, 0.95));
   }
   D.addHairLayers(head, c);
+  D.addHairClumps(head, c);
 }
 
 export function createVoxelHead(parent, c) {
@@ -90,9 +91,9 @@ export function createVoxelBody(parent, c, name) {
   const torso = joint(parent, 0, 2.8, 0);
   part(torso, 2.2, 2.5, 1.25, c.top, 0, 1.25, 0);
   if (name === 'attendant') {
-    part(torso, 0.16, 2.3, 0.05, mat('gold'), 0, 1.25, 0.64);
-    for (const y of [0.6, 1.2, 1.8]) part(torso, 0.8, 0.18, 0.08, mat('gold'), 0, y, 0.66);
-    part(torso, 2.26, 0.22, 1.3, mat('gold'), 0, 2.38, 0);
+    part(torso, 0.16, 2.3, 0.05, flat(0xd9a32c, 0.42, 0.25), 0, 1.25, 0.64);
+    for (const y of [0.6, 1.2, 1.8]) part(torso, 0.8, 0.18, 0.08, flat(0xd9a32c, 0.42, 0.25), 0, y, 0.66);
+    part(torso, 2.26, 0.22, 1.3, flat(0xd9a32c, 0.42, 0.25), 0, 2.38, 0);
     part(torso, 2.24, 0.16, 1.28, 0x2a1014, 0, 0.1, 0);
   } else {
     part(torso, 0.85, 2.5, 0.05, c.inner, 0, 1.25, 0.64);
@@ -115,7 +116,7 @@ function limbs(root, torso, c) {
   const arms = [-1.53, 1.53].map((x) => {
     const arm = joint(torso, x, 2.3, 0);
     part(arm, 0.82, 1.9, 0.95, c.sleeve ?? c.top, 0, -0.75, 0);
-    part(arm, 0.86, 0.28, 0.99, c.sleeve ? c.top : c.inner === c.top ? mat('gold') : c.top, 0, -1.72, 0);
+    part(arm, 0.86, 0.28, 0.99, c.sleeve ? c.top : c.inner === c.top ? flat(0xd9a32c, 0.42, 0.25) : c.top, 0, -1.72, 0);
     part(arm, 0.76, 0.6, 0.88, SKIN, 0, -2.14, 0);
     D.detailArm(arm, c, Math.sign(x), c.hairStyle === 'cap');
     return arm;
@@ -142,6 +143,7 @@ export function createVoxelCharacter(name) {
     part(torch, 0.46, 0.46, 0.06, mat('lamp'), 0, 0, 1.2);
     D.detailFlashlight(torch);
     D.detailBackpack(torso);
+    D.detailHood(torso, c);
     const beam = new THREE.SpotLight(0xffd9a0, 14, 12, 0.42, 0.6, 1.4);
     beam.position.set(0, 0, 1.3);
     beam.target.position.set(0, 0, 8);
@@ -151,15 +153,16 @@ export function createVoxelCharacter(name) {
   if (name === 'lina') {
     const strap = part(torso, 0.26, 3.1, 0.08, 0x221c20, 0, 1.3, 0.74); strap.rotation.z = -0.72; strap.position.z = 0.78;
     const strapB = part(torso, 0.26, 3.1, 0.08, 0x221c20, 0, 1.3, -0.68); strapB.rotation.z = 0.72;
-    part(torso, 0.6, 1.0, 1.2, 0x2c2529, 1.42, 0.15, 0);
-    part(torso, 0.1, 0.2, 0.3, mat('metal'), 1.76, 0.3, 0);
+    const bag = joint(torso, 1.7, -0.38, -0.2); // di bawah tangan agar terlihat dari depan dan samping
+    part(bag, 0.66, 1.05, 1.3, 0x2c2529, 0, 0, 0);
     const book = joint(armL, -0.25, -2.2, 0.6);
     part(book, 1.0, 0.22, 1.3, 0x8e1f2c, 0, 0, 0);
     part(book, 0.88, 0.1, 1.18, mat('linen'), 0, 0.14, 0);
-    D.detailBag(torso);
+    D.detailBag(torso, bag);
     D.detailNotebook(book);
-    const pen = joint(armR, 0.2, -2.4, 0.4);
-    D.createPencil(pen);
+    const pen = joint(armR, -0.08, -2.32, 0.55);
+    pen.rotation.x = -0.55;
+    D.createPen(pen);
     props.book = book; props.pen = pen;
   }
   object.scale.setScalar(CHARACTER_SCALE);
@@ -178,13 +181,13 @@ export const EXPRESSIONS = {
   bingung: E([0.06, 0.05, 0.2], 1, [0.6, 1.2], { look: -0.06 }),
   serius: E([-0.08, -0.22], 0.8, [1, 1]),
   berpikir: E([0.04, -0.06, 0.12], 0.9, [0.6, 1], { look: 0.08, hand: true }),
-  yakin: E([-0.04, -0.14], 0.3, [1.2, 1.3]),
+  yakin: E([0.02, -0.04], 0.3, [1.2, 1.3]),
   waspada: E([-0.02, -0.1], 0.72, [0.8, 1], { look: 0.1 }),
   khawatir: E([0.06, 0.26], 1, [0.65, 1.4]),
   tersenyum: E([0.04, 0], 0.3, [1.35, 1.6]),
   ramah: E([0.1, 0.04], 1, [1.4, 1.5]),
-  'senyum tipis': E([0, 0], 0.85, [1.25, 1]),
-  menatap: E([-0.05, 0], 1.18, [0.9, 1]),
+  'senyum tipis': E([0, 0, 0.06], 0.55, [1.25, 1]),
+  menatap: E([-0.1, -0.03], 1.25, [0.9, 1]),
   menyelidik: E([-0.04, -0.1, 0.16], 0.6, [0.8, 1], { look: -0.08 }),
   tenang: E([0.02, 0.04], 0.6, [0.9, 1]),
   misterius: E([-0.08, -0.12], 0.55, [1.1, 0.8], { shade: true }),
@@ -206,7 +209,8 @@ export function setExpression(ch, key) {
   });
   ch.face.eyes.forEach((eye) => {
     eye.userData.open.visible = !style.closed;
-    eye.userData.closed.visible = !!style.closed;
+    eye.userData.closed.visible = style.closed === 'closed';
+    eye.userData.calm.visible = style.closed === 'calm';
     eye.scale.y = style.closed ? 1 : e.eye;
   });
   ch.face.pupils.forEach((p) => { p.position.x = e.look; });
