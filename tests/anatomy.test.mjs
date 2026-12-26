@@ -37,7 +37,7 @@ test('jarak mata: Lina paling dekat, Petugas paling lebar', () => {
 });
 
 test('mata relatif kepala: Lina paling besar, Petugas paling kecil', () => {
-  const rel = (n) => { const p = ANATOMY[n], head = p.head.sx * 2.5; return p.face.eyeW * 0.55 / head; };
+  const rel = (n) => ANATOMY[n].face.eyeW * 0.55 / 2.5; // mata dan kepala ikut skala yang sama
   assert.ok(rel('lina') > rel('ari') && rel('ari') > rel('attendant'));
 });
 

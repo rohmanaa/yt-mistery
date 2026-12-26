@@ -46,7 +46,10 @@ const joint = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set
 
 export function createVoxelHead(parent, c, prof) {
   const head = joint(parent, 0, 2.5, 0); // pivot leher, dalam ruang torso
-  part(head, 2.5, 2.6, 2.4, SKIN, 0, 1.3, 0);
+  // kepala kubus; rahang = lapisan bawah yang lebarnya dari profil (tanpa dagu menonjol)
+  const { jaw, jawH } = prof;
+  part(head, 2.5, 2.6 - jawH, 2.4, SKIN, 0, jawH + (2.6 - jawH) / 2, 0);
+  part(head, 2.5 * jaw, jawH, 2.4, SKIN, 0, jawH / 2, 0);
   const face = D.createFace(head, c, SKIN, prof);
   createVoxelHair(head, c);
   const veil = new THREE.MeshBasicMaterial({ color: 0x05030a, transparent: true, opacity: 0.55, depthWrite: false });

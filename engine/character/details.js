@@ -84,7 +84,6 @@ export function createFace(head, c, skin, f = ANATOMY.ari.face) {
   add(nose, 0.28 * f.noseW, 0.26 * f.noseH, 0.14, 0xdd9f78, 0, 0, 0);
   add(nose, 0.28 * f.noseW, 0.06 * f.noseH, 0.02, 0xc4825e, 0, -0.11 * f.noseH, 0.075);
   for (const s of [-1, 1]) add(head, f.earW, f.earH, 0.32, 0xdd9f78, s * 1.27, 1.0, 0.55); // telinga
-  add(head, 2.5 * f.jaw, f.jawH, 1.6, skin, 0, -f.jawH / 2, 0.25); // rahang: lebar dan tegas di bawah kepala
   return face;
 }
 
