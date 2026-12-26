@@ -1,6 +1,6 @@
 // Scene Manager: adegan independen, renderer & asset library dipakai bersama.
 import { createVoxelCharacter, setExpression } from './characters.js';
-import { Actor } from './animation.js';
+import { AnimationController } from './anim/AnimationController.js';
 import { disposeScene } from './assets.js';
 import { buildStudio } from './env/studio.js';
 import { buildExterior } from './env/exterior.js';
@@ -23,7 +23,7 @@ export class SceneManager {
     for (const name of ['ari', 'lina', 'attendant']) {
       const ch = createVoxelCharacter(name);
       setExpression(ch, 'netral');
-      this.actors[name] = new Actor(ch);
+      this.actors[name] = new AnimationController(ch);
       engine.scene.add(ch.object);
     }
   }
@@ -38,11 +38,11 @@ export class SceneManager {
   resetActors(turn = 0) {
     for (const [name, a] of Object.entries(this.actors)) {
       a.ch.object.visible = !!this.world.spawn[name];
-      if (!a.ch.object.visible) { a.path = null; a.set('idle'); continue; }
+      if (!a.ch.object.visible) { a.reset(); continue; }
       const [x, y, z, ry] = this.world.spawn[name];
       a.ch.object.position.set(x, y, z);
       a.ch.object.rotation.y = a.heading = ry + turn;
-      a.path = null; a.set('idle');
+      a.reset();
     }
   }
   setCeiling(visible) { [this.world.ceiling].flat().forEach((c) => c && (c.visible = visible)); }

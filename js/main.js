@@ -3,7 +3,7 @@ import { SceneManager, SCENES } from './scenes.js';
 import { CameraDirector, SHOT_LABELS } from './camera.js';
 import { Timeline } from './timeline.js';
 import { AudioManager } from './audio.js';
-import { ACTIONS } from './animation.js';
+import { ACTIONS } from './anim/AnimationController.js';
 import { setExpression, CHARACTER_EXPRESSIONS } from './characters.js';
 
 const $ = (s) => document.querySelector(s);
@@ -69,7 +69,6 @@ function actionButtons() {
     if (a === 'buka pintu') manager.world.doors?.forEach((d) => setTimeout(() => { d.target = 1; }, 800));
     if (a === 'menoleh ke Ari' || a === 'menatap Ari') actor.lookTarget = ari;
     if (a === 'menoleh kamera') actor.heading = Math.atan2(engine.camera.position.x - actor.ch.object.position.x, engine.camera.position.z - actor.ch.object.position.z);
-    if (a === 'kaget') { setExpression(actor.ch, 'kaget'); $('#expr').value = 'kaget'; }
   }, 'idle');
 }
 
@@ -83,6 +82,11 @@ function expressionOptions() {
 expressionOptions();
 $('#door').onclick = () => manager.world.doors?.forEach((d) => d.toggle());
 $('#expr').onchange = (e) => setExpression(manager.actors[who].ch, e.target.value);
+const actors = () => Object.values(manager.actors);
+$('#speed').onchange = (e) => actors().forEach((a) => { a.speedScale = +e.target.value; });
+$('#pause').onclick = () => { const on = !manager.actors.ari.paused; actors().forEach((a) => { a.paused = on; }); $('#pause').setAttribute('aria-pressed', on); };
+$('#replay').onclick = () => manager.actors[who].replay();
+$('#reset').onclick = () => { timeline.stop(); manager.resetActors(manager.world.shots[shotName]?.turn ?? 0); press($('#actions'), 'idle'); };
 $('#test').onclick = () => {
   manager.resetActors();
   const names = Object.keys(manager.world.shots), each = 4;

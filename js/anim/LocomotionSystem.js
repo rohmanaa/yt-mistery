@@ -1,0 +1,192 @@
+// Lokomosi: percepatan/perlambatan, belok, dan penanaman kaki di koordinat dunia (IK), sehingga tidak meluncur.
+import * as THREE from 'three';
+import { HIP_HEIGHT, ANKLE_HEIGHT, LEG } from './RigBuilder.js';
+import { solveLeg } from './JointController.js';
+
+const { clamp, lerp, smoothstep, damp } = THREE.MathUtils;
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const frac = (x) => x - Math.floor(x);
+/** speed: unit dunia/detik · stride: langkah (satuan karakter) · duty: porsi fase menapak */
+export const GAITS = {
+  walk: { speed: 1.3, stride: 1.7, duty: 0.62, lift: 0.42, accel: 2.6 },
+  slow: { speed: 0.75, stride: 1.3, duty: 0.68, lift: 0.28, accel: 1.6 },
+  run: { speed: 3.2, stride: 2.1, duty: 0.36, lift: 0.95, accel: 2.8 },
+};
+const STANCE_X = 0.56, ANTICIPATION = 0.2, TURN_RATE = 6;
+
+export class Locomotion {
+  constructor(object) {
+    this.object = object;
+    this.S = object.scale.x;
+    this.heading = object.rotation.y;
+    this.reset();
+  }
+  reset() {
+    Object.assign(this, { speed: 0, accel: 0, gait: 'walk', target: null, inPlace: false, wait: 0, phase: 0, moving: false, run: 0, hipY: HIP_HEIGHT, turnRate: 0 });
+    this.treadmill = new THREE.Vector3();
+    this.last = this.object.position.clone();
+    this.feet = [1, -1].map((side) => ({ side, offset: side > 0 ? 0 : 0.5, pos: null, from: new THREE.Vector3(), yaw: 0, fromYaw: 0, y: 0, swing: false, k0: 0, step: 0, pitch: 0 }));
+  }
+  /** target {x,z}; tanpa target = bergerak di tempat (pratinjau). */
+  go(gait, target = null) {
+    if (!this.moving && this.speed < 0.05) this.wait = ANTICIPATION;
+    this.gait = gait; this.target = target; this.inPlace = !target; this.moving = true;
+  }
+  stop() { this.moving = false; this.target = null; }
+  get busy() { return this.moving || this.speed > 0.02; }
+
+  /** Posisi "dunia virtual": saat bergerak di tempat, lantai dianggap berjalan seperti treadmill. */
+  virtual(out = new THREE.Vector3()) { return out.copy(this.object.position).add(this.treadmill); }
+  rest(side, ahead = 0, out = new THREE.Vector3()) {
+    const y = this.object.rotation.y, x = side * STANCE_X * this.S, z = ahead * this.S;
+    return this.virtual(out).add({ x: Math.cos(y) * x + Math.sin(y) * z, y: 0, z: -Math.sin(y) * x + Math.cos(y) * z });
+  }
+
+  update(dt) {
+    const o = this.object;
+    if (o.position.distanceTo(this.last) > 0.6) this.reset(); // teleportasi: tanam ulang kaki
+    let g = GAITS[this.gait], want = 0, remaining = Infinity;
+    if (this.moving) {
+      want = g.speed;
+      if (this.target) {
+        const dx = this.target.x - o.position.x, dz = this.target.z - o.position.z;
+        remaining = Math.hypot(dx, dz);
+        if (remaining > 0.05) this.heading = Math.atan2(dx, dz);
+        want = Math.min(want, Math.sqrt(2 * g.accel * remaining) + 0.12);
+      }
+    }
+    // belokan tajam: berporos di tempat dulu, baru melangkah maju
+    if (Math.abs(wrap(this.heading - o.rotation.y)) > 1) { want = 0; this.speed = Math.max(Math.min(this.speed, 0.1), this.speed - 9 * dt); }
+    const before = this.speed;
+    if (this.wait > 0) this.wait -= dt;
+    else this.speed = before < want ? Math.min(want, before + g.accel * dt) : Math.max(want, before - g.accel * 1.5 * dt);
+    this.accel = damp(this.accel, dt > 0 ? clamp((this.speed - before) / dt, -4, 4) : 0, 12, dt);
+
+    const diff = wrap(this.heading - o.rotation.y);
+    const turn = clamp(diff * (1 - Math.exp(-8 * dt)), -TURN_RATE * dt, TURN_RATE * dt);
+    o.rotation.y += turn; this.turnRate = dt > 0 ? turn / dt : 0;
+
+    let step = this.speed * dt;
+    if (this.target) {
+      step = Math.min(step, remaining);
+      if (remaining > 0.02) { o.position.x += (this.target.x - o.position.x) / remaining * step; o.position.z += (this.target.z - o.position.z) / remaining * step; }
+      if (remaining - step <= 0.03) this.stop();
+    } else if (this.inPlace) this.treadmill.add({ x: Math.sin(o.rotation.y) * step, y: 0, z: Math.cos(o.rotation.y) * step });
+    this.last.copy(o.position);
+    // jalan -> lari dicampur menurut kecepatan, bukan loncat
+    this.run = smoothstep(this.speed, GAITS.walk.speed, GAITS.run.speed);
+    const base = this.gait === 'slow' ? GAITS.slow : GAITS.walk;
+    this.params = { stride: lerp(base.stride, GAITS.run.stride, this.run), duty: lerp(base.duty, GAITS.run.duty, this.run), lift: lerp(base.lift, GAITS.run.lift, this.run) };
+    this.feet.forEach((f) => { f.pos ??= this.rest(f.side); });
+    if (this.speed > 0.12) this.walkFeet(step); else this.standFeet(dt);
+    return this;
+  }
+
+  walkFeet(dist) {
+    const { stride, duty, lift } = this.params, cycle = stride / duty, o = this.object;
+    if (!this.walking) { this.walking = true; this.phase = duty; this.feet.forEach((f) => { f.swing = false; f.step = 0; }); }
+    this.phase += dist / (cycle * this.S);
+    const fwd = { x: Math.sin(o.rotation.y), y: 0, z: Math.cos(o.rotation.y) }, landing = new THREE.Vector3();
+    for (const f of this.feet) {
+      const u = frac(this.phase + f.offset);
+      if (u >= duty) {
+        const k = (u - duty) / (1 - duty);
+        if (!f.swing) { f.swing = true; f.k0 = Math.min(k, 0.9); f.from.copy(f.pos); f.fromYaw = f.yaw; }
+        const p = clamp((k - f.k0) / (1 - f.k0), 0, 1), e = p * p * (3 - 2 * p);
+        // titik mendarat: setengah langkah di depan posisi badan saat kaki menyentuh lantai
+        this.rest(f.side, 0, landing).addScaledVector(fwd, (cycle * (1 - u) + stride / 2) * this.S);
+        f.pos.lerpVectors(f.from, landing, e);
+        f.y = Math.sin(Math.PI * p) * lift;
+        f.yaw = f.fromYaw + wrap(o.rotation.y - f.fromYaw) * e;
+        f.pitch = Math.sin(Math.PI * 2 * p) * (0.25 + 0.35 * this.run);
+      } else {
+        if (f.swing) { f.swing = false; f.y = 0; }
+        f.pitch = f.y = 0;
+      }
+    }
+  }
+
+  /** Berdiri: kaki tetap tertanam; bila badan bergeser/berputar, satu kaki melangkah pendek. */
+  standFeet(dt) {
+    const o = this.object, rest = new THREE.Vector3();
+    if (this.walking) { this.walking = false; this.feet.forEach((f) => { if (f.swing) this.beginStep(f); f.swing = false; }); }
+    for (const f of this.feet) {
+      this.rest(f.side, 0, rest);
+      if (f.step > 0) {
+        f.step = Math.min(1, f.step + dt / 0.28);
+        const e = f.step * f.step * (3 - 2 * f.step);
+        f.pos.lerpVectors(f.from, rest, e);
+        f.y = f.startY * (1 - e) + Math.sin(Math.PI * f.step) * 0.2;
+        f.yaw = f.fromYaw + wrap(o.rotation.y - f.fromYaw) * e;
+        if (f.step >= 1) { f.step = 0; f.y = 0; }
+      } else if (f.pos.distanceTo(rest) > 1 * this.S) this.beginStep(f); // tertinggal jauh: jangan tunggu kaki satunya
+      else if (!this.feet.some((other) => other.step > 0 && other.step < 0.7)) {
+        if (f.pos.distanceTo(rest) > 0.4 * this.S || Math.abs(wrap(o.rotation.y - f.yaw)) > 0.5) this.beginStep(f);
+      }
+      f.pitch = 0;
+    }
+  }
+  beginStep(f) { f.step = 1e-3; f.startY = f.y; f.from.copy(f.pos); f.fromYaw = f.yaw; }
+
+  /** Posisi pergelangan kaki dalam ruang karakter. */
+  local(f, v = this.virtual()) {
+    const y = this.object.rotation.y, dx = (f.pos.x - v.x) / this.S, dz = (f.pos.z - v.z) / this.S;
+    return new THREE.Vector3(dx * Math.cos(y) - dz * Math.sin(y), ANKLE_HEIGHT + f.y, dx * Math.sin(y) + dz * Math.cos(y));
+  }
+
+  /** Dipanggil setelah semua lapisan mengisi pinggul: turunkan pinggul seperlunya lalu selesaikan IK. */
+  solveFeet(pose, dt) {
+    const move = pose.p.Hips ?? [0, 0, 0], rot = pose.r.Hips ?? [0, 0, 0];
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), inv = q.clone().invert();
+    const feet = this.feet.map((f) => ({ f, t: this.local(f), hip: new THREE.Vector3(f.side * STANCE_X, 0, 0).applyQuaternion(q) }));
+    const L = LEG.thigh + LEG.shin - 0.015; // lutut tidak pernah terkunci lurus (hindari sentakan IK)
+    let max = HIP_HEIGHT + move[1];
+    for (const { f, t, hip } of feet) {
+      if (f.swing || f.step > 0) continue;
+      const flat = (t.x - move[0] - hip.x) ** 2 + (t.z - move[2] - hip.z) ** 2;
+      max = Math.min(max, t.y - hip.y + Math.sqrt(Math.max(1, L * L - flat)));
+    }
+    this.hipY = damp(this.hipY, max, max < this.hipY ? 30 : 14, dt); // turun cepat, naik halus
+    pose.p.Hips = [move[0], this.hipY - HIP_HEIGHT, move[2]];
+    for (const { f, t, hip } of feet) {
+      // kaki yang mengayun dibatasi lajunya agar lutut tidak menyentak saat arah/gaya berubah mendadak
+      if (f.swing || f.step > 0) f.lag = true;
+      if (f.lag && f.ankle) {
+        const d = t.clone().sub(f.ankle), limit = (11 + this.speed * 6) * dt;
+        if (d.length() > limit) t.copy(f.ankle).addScaledVector(d.normalize(), limit);
+        else if (!f.swing && !f.step) f.lag = false;
+      }
+      f.ankle = t.clone();
+      const d = t.sub(hip).sub(new THREE.Vector3(move[0], this.hipY, move[2])).applyQuaternion(inv);
+      const s = solveLeg(d.x, d.y, d.z), side = f.side > 0 ? 'Left' : 'Right';
+      const yaw = clamp(wrap(f.yaw - this.object.rotation.y), -0.8, 0.8) - rot[1];
+      pose.set(side + 'UpperLeg', s.hip, 0, s.roll).set(side + 'LowerLeg', s.knee).set(side + 'Foot', -(s.hip + s.knee) - rot[0] + f.pitch, yaw, -s.roll - rot[2]);
+    }
+  }
+
+  /** Badan atas saat bergerak; bobot mengikuti kecepatan sehingga mulai/berhenti halus. */
+  upper(pose, style) {
+    const w = smoothstep(this.speed, 0, 0.7), run = this.run;
+    if (this.moving && this.wait > 0) { // antisipasi sebelum melangkah
+      const a = Math.sin(Math.PI * clamp(1 - this.wait / ANTICIPATION, 0, 1));
+      pose.add('Spine', -0.07 * a).move('Hips', 0, -0.1 * a, -0.08 * a);
+    }
+    pose.add('Spine', clamp(this.accel * 0.05, -0.16, 0.12)); // condong saat mempercepat/mengerem
+    if (w <= 0) return;
+    const [l, r] = this.feet.map((f) => this.local(f).z), diff = (r - l) * w; // + = kaki kanan di depan
+    const amp = lerp(0.34, 0.6, run);
+    for (const [side, sign, swing] of [['Left', 1, style.armL], ['Right', -1, style.armR]]) {
+      const x = -sign * diff * amp * swing;
+      pose.add(side + 'UpperArm', x - 0.15 * run * w, 0, sign * 0.08 * run * w);
+      pose.add(side + 'Forearm', (-0.18 - 1.25 * run) * w * swing + Math.min(0, x) * 0.45);
+      pose.add(side + 'Hand', -x * 0.15);
+    }
+    const bounce = Math.abs(Math.sin(this.phase * Math.PI * 2)) * w;
+    pose.add('Spine', 0.05 * w + 0.26 * run * w);
+    pose.add('Hips', 0, -diff * 0.05, Math.sin(this.phase * Math.PI * 2) * 0.035 * w);
+    pose.add('Chest', 0, diff * 0.09, -Math.sin(this.phase * Math.PI * 2) * 0.025 * w);
+    pose.add('Neck', -0.2 * run * w, -diff * 0.04, 0); // kepala distabilkan
+    pose.add('Head', (bounce - 0.6 * w) * 0.035);
+    pose.move('Hips', Math.sin(this.phase * Math.PI * 2) * 0.09 * w * (1 - run), bounce * 0.3 * run - 0.04 * w - 0.12 * run, 0);
+  }
+}

@@ -12,7 +12,9 @@ Three.js 0.160.0 dimuat dari jsDelivr, jadi perlu internet.
 | Engine + Lighting Director | js/engine.js (nilai cahaya per lokasi ada di `look` tiap file env) |
 | Asset Manager | js/assets.js |
 | Character System | js/characters.js, js/details.js (detail V2) |
-| Animation System | js/animation.js |
+| Animation Controller (state, prioritas, blending) | js/anim/AnimationController.js, js/anim/states.js |
+| Lokomosi + penanaman kaki | js/anim/LocomotionSystem.js |
+| Ekspresi-badan, gemetar, gerak sekunder | js/anim/FacialAnimation.js, TrembleSystem.js, SecondaryMotion.js |
 | Rig (20 sendi + IK) | js/anim/RigBuilder.js, js/anim/JointController.js |
 | Environment Builder | js/env/*.js (story.js: lift, 404, ending; gallery.js: properti) |
 | Camera Director | js/camera.js (posisi shot ada di `shots` tiap file env) |
