@@ -1,7 +1,6 @@
 // Interaksi seluruh badan sebagai urutan (generator). Tangan dikunci ke titik dunia dengan IK.
 import * as THREE from 'three';
-import { ARM, HIP_HEIGHT } from '../character/RigBuilder.js';
-import { ARM_REACH } from './JointController.js';
+import { DEFAULT_METRICS } from '../character/RigBuilder.js';
 import { createHandTorch } from '../character/builder.js';
 
 const { clamp, damp } = THREE.MathUtils;
@@ -95,10 +94,10 @@ export function* closeDoor(a, door) {
 
 // ---------- Ambil benda ----------
 /** Seberapa jauh harus jongkok/membungkuk agar telapak mencapai target (ruang karakter). */
-export function crouchFor(target) {
+export function crouchFor(target, M = DEFAULT_METRICS) {
   for (let k = 0; k <= 1; k += 0.02) {
-    const lean = 0.95 * k, shoulder = V(-1.53, HIP_HEIGHT - 1.2 * k + 2.3 * Math.cos(lean), -0.3 * k + 2.3 * Math.sin(lean));
-    if (shoulder.distanceTo(target) <= ARM_REACH * 0.93) return k;
+    const lean = 0.95 * k, shoulder = V(-M.SHOULDER_X, M.HIP - 1.2 * k + M.SHOULDER_HIP * Math.cos(lean), -0.3 * k + M.SHOULDER_HIP * Math.sin(lean));
+    if (shoulder.distanceTo(target) <= M.REACH * 0.93) return k;
   }
   return 1;
 }
@@ -117,13 +116,13 @@ export function* pickUp(a, item) {
   yield* during(0.4);
   const top = at.clone().add(V(0, 0.12, 0));
   o.updateWorldMatrix(true, false);
-  const k = crouchFor(o.worldToLocal(top.clone()));
+  const k = crouchFor(o.worldToLocal(top.clone()), a.ch.metrics);
   a.hand.point.copy(top);
   yield* during(0.8, (x) => { a.body.crouch = k * x; a.hand.w = x; });
   yield* during(0.3, (x) => { a.hand.grip = x; });
   a.attach(item);
   const from = item.position.clone();
-  yield* during(0.18, (x) => item.position.lerpVectors(from, V(0, -ARM.grip - 0.3, 0.1), x));
+  yield* during(0.18, (x) => item.position.lerpVectors(from, V(0, -a.ch.metrics.ARM.grip - 0.3, 0.1), x));
   yield* during(0.9, (x) => { a.body.crouch = k * (1 - x); a.hand.w = 1 - x; a.hand.grip = 1 - x; });
   a.look(null);
   a.play('HoldingObject', {}, { force: true });
@@ -148,8 +147,8 @@ export function* aimTorch(a, target = null) {
     else aim.set(damp(aim.x, goal.x, 5, dt), damp(aim.y, goal.y, 5, dt), damp(aim.z, goal.z, 5, dt));
     if (target && !a.loco.busy) a.heading = Math.atan2(goal.x - o.position.x, goal.z - o.position.z);
     o.updateWorldMatrix(true, false);
-    const shoulder = o.localToWorld(V(-1.53, 5.1, 0)), dir = aim.clone().sub(shoulder).normalize();
-    a.hand.point.copy(shoulder).addScaledVector(dir, ARM_REACH * o.scale.x * 0.9);
+    const M = a.ch.metrics, shoulder = o.localToWorld(V(-M.SHOULDER_X, M.HIP + M.SHOULDER_HIP, 0)), dir = aim.clone().sub(shoulder).normalize();
+    a.hand.point.copy(shoulder).addScaledVector(dir, a.ch.metrics.REACH * o.scale.x * 0.9);
     a.hand.w = smooth(t / 0.6);
     a.aim = aim;
     a.look(aim);

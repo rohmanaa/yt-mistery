@@ -1,6 +1,6 @@
 // Lokomosi: percepatan/perlambatan, belok, dan penanaman kaki di koordinat dunia (IK), sehingga tidak meluncur.
 import * as THREE from 'three';
-import { HIP_HEIGHT, ANKLE_HEIGHT, LEG } from '../character/RigBuilder.js';
+import { DEFAULT_METRICS } from '../character/RigBuilder.js';
 import { solveLeg } from './JointController.js';
 
 const { clamp, lerp, smoothstep, damp } = THREE.MathUtils;
@@ -15,14 +15,15 @@ export const GAITS = {
 const STANCE_X = 0.56, ANTICIPATION = 0.2, TURN_RATE = 6;
 
 export class Locomotion {
-  constructor(object) {
+  constructor(object, M = DEFAULT_METRICS) {
+    this.M = M;
     this.object = object;
     this.S = object.scale.x;
     this.heading = object.rotation.y;
     this.reset();
   }
   reset() {
-    Object.assign(this, { speed: 0, accel: 0, gait: 'walk', target: null, inPlace: false, wait: 0, phase: 0, moving: false, run: 0, hipY: HIP_HEIGHT, turnRate: 0 });
+    Object.assign(this, { speed: 0, accel: 0, gait: 'walk', target: null, inPlace: false, wait: 0, phase: 0, moving: false, run: 0, hipY: this.M.HIP, turnRate: 0 });
     this.treadmill = new THREE.Vector3();
     this.last = this.object.position.clone();
     this.feet = [1, -1].map((side) => ({ side, offset: side > 0 ? 0 : 0.5, pos: null, from: new THREE.Vector3(), yaw: 0, fromYaw: 0, y: 0, swing: false, k0: 0, step: 0, pitch: 0 }));
@@ -131,7 +132,7 @@ export class Locomotion {
   /** Posisi pergelangan kaki dalam ruang karakter. */
   local(f, v = this.virtual()) {
     const y = this.object.rotation.y, dx = (f.pos.x - v.x) / this.S, dz = (f.pos.z - v.z) / this.S;
-    return new THREE.Vector3(dx * Math.cos(y) - dz * Math.sin(y), ANKLE_HEIGHT + f.y, dx * Math.sin(y) + dz * Math.cos(y));
+    return new THREE.Vector3(dx * Math.cos(y) - dz * Math.sin(y), this.M.ANKLE + f.y, dx * Math.sin(y) + dz * Math.cos(y));
   }
 
   /** Dipanggil setelah semua lapisan mengisi pinggul: turunkan pinggul seperlunya lalu selesaikan IK. */
@@ -139,15 +140,15 @@ export class Locomotion {
     const move = pose.p.Hips ?? [0, 0, 0], rot = pose.r.Hips ?? [0, 0, 0];
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), inv = q.clone().invert();
     const feet = this.feet.map((f) => ({ f, t: this.local(f), hip: new THREE.Vector3(f.side * STANCE_X, 0, 0).applyQuaternion(q) }));
-    const L = LEG.thigh + LEG.shin - 0.015; // lutut tidak pernah terkunci lurus (hindari sentakan IK)
-    let max = HIP_HEIGHT + move[1];
+    const L = this.M.LEG.thigh + this.M.LEG.shin - 0.015; // lutut tidak pernah terkunci lurus (hindari sentakan IK)
+    let max = this.M.HIP + move[1];
     for (const { f, t, hip } of feet) {
       if (f.swing || f.step > 0) continue;
       const flat = (t.x - move[0] - hip.x) ** 2 + (t.z - move[2] - hip.z) ** 2;
       max = Math.min(max, t.y - hip.y + Math.sqrt(Math.max(1, L * L - flat)));
     }
     this.hipY = damp(this.hipY, max, max < this.hipY ? 30 : 14, dt); // turun cepat, naik halus
-    pose.p.Hips = [move[0], this.hipY - HIP_HEIGHT, move[2]];
+    pose.p.Hips = [move[0], this.hipY - this.M.HIP, move[2]];
     for (const { f, t, hip } of feet) {
       // kaki yang mengayun dibatasi lajunya agar lutut tidak menyentak saat arah/gaya berubah mendadak
       if (f.swing || f.step > 0) f.lag = true;
@@ -158,7 +159,7 @@ export class Locomotion {
       }
       f.ankle = t.clone();
       const d = t.sub(hip).sub(new THREE.Vector3(move[0], this.hipY, move[2])).applyQuaternion(inv);
-      const s = solveLeg(d.x, d.y, d.z), side = f.side > 0 ? 'Left' : 'Right';
+      const s = solveLeg(d.x, d.y, d.z, this.M.LEG), side = f.side > 0 ? 'Left' : 'Right';
       const yaw = clamp(wrap(f.yaw - this.object.rotation.y), -0.8, 0.8) - rot[1];
       pose.set(side + 'UpperLeg', s.hip, 0, s.roll).set(side + 'LowerLeg', s.knee).set(side + 'Foot', -(s.hip + s.knee) - rot[0] + f.pitch, yaw, -s.roll - rot[2]);
     }

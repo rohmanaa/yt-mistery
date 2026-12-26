@@ -40,7 +40,7 @@ export class AnimationController {
     this.ch = ch;
     this.style = STYLES[ch.name];
     this.joints = new JointController(ch.rig);
-    this.loco = new Locomotion(ch.object);
+    this.loco = new Locomotion(ch.object, ch.metrics);
     this.tremble = new Tremble(this.style.seed);
     this.secondary = new SecondaryMotion(ch.accessory);
     this.speedScale = 1; this.paused = false;
@@ -59,7 +59,7 @@ export class AnimationController {
     this.cur = { crouch: 0, lean: 0 };
     this.state = 'Idle'; this.args = {}; this.t = 0; this.clock = this.style.seed % 5; this.action = 'idle';
     this.bodyW = 1; this.armsW = 1;
-    this.base = new Pose(); this.from = null; this.fade = 0; this.fadeTime = 0; this.lookTarget = null; this.neckYaw = 0;
+    this.base = new Pose(this.ch.metrics); this.from = null; this.fade = 0; this.fadeTime = 0; this.lookTarget = null; this.neckYaw = 0;
     this.loco.reset(); this.tremble.stop(); this.secondary.reset();
     transitionExpression(this.ch, 'netral', 0);
   }
@@ -115,7 +115,7 @@ export class AnimationController {
     if (h.w < 0.001) return;
     rig.CharacterRoot.parent.updateMatrixWorld(true);
     const target = rig.Chest.worldToLocal(h.point.clone()).sub(rig.RightShoulder.position);
-    const s = solveArm(target), q = new THREE.Quaternion();
+    const s = solveArm(target, this.ch.metrics?.ARM), q = new THREE.Quaternion();
     rig.RightUpperArm.quaternion.slerp(q.setFromEuler(new THREE.Euler(...s.upper)), h.w);
     rig.RightForearm.quaternion.slerp(q.setFromEuler(new THREE.Euler(s.fore, 0, 0)), h.w);
     rig.RightHand.quaternion.slerp(q.setFromEuler(new THREE.Euler(0, h.twist, 0)), h.w);
@@ -163,7 +163,7 @@ export class AnimationController {
     if (def.duration && !this.task && this.t >= def.duration) { this.action = 'idle'; this.play(def.next ?? 'Idle', {}, { force: true }); def = STATES[this.state]; }
 
     const k = this.style.intensity, t = this.clock;
-    const pose = new Pose();
+    const pose = new Pose(this.ch.metrics);
     for (const [n, r] of Object.entries(this.style.rest)) pose.add(n, ...r);
     pose.add('LeftUpperArm', 0, 0, 0.05 + Math.sin(t * 1.8) * 0.012).add('RightUpperArm', 0, 0, -0.05 - Math.sin(t * 1.8) * 0.012);
     pose.add('Chest', Math.sin(t * 1.8) * 0.012 * k); // napas

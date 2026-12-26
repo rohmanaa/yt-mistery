@@ -28,7 +28,7 @@ for (const name of NAMES) for (const [gait, z] of [['jalan', 6], ['lari', 12]]) 
   assert.ok(worst < 0.012, `geser per frame ${worst}`);
   assert.ok(Math.abs(a.ch.object.position.z - z) < 0.05);
   assert.equal(a.state, 'Idle');
-  for (const s of ['Left', 'Right']) assert.ok(Math.abs(ankle(a, s).y - 0.54 * 0.25) < 0.02, 'menapak');
+  for (const s of ['Left', 'Right']) assert.ok(Math.abs(ankle(a, s).y - a.ch.metrics.ANKLE * 0.25) < 0.02, 'menapak');
 });
 
 test('lari dipercepat bertahap dan diperlambat saat berhenti', () => {

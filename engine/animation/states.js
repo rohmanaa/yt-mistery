@@ -11,7 +11,7 @@ const overshoot = (k) => { k = clamp(k, 0, 1) - 1; return 1 + k * k * (2.7 * k +
 const SIDES = [['Left', 1], ['Right', -1]];
 /** Campur lengan menuju target IK (ruang Chest, relatif sendi bahu). */
 export function reachArm(pose, side, target, w = 1) {
-  const s = solveArm(target);
+  const s = solveArm(target, pose.M?.ARM);
   for (const [n, to] of [[side + 'UpperArm', s.upper], [side + 'Forearm', [s.fore, 0, 0]]]) {
     const cur = pose.r[n] ?? [0, 0, 0];
     pose.r[n] = cur.map((v, i) => v + (to[i] - v) * w);

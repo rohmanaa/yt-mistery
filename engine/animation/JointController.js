@@ -1,13 +1,13 @@
 // Satu-satunya penulis transform sendi. Lapisan animasi mengisi Pose; JointController menerapkannya sekali per frame.
 import * as THREE from 'three';
-import { JOINTS, LEG, ARM } from '../character/RigBuilder.js';
+import { JOINTS, LEG, ARM, DEFAULT_METRICS } from '../character/RigBuilder.js';
 
 const { clamp } = THREE.MathUtils;
 // batas anatomis pada sumbu x: siku hanya menekuk ke depan, lutut hanya ke belakang
 const LIMITS = { LeftForearm: [-2.6, 0], RightForearm: [-2.6, 0], LeftLowerLeg: [0, 2.6], RightLowerLeg: [0, 2.6] };
 
 export class Pose {
-  constructor() { this.r = {}; this.p = {}; }
+  constructor(M = DEFAULT_METRICS) { this.M = M; this.r = {}; this.p = {}; }
   set(name, x = 0, y = 0, z = 0) { this.r[name] = [x, y, z]; return this; }
   add(name, x = 0, y = 0, z = 0) { const v = (this.r[name] ??= [0, 0, 0]); v[0] += x; v[1] += y; v[2] += z; return this; }
   move(name, x = 0, y = 0, z = 0) { const v = (this.p[name] ??= [0, 0, 0]); v[0] += x; v[1] += y; v[2] += z; return this; }
@@ -25,6 +25,7 @@ export class Pose {
 export class JointController {
   constructor(rig) {
     this.rig = rig;
+    this.M = rig.metrics ?? DEFAULT_METRICS;
     this.rest = Object.fromEntries(JOINTS.map((n) => [n, rig[n].position.clone()]));
   }
   apply(pose) {
@@ -37,12 +38,12 @@ export class JointController {
   }
 }
 
-const L1 = LEG.thigh, L2 = LEG.shin;
 /**
  * IK dua tulang untuk kaki. d = posisi pergelangan relatif sendi pinggul (ruang Hips).
  * Mengembalikan sudut paha (maju negatif), lutut (tekuk positif), dan putaran samping.
  */
-export function solveLeg(dx, dy, dz) {
+export function solveLeg(dx, dy, dz, leg = LEG) {
+  const L1 = leg.thigh, L2 = leg.shin;
   const down = Math.hypot(dx, dy), roll = Math.atan2(dx, -dy);
   const d = clamp(Math.hypot(down, dz), Math.abs(L1 - L2) + 0.05, L1 + L2 - 1e-4);
   const knee = Math.PI - Math.acos(clamp((L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2), -1, 1));
@@ -52,8 +53,8 @@ export function solveLeg(dx, dy, dz) {
 
 const DOWN = new THREE.Vector3(0, -1, 0), v = new THREE.Vector3(), t = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler();
 /** IK lengan: target = posisi telapak relatif sendi bahu (ruang Chest). Hasil: euler bahu dan sudut siku. */
-export function solveArm(target) {
-  const a = ARM.upper, b = ARM.fore + ARM.grip;
+export function solveArm(target, arm = ARM) {
+  const a = arm.upper, b = arm.fore + arm.grip;
   const d = clamp(target.length(), Math.abs(a - b) + 0.05, a + b - 1e-4);
   const bend = Math.PI - Math.acos(clamp((a * a + b * b - d * d) / (2 * a * b), -1, 1));
   v.set(0, -a - b * Math.cos(bend), b * Math.sin(bend)).normalize(); // arah telapak bila bahu netral
