@@ -3,7 +3,7 @@ export const style = { intensity: 1, armL: 1, armR: 0.45, rest: { RightUpperArm:
 export const actions = ['idle', 'jalan', 'lari', 'berhenti', 'kiri', 'kanan', 'melihat sekitar', 'angkat senter', 'buka pintu', 'tutup pintu', 'ambil benda', 'kaget', 'takut', 'gemetar ringan', 'gemetar sedang', 'gemetar kuat', 'berpikir', 'pulih'];
 export const expressions = ['netral', 'penasaran', 'kaget', 'takut', 'bingung', 'berpikir', 'yakin', 'panik', 'serius'];
 
-// Arahan akting. Nama aksi dan ekspresi merujuk ke sistem yang sudah ada (engine/); tidak mengubah animasi.
+// Arahan akting. Nama aksi dan ekspresi merujuk ke sistem yang sudah ada (../shared/); tidak mengubah animasi.
 export const acting = {
   behaviors: {
     investigate: { actions: ['melihat sekitar', 'angkat senter'], expression: 'penasaran' },

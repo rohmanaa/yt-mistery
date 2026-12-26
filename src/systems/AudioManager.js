@@ -1,9 +1,9 @@
-// Audio Manager. Semua opsional: isi AUDIO_FILES dengan path file (mis. 'audio/vo.mp3').
+// Audio Manager. Semua opsional: isi `audio` di episode.config.js (mis. 'public/assets/audio/vo.mp3').
 // Tanpa file, hujan dan langkah kaki disintesis dengan WebAudio.
 export const AUDIO_FILES = { voiceover: '', ambience: '', rain: '', footstep: '', door: '', interact: '' };
 
 export class AudioManager {
-  constructor() { this.on = false; this.players = {}; this.step = 0; }
+  constructor({ rain = {}, files = {} } = {}) { this.rain = rain; this.files = { ...AUDIO_FILES, ...files }; this.on = false; this.players = {}; this.step = 0; }
   toggle() {
     this.on = !this.on;
     if (!this.ctx) {
@@ -23,8 +23,8 @@ export class AudioManager {
     return this.on;
   }
   play(name, loop = false) {
-    if (!this.on || !AUDIO_FILES[name]) return false;
-    const p = (this.players[name] ||= new Audio(AUDIO_FILES[name]));
+    if (!this.on || !this.files[name]) return false;
+    const p = (this.players[name] ||= new Audio(this.files[name]));
     p.loop = loop; if (!loop) p.currentTime = 0;
     p.play().catch(() => {});
     return true;
@@ -32,7 +32,7 @@ export class AudioManager {
   scene(id) {
     this.current = id;
     if (!this.ctx) return;
-    const rain = { exterior: 0.12, rooftop: 0.14, room307: 0.03, corridor: 0.015, lobby: 0.025 }[id] ?? 0;
+    const rain = this.rain[id] ?? 0;
     const file = this.play('rain', true);
     this.rainGain.gain.setTargetAtTime(this.on && !file ? rain : 0, this.ctx.currentTime, 0.3);
     this.play('ambience', true);
