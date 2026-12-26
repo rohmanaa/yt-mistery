@@ -1,9 +1,9 @@
 // Animation System: tiap aksi menghasilkan pose target; sendi diinterpolasi halus.
 import * as THREE from 'three';
-import { EXPRESSIONS } from './characters.js';
+import { updateExpression } from './expression.js';
 
 // Arah lengan kanan dari bahu ke dagu (pose "berpikir").
-const CHIN = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(1.62, 0.22, 1.5).normalize()));
+const CHIN = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(1.62, -0.12, 1.5).normalize()));
 
 export const ACTIONS = {
   ari: ['idle', 'jalan', 'lari', 'kiri', 'kanan', 'melihat sekitar', 'angkat senter', 'buka pintu', 'kaget'],
@@ -60,19 +60,33 @@ export class Actor {
     const diff = Math.atan2(Math.sin(this.heading - o.rotation.y), Math.cos(this.heading - o.rotation.y));
     o.rotation.y += diff * (1 - Math.exp(-7 * dt));
     const p = pose(c, this.action, this.time);
-    if (this.action === 'idle' && EXPRESSIONS[c.expression]?.hand) p.armR = [CHIN.x, CHIN.y, CHIN.z];
     if (this.lookTarget) {
       const t = this.lookTarget;
       const yaw = Math.atan2(t.x - o.position.x, t.z - o.position.z) - o.rotation.y;
       p.head[1] = THREE.MathUtils.clamp(Math.atan2(Math.sin(yaw), Math.cos(yaw)), -1.1, 1.1);
     }
+    // bahasa tubuh ekspresi ditumpuk di atas pose aksi
+    let lookYaw = null;
+    if (this.lookTarget) { const y = Math.atan2(this.lookTarget.x - o.position.x, this.lookTarget.z - o.position.z) - o.rotation.y - c.head.rotation.y; lookYaw = Math.atan2(Math.sin(y), Math.cos(y)); }
+    const x = updateExpression(c, dt, lookYaw);
+    const still = this.action === 'idle' || this.action === 'melihat sekitar';
+    const thinking = still && x.chin > 0.5;
+    p.head[0] += x.hx + Math.sin(this.time * 0.9) * 0.015; p.head[1] += x.hy; p.head[2] += x.hz + Math.sin(this.time * 0.6) * 0.018;
+    p.torso[0] += x.lean * (still ? 1 : 0.5);
+    if (still) {
+      const jitter = Math.sin(this.time * 17) * 0.12 * x.shake;
+      p.armL[0] -= x.raise + jitter; p.armR[0] -= x.raise - jitter; p.armL[2] += x.spread; p.armR[2] -= x.spread;
+      p.head[1] += Math.sin(this.time * 9) * 0.2 * x.shake;
+      [CHIN.x, CHIN.y, CHIN.z].forEach((v, i) => { p.armR[i] += (v - p.armR[i]) * x.chin; });
+    }
+    c.armL.position.y = c.armR.position.y = 2.3 + x.sh;
+    c.root.position.z = -x.back * (still ? 1 : 0);
     for (const key of ['armL', 'armR', 'legL', 'legR', 'head', 'torso']) {
       const r = c[key].rotation, v = p[key];
       r.x = damp(r.x, v[0], 12, dt); r.y = damp(r.y, v[1], 9, dt); r.z = damp(r.z, v[2], 12, dt);
     }
     c.root.position.y = damp(c.root.position.y, p.bob, 20, dt);
     c.torso.scale.y = 1 + p.breath;
-    const thinking = this.action === 'idle' && !!EXPRESSIONS[c.expression]?.hand;
     for (const k of ['torch', 'pen']) if (c.props[k]) c.props[k].visible = !thinking; // tangan kosong saat berpikir
     if (c.props.torch) c.props.torch.rotation.x = -c.armR.rotation.x; // senter tetap mengarah ke depan
   }

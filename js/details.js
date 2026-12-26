@@ -25,12 +25,6 @@ export function addStitches(parent, x, y, z, length, c, vertical = false, step =
 const brass = () => flat(0xd9a32c, 0.42, 0.25); // emas seragam, tetap terbaca saat redup
 
 // ---------- Wajah ----------
-export const FACE_STYLES = {
-  penasaran: { mouth: 'kecil', brow: 0.05 }, kaget: { mouth: 'terbuka' }, takut: { mouth: 'lebar', brow: -0.07 }, bingung: { mouth: 'miring' },
-  serius: { mouth: 'datar', brow: 0.07 }, berpikir: { mouth: 'miring' }, yakin: { mouth: 'senyum', closed: 'closed' }, waspada: { mouth: 'kecil', brow: 0.05 },
-  khawatir: { mouth: 'cemberut', brow: -0.08 }, tersenyum: { mouth: 'senyum', closed: 'closed' }, ramah: { mouth: 'senyum' }, 'senyum tipis': { mouth: 'seringai' },
-  menatap: { mouth: 'datar' }, menyelidik: { mouth: 'miring', brow: 0.06 }, tenang: { mouth: 'kecil', closed: 'calm' }, misterius: { mouth: 'seringai', brow: 0.04 },
-};
 const MOUTHS = {
   datar: [[0, 0, 0.6, 0.12], [0, -0.11, 0.34, 0.07, 0xc98470]],
   kecil: [[0, 0, 0.34, 0.12], [0, -0.11, 0.2, 0.07, 0xc98470]],
@@ -38,6 +32,9 @@ const MOUTHS = {
   seringai: [[-0.06, 0, 0.46, 0.11], [0.25, 0.08, 0.18, 0.11]],
   cemberut: [[0, 0.04, 0.42, 0.11], [-0.28, -0.06, 0.16, 0.11], [0.28, -0.06, 0.16, 0.11]],
   miring: [[-0.1, -0.03, 0.26, 0.11], [0.14, 0.04, 0.24, 0.11]],
+  sedikit: [[0, -0.01, 0.36, 0.22, 0x5a2320], [0, -0.16, 0.24, 0.06, 0xc98470]],
+  cemas: [[-0.24, -0.04, 0.17, 0.1], [-0.08, 0.03, 0.17, 0.1], [0.08, -0.03, 0.17, 0.1], [0.24, 0.04, 0.17, 0.1]],
+  rapat: [[0, 0, 0.78, 0.075], [-0.41, 0, 0.07, 0.16], [0.41, 0, 0.07, 0.16]],
   terbuka: [[0, -0.05, 0.42, 0.44, 0x5a2320], [0, 0.13, 0.34, 0.08, 0xf2eee6, 0.012], [0, -0.21, 0.26, 0.08, 0xc4676a, 0.012]],
   lebar: [[0, -0.02, 0.7, 0.3, 0x5a2320], [0, 0.09, 0.58, 0.08, 0xf2eee6, 0.012]],
 };
@@ -60,7 +57,11 @@ export function createFace(head, c, skin) {
     const calm = group(eye, 0, 0, 0); // terpejam tenang (garis datar)
     add(calm, 0.56, 0.1, 0.05, 0x2a1a16, 0, -0.02, 0); add(calm, 0.12, 0.07, 0.05, 0x2a1a16, side * 0.3, -0.08, 0);
     closed.visible = calm.visible = false;
-    eye.userData = { open, closed, calm };
+    const lidSkin = group(eye, 0, 0.25, 0.085), lidLine = group(eye, 0, 0.25, 0.1); // kelopak: turun dari tepi atas
+    add(lidSkin, 0.62, 1, 0.02, skin, 0, -0.5, 0);
+    add(lidLine, 0.62, 0.07, 0.02, 0x2a1a16, 0, 0, 0);
+    lidSkin.visible = lidLine.visible = false;
+    eye.userData = { open, closed, calm, lidSkin, lidLine };
     face.eyes.push(eye); face.pupils.push(pupil);
     const brow = group(head, x, 1.68, 1.23);
     add(brow, 0.46, 0.15, 0.08, c.hair, -side * 0.11, 0, 0);

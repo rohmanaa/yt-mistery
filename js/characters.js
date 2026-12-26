@@ -170,50 +170,5 @@ export function createVoxelCharacter(name) {
   return { name, object, root, torso, head, face, armL, armR, legL: legs[1], legR: legs[0], props };
 }
 
-// brow: [naik, kemiringan, asimetri] · eye: tinggi mata · mouth: [lebar, tinggi]
-// look: geser pupil · hand: tangan ke dagu · shade: wajah berbayang
-const E = (brow, eye, mouth, extra = {}) => ({ brow, eye, mouth, look: 0, ...extra });
-export const EXPRESSIONS = {
-  netral: E([0, 0], 1, [1, 1]),
-  penasaran: E([0.14, 0.08], 1.12, [0.7, 1], { look: 0.07 }),
-  kaget: E([0.24, 0.12], 1.3, [0.7, 3.6]),
-  takut: E([0.2, 0.34], 1.25, [1, 2.6]),
-  bingung: E([0.06, 0.05, 0.2], 1, [0.6, 1.2], { look: -0.06 }),
-  serius: E([-0.08, -0.22], 0.8, [1, 1]),
-  berpikir: E([0.04, -0.06, 0.12], 0.9, [0.6, 1], { look: 0.08, hand: true }),
-  yakin: E([0.02, -0.04], 0.3, [1.2, 1.3]),
-  waspada: E([-0.02, -0.1], 0.72, [0.8, 1], { look: 0.1 }),
-  khawatir: E([0.06, 0.26], 1, [0.65, 1.4]),
-  tersenyum: E([0.04, 0], 0.3, [1.35, 1.6]),
-  ramah: E([0.1, 0.04], 1, [1.4, 1.5]),
-  'senyum tipis': E([0, 0, 0.06], 0.55, [1.25, 1]),
-  menatap: E([-0.1, -0.03], 1.25, [0.9, 1]),
-  menyelidik: E([-0.04, -0.1, 0.16], 0.6, [0.8, 1], { look: -0.08 }),
-  tenang: E([0.02, 0.04], 0.6, [0.9, 1]),
-  misterius: E([-0.08, -0.12], 0.55, [1.1, 0.8], { shade: true }),
-};
-/** Daftar ekspresi per karakter sesuai referensi. */
-export const CHARACTER_EXPRESSIONS = {
-  ari: ['netral', 'penasaran', 'kaget', 'serius', 'berpikir', 'yakin', 'takut', 'bingung'],
-  lina: ['netral', 'berpikir', 'khawatir', 'yakin', 'waspada', 'kaget', 'tersenyum'],
-  attendant: ['netral', 'ramah', 'menyelidik', 'misterius', 'senyum tipis', 'menatap', 'bingung', 'tenang'],
-};
-export function setExpression(ch, key) {
-  const e = EXPRESSIONS[key], [lift, tilt, skew = 0] = e.brow;
-  const style = D.FACE_STYLES[key] ?? {};
-  ch.expression = key;
-  ch.face.brows.forEach((b, i) => {
-    b.position.y = 1.68 + lift + (i ? skew : 0);
-    b.rotation.z = tilt * (i ? -1 : 1);
-    b.userData.tip.position.y = style.brow ?? 0; // alis bertekuk: ujung luar naik/turun
-  });
-  ch.face.eyes.forEach((eye) => {
-    eye.userData.open.visible = !style.closed;
-    eye.userData.closed.visible = style.closed === 'closed';
-    eye.userData.calm.visible = style.closed === 'calm';
-    eye.scale.y = style.closed ? 1 : e.eye;
-  });
-  ch.face.pupils.forEach((p) => { p.position.x = e.look; });
-  for (const [name, shape] of Object.entries(ch.face.mouths)) shape.visible = name === (style.mouth ?? 'datar');
-  ch.face.shade.visible = !!e.shade;
-}
+// Ekspresi: lihat js/expression.js
+export { setExpression, CHARACTER_EXPRESSIONS } from './expression.js';

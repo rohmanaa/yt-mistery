@@ -39,6 +39,8 @@ Belum ada aset berstatus `Lolos`.
 
 **Polish akhir karakter (V3):** lapisan rambut, detail mata/alis/mulut, Yakin dan Tenang terpejam, hoodie dan gesper Ari, tas Lina diturunkan agar terlihat, emblem dan pita emas topi, insignia dan epaulet. Ukuran dasar, pivot, dan lingkungan tidak berubah.
 
+**Expression System V3 (js/expression.js):** alis, kelopak, arah mata, mulut, pose kepala, dan bahasa tubuh diinterpolasi; kedip dan lirikan saat diam. API: setExpression, transitionExpression, setEyeDirection, setEyebrows, setMouth, setHeadPose. Lembar pembanding: renders/expressions-v3.png.
+
 ## Lingkungan
 | ID | Lokasi | Ref | Status |
 |---|---|---|---|
