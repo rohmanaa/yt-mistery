@@ -123,7 +123,7 @@ export function updateExpression(ch, dt, lookYaw = null) {
   const lid = Math.min(1, v.lid + (1 - v.lid) * blink);
   face.eyes.forEach((eye, i) => {
     const { open, closed, calm, lidSkin, lidLine } = eye.userData;
-    const shut = f.shut && v.lid > 0.9;
+    const shut = !!f.shut && v.lid > 0.9; // harus boolean: three.js menganggap visible=null sebagai tampil
     open.visible = !shut; closed.visible = shut && f.shut === 'happy'; calm.visible = shut && f.shut === 'calm';
     eye.scale.y = shut ? 1 : v.open;
     lidSkin.scale.y = Math.max(0.001, lid * 0.5); lidSkin.visible = !shut && lid > 0.02;
