@@ -76,7 +76,7 @@ export function buildEnding() {
   const portal = box(2.1, 3.6, 0.1, white, 0, 1.8, z - 0.5);
   portal.castShadow = false;
   group.add(portal);
-  const door = createSwingDoor(group, 0, 0, z + 0.3, { w: 2, h: 3.6, material: 'white' });
+  const door = createSwingDoor(group, 0, 0, z + 0.3, { w: 2, h: 3.6, material: 'white', passable: true });
   const light = new THREE.SpotLight(0xcfe2ff, 0, 30, 0.7, 0.6, 1.1);
   light.position.set(0, 3, z - 0.3); light.target.position.set(0, 0, 4); light.castShadow = true;
   group.add(light, light.target);

@@ -3,6 +3,7 @@ import { createVoxelCharacter, setExpression } from './characters.js';
 import { AnimationController } from './anim/AnimationController.js';
 import { disposeScene } from './assets.js';
 import { buildStudio } from './env/studio.js';
+import { buildLab } from './env/lab.js';
 import { buildExterior } from './env/exterior.js';
 import { buildLobby } from './env/lobby.js';
 import { buildCorridor } from './env/corridor.js';
@@ -11,7 +12,7 @@ import { buildGallery } from './env/gallery.js';
 import { buildRoom307, buildBasement, buildRooftop } from './env/rooms.js';
 
 export const SCENES = {
-  studio: ['Karakter', buildStudio], exterior: ['Eksterior', buildExterior], lobby: ['Lobi', buildLobby], corridor: ['Lorong', buildCorridor],
+  studio: ['Karakter', buildStudio], lab: ['Uji animasi', buildLab], exterior: ['Eksterior', buildExterior], lobby: ['Lobi', buildLobby], corridor: ['Lorong', buildCorridor],
   lift: ['Ruang lift', buildLift], secret404: ['Pintu 404', buildSecret404], ending: ['Pintu akhir', buildEnding], assets: ['Properti', buildGallery],
   room307: ['Kamar 307', buildRoom307], basement: ['Basement', buildBasement], rooftop: ['Rooftop', buildRooftop],
 };

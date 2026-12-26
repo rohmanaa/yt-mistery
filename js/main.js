@@ -66,7 +66,11 @@ function actionButtons() {
       return;
     }
     actor.set(a);
-    if (a === 'buka pintu') manager.world.doors?.forEach((d) => setTimeout(() => { d.target = 1; }, 800));
+    const door = manager.world.doors?.find((d) => d.handle), item = manager.world.item;
+    if (a === 'buka pintu') { if (door) actor.openDoor(door); else manager.world.doors?.forEach((d) => setTimeout(() => { d.target = 1; }, 800)); }
+    if (a === 'tutup pintu' && door) actor.closeDoor(door);
+    if (a === 'ambil benda' && item) actor.pickUp(item);
+    if (a === 'angkat senter' && manager.world.target) actor.aimTorch(manager.world.target);
     if (a === 'menoleh ke Ari' || a === 'menatap Ari') actor.lookTarget = ari;
     if (a === 'menoleh kamera') actor.heading = Math.atan2(engine.camera.position.x - actor.ch.object.position.x, engine.camera.position.z - actor.ch.object.position.z);
   }, 'idle');

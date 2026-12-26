@@ -13,6 +13,7 @@ Three.js 0.160.0 dimuat dari jsDelivr, jadi perlu internet.
 | Asset Manager | js/assets.js |
 | Character System | js/characters.js, js/details.js (detail V2) |
 | Animation Controller (state, prioritas, blending) | js/anim/AnimationController.js, js/anim/states.js |
+| Interaksi (pintu, ambil benda, senter) | js/anim/InteractionAnimation.js, js/env/lab.js |
 | Lokomosi + penanaman kaki | js/anim/LocomotionSystem.js |
 | Ekspresi-badan, gemetar, gerak sekunder | js/anim/FacialAnimation.js, TrembleSystem.js, SecondaryMotion.js |
 | Rig (20 sendi + IK) | js/anim/RigBuilder.js, js/anim/JointController.js |
@@ -22,6 +23,10 @@ Three.js 0.160.0 dimuat dari jsDelivr, jadi perlu internet.
 | Timeline Controller | js/timeline.js |
 | Audio Manager | js/audio.js |
 | Kontrol pratinjau | js/main.js, css/style.css |
+
+## Uji animasi
+- Di pratinjau: lokasi **Uji animasi** (kamera depan, samping, serong, pintu, benda), pilih karakter dan aksi; kecepatan 0,25×–2×, Jeda, Ulang, Reset.
+- Otomatis: `npm install && npm test`.
 
 ## Skala
 - Dunia: 1 unit = 1 blok arsitektur.

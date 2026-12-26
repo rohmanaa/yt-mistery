@@ -93,22 +93,25 @@ export function createVoxelText(b, text, x, y, z, cell, material) {
 
 /** Pintu yang bisa dibuka. kind: 'swing' (engsel kiri) atau 'slide' (lift). */
 export class Door {
-  constructor() { this.value = 0; this.target = 0; this.apply = () => {}; }
+  constructor() { this.value = 0; this.target = 0; this.apply = () => {}; this.dir = 1; }
   toggle() { this.target = this.target ? 0 : 1; }
   update(dt) { this.value = THREE.MathUtils.damp(this.value, this.target, 3, dt); this.apply(this.value); }
 }
-export function createSwingDoor(parent, x, y, z, { w = 1.8, h = 3, material = 'wood', label, labelColor } = {}) {
+export function createSwingDoor(parent, x, y, z, { w = 1.8, h = 3, material = 'wood', label, labelColor, passable = false } = {}) {
   const pivot = new THREE.Group();
   pivot.position.set(x - w / 2, y, z);
   const b = new Builder();
   b.box(material, w, h, 0.14, w / 2, h / 2, 0);
   for (const ly of [h * 0.27, h * 0.7]) b.box(material, w * 0.66, h * 0.3, 0.1, w / 2, ly, 0.08);
-  b.box('gold', 0.14, 0.14, 0.16, w * 0.84, h * 0.46, 0.14);
   if (label) createVoxelText(b, label, w / 2, h * 0.66, 0.18, 0.1, labelColor ?? 'gold');
-  pivot.add(b.build());
-  parent.add(pivot);
+  const handle = box(0.14, 0.14, 0.16, mat('gold'), w * 0.84, h * 0.46, 0.14); // terpisah agar bisa diputar
+  const frame = new THREE.Object3D(); // acuan ambang pintu (tidak ikut berayun)
+  frame.position.set(x, y, z);
+  pivot.add(b.build(), handle);
+  parent.add(pivot, frame);
   const door = new Door();
-  door.apply = (v) => { pivot.rotation.y = -v * 1.7; };
+  Object.assign(door, { pivot, handle, frame: { pivot: frame }, width: w, height: h, passable });
+  door.apply = (v) => { pivot.rotation.y = -v * 1.7 * door.dir; };
   return door;
 }
 

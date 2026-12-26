@@ -94,3 +94,5 @@ Penempatan Lina, Petugas, dan properti per adegan adalah usulan; storyboard tida
 Produksi adegan final dimulai hanya setelah semua baris CH, EN, PR, dan ekspresi berstatus `Lolos`.
 
 **Animation Overhaul V4 (js/anim/):** 16 state dengan prioritas dan transisi, penanaman kaki (IK), lari dengan percepatan, kaget 4 fase, gemetar 3 tingkat, gerak sekunder ransel/tas. Tes: `npm test`. Status: Menunggu.
+
+**Interaksi V4:** buka/tutup pintu (dorong/tarik, tangan mengunci ke gagang), ambil benda, senter mengikuti sasaran; lokasi "Uji animasi".

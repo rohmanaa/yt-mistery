@@ -97,6 +97,27 @@ function limbs(root, torso, c) {
   return { legs, arms };
 }
 
+/** Senter beserta berkasnya; arah berkas = sumbu +z grup. */
+function buildTorch(parent) {
+  const torch = joint(parent, 0, -2.3, 0.4);
+  part(torch, 0.42, 0.42, 1.2, mat('metal'), 0, 0, 0.3);
+  part(torch, 0.6, 0.6, 0.35, mat('metal'), 0, 0, 1.0);
+  part(torch, 0.46, 0.46, 0.06, mat('lamp'), 0, 0, 1.2);
+  D.detailFlashlight(torch);
+  const beam = new THREE.SpotLight(0xffd9a0, 14, 12, 0.42, 0.6, 1.4);
+  beam.position.set(0, 0, 1.3);
+  beam.target.position.set(0, 0, 8);
+  torch.add(beam, beam.target);
+  return torch;
+}
+/** Senter tambahan di tangan kanan (untuk karakter yang tidak membawanya sejak awal). */
+export function createHandTorch(ch) {
+  const torch = buildTorch(ch.rig.RightHand);
+  torch.position.set(0, -0.3, 0.4);
+  torch.userData.borrowed = true;
+  return torch;
+}
+
 export function createVoxelCharacter(name) {
   const c = DESIGNS[name];
   const object = new THREE.Group(), root = joint(object, 0, 0, 0);
@@ -112,21 +133,13 @@ export function createVoxelCharacter(name) {
     part(torso, 1.9, 2.0, 0.85, 0x7a4a26, 0, 1.25, -1.1);
     part(torso, 1.5, 0.75, 0.25, 0x8d5a30, 0, 0.8, -1.6);
     for (const x of [-0.5, 0.5]) { part(torso, 0.18, 0.75, 0.05, mat('gold'), x, 1.6, -1.56); part(torso, 0.24, 1.6, 0.06, 0x5c3519, x * 1.75, 1.6, 0.73); }
-    const torch = joint(armR, 0, -2.3, 0.4);
-    part(torch, 0.42, 0.42, 1.2, mat('metal'), 0, 0, 0.3);
-    part(torch, 0.6, 0.6, 0.35, mat('metal'), 0, 0, 1.0);
-    part(torch, 0.46, 0.46, 0.06, mat('lamp'), 0, 0, 1.2);
-    D.detailFlashlight(torch);
+    const torch = buildTorch(armR);
     D.detailBackpack(torso);
     accessory = joint(torso, 0, 2.3, -0.66); // pivot di gantungan bahu
     accessory.name = 'Backpack';
     for (const o of torso.children.slice(before)) if (o.isMesh && o.position.z < -0.66) { o.position.sub(accessory.position); accessory.add(o); }
     D.detailHood(torso, c);
-    const beam = new THREE.SpotLight(0xffd9a0, 14, 12, 0.42, 0.6, 1.4);
-    beam.position.set(0, 0, 1.3);
-    beam.target.position.set(0, 0, 8);
-    torch.add(beam, beam.target);
-    props.torch = torch; props.beam = beam;
+    props.torch = torch;
   }
   if (name === 'lina') {
     const strap = part(torso, 0.26, 3.1, 0.08, 0x221c20, 0, 1.3, 0.74); strap.rotation.z = -0.72; strap.position.z = 0.78;
