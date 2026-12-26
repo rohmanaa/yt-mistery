@@ -43,6 +43,8 @@ Belum ada aset berstatus `Lolos`.
 
 **Hair V4 (js/hair.js):** rambut voxel berlapis dengan volume di atas, belakang, samping, dan poni. Render: renders/hair-v4.png.
 
+**Rambut Lina dirampingkan:** satu lapis tipis di mahkota, belakang, dan samping; panjang sebahu dan poni tetap.
+
 ## Lingkungan
 | ID | Lokasi | Ref | Status |
 |---|---|---|---|
