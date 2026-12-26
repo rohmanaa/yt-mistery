@@ -19,4 +19,4 @@ Kemampuannya memunculkan misteri baru, bukan langsung menyelesaikannya.
 Halus dan membumi: berhenti mendadak, menoleh, menatap sudut kosong, memejamkan mata, memegang kepala, mundur, memperingatkan Ari. Efek seperlunya (partikel, distorsi, cahaya, kamera, audio). Tanpa mata menyala, sinar energi, simbol melayang, atau efek superhero.
 
 ## Belum dibuat
-Animasi memejamkan mata untuk konsentrasi, memegang kepala, melangkah mundur, dan efek visual indra keenam.
+Reaksi umum (deteksi, peringatan, efek) sudah berjalan: lihat [SIXTH_SENSE.md](../architecture/SIXTH_SENSE.md). Perilaku khusus tiap jenis kemampuan belum dibuat.

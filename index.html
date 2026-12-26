@@ -12,11 +12,16 @@
 <div id="app">
   <h1>The Hotel That Never Ends</h1>
   <div class="sub">EPISODE 01 · v1.2 · VALIDASI KARAKTER &amp; LOKASI</div>
-  <div id="stage"><div id="fade"></div><div id="status">Memuat…</div></div>
+  <div id="stage"><div id="fade"></div><div id="caption" role="status" aria-live="polite"></div><div id="status">Memuat…</div></div>
   <div class="row"><h2>Lokasi</h2><div class="btns" id="scenes"></div></div>
   <div class="row"><h2>Kamera</h2><div class="btns" id="shots"></div></div>
   <div class="row"><h2>Karakter</h2><div class="btns"><span class="btns" id="who"></span><select id="expr" aria-label="Ekspresi"></select></div></div>
   <div class="row"><h2>Animasi</h2><div class="btns" id="actions"></div></div>
+  <div class="row" id="sense" hidden><h2>Indra keenam</h2><div class="btns">
+    <select id="anomaly" aria-label="Intensitas anomali"><option value="none">Tanpa anomali</option><option value="weak">Lemah</option><option value="medium" selected>Sedang</option><option value="strong">Kuat</option></select>
+    <button data-go="walk">Lina berjalan ke sumber</button><button data-go="run">Lina berlari ke sumber</button><button data-go="leave">Menjauh</button><button data-go="interrupt">Sela (kaget)</button><button data-go="restart">Mulai ulang</button>
+    <span id="sense-state"></span>
+  </div></div>
   <div class="row"><h2>Putar</h2><div class="btns"><select id="speed" aria-label="Kecepatan animasi"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button id="pause" aria-pressed="false">Jeda</button><button id="replay">Ulang</button><button id="reset">Reset</button></div></div>
   <div class="row"><h2>Pratinjau</h2><div class="btns">
     <button id="test">Putar semua shot</button><button id="door" hidden>Buka/tutup pintu</button><button id="extend" hidden>Perpanjang lorong</button><button id="sound" aria-pressed="false">Suara</button><button id="quality">Kualitas: tinggi</button><button id="clean">Layar bersih</button>

@@ -19,7 +19,7 @@ index.html
 src/
   main.js          merangkai engine, episode aktif, dan UI pratinjau
   core/            Engine (renderer), Camera, Lighting, SceneManager, Scene, AssetManager
-  systems/         AudioManager, TimelineController
+  systems/         AudioManager, TimelineController, SixthSenseSystem, EffectsManager
   components/      environment/ : pembangun dinding, pintu, jendela, lampu, furnitur
   characters/      ari/, lina/ (data dan perlengkapan), shared/ (builder, rig, animasi)
   story/           lore dan aturan seri
@@ -51,6 +51,8 @@ Lihat [docs/production/WORKFLOW.md](docs/production/WORKFLOW.md).
 - **Uji animasi**: kamera depan, samping, serong, pintu, benda; pilih karakter dan aksi; kecepatan 0,25×–2×, Jeda, Ulang, Reset.
 - **Rekam video**: tekan "Layar bersih", putar "Putar semua shot", lalu rekam layar. Ketuk gambar untuk kembali.
 - **Kualitas: hemat** mematikan bayangan, bloom, pantulan, dan depth of field. Ambient occlusion layar tidak dipakai.
+
+- **Indra keenam**: pilih intensitas, lalu jalankan Lina ke sumber ([detail](docs/architecture/SIXTH_SENSE.md)).
 
 ## Skala
 1 unit = 1 blok arsitektur. Karakter dibangun dalam blok karakter (Ari ≈ 8, Lina ≈ 7, Petugas ≈ 9) lalu diskalakan 0,25.

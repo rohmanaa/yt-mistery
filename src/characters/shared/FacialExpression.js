@@ -29,6 +29,7 @@ export const EMOTIONS = {
   khawatir: E('worried', 'innerRaised', 'innerRaised', 'worried', { lid: 0.1, gaze: [-0.4, -0.5], head: [0.18, 0, -0.14], sh: 0.22, arms: [0.55, -0.12] }),
   curiga: E('suspicious', 'furrowed', 'asymmetric', 'asymmetric', { lid: 0.52, gaze: [-0.9, 0], head: [0.06, 0.16, 0.18], lean: 0.1 }),
   lega: E('relieved', 'innerRaised', 'innerRaised', 'smallSmile', { shut: 'calm', lid: 1, head: [-0.1, 0, 0.1], sh: -0.14, lean: -0.05 }),
+  konsentrasi: E('concentrating', 'innerRaised', 'innerRaised', 'tight', { shut: 'calm', lid: 1, head: [0.12, 0, 0], sh: 0.14 }),
   tegas: E('determined', 'angledDown', 'angledDown', 'frown', { lid: 0.14, head: [0.1, 0, 0], lean: 0.12, sh: 0.1, arms: [0.45, 0.1] }),
   'senyum sopan': E('polite smile', 'raised', 'raised', 'smallSmile', { head: [0.16, 0, 0.07], lean: 0.12 }),
   'senyum tipis': E('subtle asymmetric smile', 'neutral', 'raised', 'asymmetric', { lid: 0.42, gaze: [0.35, 0], head: [0.02, 0, -0.14] }),

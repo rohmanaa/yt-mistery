@@ -6,6 +6,7 @@ import { CameraDirector, SHOT_LABELS } from './core/Camera.js';
 import { Timeline } from './systems/TimelineController.js';
 import { AudioManager } from './systems/AudioManager.js';
 import { setExpression } from './characters/shared/CharacterBuilder.js';
+import { setupSensePanel } from './ui/SensePanel.js';
 
 const engine = new Engine($('#stage'));
 const manager = new SceneManager(engine, SCENES, episode.characters);
@@ -17,6 +18,7 @@ const audio = new AudioManager({
   files: episode.audio,
 });
 let who = 'ari', shotName = '';
+const sensePanel = setupSensePanel(manager, timeline);
 
 function cut(name, dur) {
   shotName = name;
@@ -40,6 +42,7 @@ function load(id) {
     const names = Object.keys(manager.world.shots);
     buttons($('#shots'), names.map((n) => [n, SHOT_LABELS[n] ?? n]), (n) => { timeline.stop(); cut(n); });
     cut(names[0]);
+    sensePanel.sceneLoaded();
     audio.scene(id);
     $('#extend').hidden = !manager.world.extend;
     $('#door').hidden = !manager.world.doors;
@@ -113,7 +116,9 @@ function frame(now) {
   timeline.update(dt);
   manager.update(dt, clock);
   director.update(dt);
-  audio.footsteps(dt, Object.values(manager.actors).some((a) => a.action.startsWith('jalan') || a.action === 'lari'));
+  audio.sense(manager.sense.strength);
+  sensePanel.update();
+  audio.footsteps(dt, Object.values(manager.actors).some((a) => a.loco.speed > 0.2));
   engine.render();
   $('#status').textContent = `${SCENES[manager.id].label} · ${SHOT_LABELS[shotName] ?? shotName}`;
 }

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { solveArm } from './JointController.js';
 import { transitionExpression } from './FacialExpression.js';
+import { createSenseState } from './senseState.js';
 
 const { clamp } = THREE.MathUtils;
 export const ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
@@ -52,6 +53,7 @@ function fear(a, p, t) {
 }
 
 export const STATES = {
+  Sensing: { ...Base, ...createSenseState({ reachArm }) },
   Idle: { ...Base },
   Walking: { ...Base, priority: 2, fade: 0.3 },
   Running: { ...Base, priority: 2, fade: 0.45 },

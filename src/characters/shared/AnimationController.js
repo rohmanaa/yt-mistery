@@ -32,6 +32,7 @@ export class AnimationController {
     this.tremble = new Tremble(this.style.seed);
     this.secondary = new SecondaryMotion(ch.accessory);
     this.speedScale = 1; this.paused = false;
+    this.commands = 0; // bertambah tiap perintah baru; dipakai untuk mendeteksi interupsi
     this.reset();
   }
   get heading() { return this.loco.heading; }
@@ -40,6 +41,8 @@ export class AnimationController {
   set path(v) { if (!v) this.loco.stop(); }
 
   reset() {
+    this.commands++;
+    this.senseFlags = null;
     this.cancel();
     this.drop();
     this.hand = { point: new THREE.Vector3(), w: 0, grip: 0, twist: 0 };
@@ -55,6 +58,7 @@ export class AnimationController {
   // ---------- interaksi ----------
   /** Jalankan interaksi (generator); menggantikan interaksi yang sedang berjalan. */
   perform(state, task) {
+    this.commands++;
     this.cancel();
     this.play(state, {}, { force: true });
     this.task = task;
@@ -124,6 +128,7 @@ export class AnimationController {
   }
   /** Perintah dari tombol/naskah. */
   set(action) {
+    this.commands++;
     this.cancel();
     this.lookTarget = null;
     if (action === 'kiri' || action === 'kanan') { this.heading += (action === 'kiri' ? 1 : -1) * Math.PI / 2; return this.play('Turning', {}, { force: true }); }
@@ -138,7 +143,7 @@ export class AnimationController {
   /** Ulang aksi terakhir dari awal. */
   replay() { const a = this.action; this.play('Idle', {}, { force: true, fade: 0.15 }); this.set(a); }
   /** Jalan menuju titik (x,z). */
-  walkTo(x, z, action = 'jalan') { this.cancel(); this.action = action; this.loco.go(GAIT[action] ?? 'walk', { x, z }); this.play(action === 'lari' ? 'Running' : 'Walking', {}, { force: true }); }
+  walkTo(x, z, action = 'jalan') { this.commands++; this.cancel(); this.action = action; this.loco.go(GAIT[action] ?? 'walk', { x, z }); this.play(action === 'lari' ? 'Running' : 'Walking', {}, { force: true }); }
 
   update(rawDt) {
     const dt = this.paused ? 0 : Math.min(0.1, rawDt * this.speedScale);
