@@ -6,7 +6,7 @@ import { buildLift, buildSecret404, buildEnding } from './env/story.js';
 import { buildRoom307, buildBasement, buildRooftop } from './env/rooms.js';
 
 export const SCENES = {
-  exterior: ['Eksterior', buildExterior], lobby: ['Lobi', buildLobby], corridor: ['Lorong', buildCorridor],
-  lift: ['Ruang lift', buildLift], secret404: ['Pintu 404', buildSecret404], ending: ['Pintu akhir', buildEnding],
-  room307: ['Kamar 307', buildRoom307], basement: ['Basement', buildBasement], rooftop: ['Rooftop', buildRooftop],
+  exterior: { label: 'Eksterior', build: buildExterior }, lobby: { label: 'Lobi', build: buildLobby }, corridor: { label: 'Lorong', build: buildCorridor },
+  lift: { label: 'Ruang lift', build: buildLift }, secret404: { label: 'Pintu 404', build: buildSecret404 }, ending: { label: 'Pintu akhir', build: buildEnding },
+  room307: { label: 'Kamar 307', build: buildRoom307 }, basement: { label: 'Basement', build: buildBasement }, rooftop: { label: 'Rooftop', build: buildRooftop },
 };

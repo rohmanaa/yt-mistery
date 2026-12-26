@@ -1,7 +1,7 @@
 // Lokasi penting cerita dari Episode Storyboard: lift, pintu merah 404, pintu bercahaya.
 import * as THREE from 'three';
-import { Builder, box, textSign } from '../../../engine/core/assets.js';
-import { createVoxelText, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor, Door } from '../../../engine/scene/builders.js';
+import { Builder, box, textSign } from '../../../src/core/AssetManager.js';
+import { createVoxelText, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor, Door } from '../../../src/components/environment/builders.js';
 import { createVoxelProp as prop, createTrolley } from '../props/hotelProps.js';
 import { corridorModule } from './corridor.js';
 

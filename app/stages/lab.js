@@ -1,7 +1,7 @@
 // Ruang uji animasi: pintu yang bisa dibuka, peti berisi benda, dan sasaran senter.
 import * as THREE from 'three';
-import { Builder, box, mat } from '../../engine/core/assets.js';
-import { createSwingDoor } from '../../engine/scene/builders.js';
+import { Builder, box, mat } from '../../src/core/AssetManager.js';
+import { createSwingDoor } from '../../src/components/environment/builders.js';
 
 export function buildLab() {
   const b = new Builder(), dx = -3, dz = -1;

@@ -1,6 +1,6 @@
 // Galeri validasi properti.
-import { Builder } from '../../engine/core/assets.js';
-import { createVoxelFurniture as furn, createVoxelLamp } from '../../engine/scene/builders.js';
+import { Builder } from '../../src/core/AssetManager.js';
+import { createVoxelFurniture as furn, createVoxelLamp } from '../../src/components/environment/builders.js';
 import { createVoxelProp as prop, createTrolley, createAccessCard, createHotelBook, createBackpack, createFlashlight, createNotebook } from '../../episodes/ep01/props/hotelProps.js';
 
 export function buildGallery() {

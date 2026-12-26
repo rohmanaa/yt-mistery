@@ -1,6 +1,6 @@
 // Pembangun generik lintas episode: dinding, jendela, pintu, furnitur, lampu, pohon, teks voxel.
 import * as THREE from 'three';
-import { textSign, Builder, box, mat, flat } from '../core/assets.js';
+import { textSign, Builder, box, mat, flat } from '../../core/AssetManager.js';
 
 export const createVoxelWall = (b, w, h, d, x, y, z, m = 'stone') => b.box(m, w, h, d, x, y + h / 2, z);
 

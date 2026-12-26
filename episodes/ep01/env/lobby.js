@@ -1,5 +1,5 @@
-import { Builder, textSign } from '../../../engine/core/assets.js';
-import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createVoxelWall as wall } from '../../../engine/scene/builders.js';
+import { Builder, textSign } from '../../../src/core/AssetManager.js';
+import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createVoxelWall as wall } from '../../../src/components/environment/builders.js';
 import { createVoxelProp as prop, createTrolley, createHotelBook, createAccessCard } from '../props/hotelProps.js';
 
 export function buildLobby() {

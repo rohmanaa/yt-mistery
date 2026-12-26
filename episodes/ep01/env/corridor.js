@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { Builder } from '../../../engine/core/assets.js';
-import { createVoxelDoor, createVoxelWindow, createVoxelLamp } from '../../../engine/scene/builders.js';
+import { Builder } from '../../../src/core/AssetManager.js';
+import { createVoxelDoor, createVoxelWindow, createVoxelLamp } from '../../../src/components/environment/builders.js';
 
 export const MODULE_LENGTH = 8;
 /** Modul lorong 8 x 4 x 4.5 blok. Nomor pintu berulang 301-320: lorong tidak pernah habis. */

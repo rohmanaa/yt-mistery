@@ -1,5 +1,5 @@
 // Panggung validasi karakter (bandingkan dengan Character Reference Sheet).
-import { Builder } from '../../engine/core/assets.js';
+import { Builder } from '../../src/core/AssetManager.js';
 
 export function buildStudio() {
   const b = new Builder();

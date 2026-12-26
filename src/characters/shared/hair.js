@@ -1,5 +1,5 @@
 // Hair System V4: rambut voxel bervolume. Kepala: x ±1.25, y 0..2.6, z ±1.2. Semua balok setebal >= 0.3. Lina: lihat sleekLong.
-import { rng } from '../../../engine/core/assets.js';
+import { rng } from '../../core/AssetManager.js';
 import { add, shade } from './details.js';
 
 export function createVoxelHair(head, c) {

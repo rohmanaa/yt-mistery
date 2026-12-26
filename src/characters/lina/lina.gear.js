@@ -1,5 +1,5 @@
 // Tas selempang, buku catatan, dan pena Lina. Dipanggil sebelum penskalaan proporsi dan rig.
-import { mat } from '../../../engine/core/assets.js';
+import { mat } from '../../core/AssetManager.js';
 import * as D from '../shared/details.js';
 import { part, joint } from '../shared/parts.js';
 

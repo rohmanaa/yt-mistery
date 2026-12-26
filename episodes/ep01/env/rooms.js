@@ -1,7 +1,7 @@
 // Kamar 307, basement, rooftop.
 import * as THREE from 'three';
-import { Builder, textSign, rng, unitBox, mat } from '../../../engine/core/assets.js';
-import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor } from '../../../engine/scene/builders.js';
+import { Builder, textSign, rng, unitBox, mat } from '../../../src/core/AssetManager.js';
+import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor } from '../../../src/components/environment/builders.js';
 import { createVoxelProp as prop, createHotelBook, createAccessCard } from '../props/hotelProps.js';
 import { addRain } from './exterior.js';
 

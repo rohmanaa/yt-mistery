@@ -2,7 +2,7 @@
 // Setiap karakter membangun tubuhnya dari profil anatominya sendiri (def.anatomy). Tidak ada template humanoid tunggal.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { box, flat, mat } from '../../../engine/core/assets.js';
+import { box, flat, mat } from '../../core/AssetManager.js';
 import * as D from './details.js';
 import { buildRig } from './CharacterRig.js';
 import { createVoxelHair } from './hair.js';

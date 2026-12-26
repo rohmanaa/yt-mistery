@@ -1,6 +1,6 @@
 // Pembantu geometri yang dipakai pembangun karakter dan perlengkapan.
 import * as THREE from 'three';
-import { box, flat, mat } from '../../../engine/core/assets.js';
+import { box, flat, mat } from '../../core/AssetManager.js';
 import * as D from './details.js';
 
 export const part = (parent, w, h, d, color, x, y, z) => {

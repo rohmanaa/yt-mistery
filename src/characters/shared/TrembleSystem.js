@@ -1,5 +1,5 @@
 // Gemetar emosional: osilasi berlapis + noise halus ber-seed. Deterministik, tanpa acak per frame.
-import { rng } from '../../../engine/core/assets.js';
+import { rng } from '../../core/AssetManager.js';
 
 export const TREMBLE_LEVELS = {
   ringan: { TrembleIntensity: 0.3, TrembleFrequency: 6.5, TrembleDuration: Infinity, TrembleDecay: 0, TrembleRandomness: 0.25 },

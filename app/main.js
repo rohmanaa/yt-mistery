@@ -1,15 +1,15 @@
-import { Engine } from '../engine/renderer.js';
-import { SceneManager } from '../engine/scene/SceneManager.js';
+import { Engine } from '../src/core/Engine.js';
+import { SceneManager } from '../src/core/SceneManager.js';
 import { SCENES } from './scenes.js';
-import { CameraDirector, SHOT_LABELS } from '../engine/camera/camera.js';
-import { Timeline } from '../engine/scene/timeline.js';
-import { AudioManager } from '../engine/core/audio.js';
+import { CameraDirector, SHOT_LABELS } from '../src/core/Camera.js';
+import { Timeline } from '../src/systems/TimelineController.js';
+import { AudioManager } from '../src/systems/AudioManager.js';
 import * as CHARS from '../src/characters/index.js';
 import { setExpression } from '../src/characters/shared/CharacterBuilder.js';
 
 const $ = (s) => document.querySelector(s);
 const engine = new Engine($('#stage'));
-const manager = new SceneManager(engine, SCENES);
+const manager = new SceneManager(engine, SCENES, CHARS.CAST);
 const director = new CameraDirector(engine);
 const timeline = new Timeline();
 const audio = new AudioManager();
@@ -77,7 +77,7 @@ function actionButtons() {
   }, 'idle');
 }
 
-buttons($('#scenes'), Object.entries(SCENES).map(([k, v]) => [k, v[0]]), load);
+buttons($('#scenes'), Object.entries(SCENES).map(([k, v]) => [k, v.label]), load);
 buttons($('#who'), CHARS.CAST.map((c) => [c.name, c.label]), (k) => { who = k; press($('#who'), k); actionButtons(); expressionOptions(); }, who);
 actionButtons();
 function expressionOptions() {
@@ -123,7 +123,7 @@ function frame(now) {
   director.update(dt);
   audio.footsteps(dt, Object.values(manager.actors).some((a) => a.action.startsWith('jalan') || a.action === 'lari'));
   engine.render();
-  $('#status').textContent = `${SCENES[manager.id][0]} · ${SHOT_LABELS[shotName] ?? shotName}`;
+  $('#status').textContent = `${SCENES[manager.id].label} · ${SHOT_LABELS[shotName] ?? shotName}`;
 }
 load('studio');
 requestAnimationFrame(frame);

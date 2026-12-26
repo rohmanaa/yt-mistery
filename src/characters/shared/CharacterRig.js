@@ -2,7 +2,7 @@
 // Sumbu lokal: +x kiri karakter, +y atas, +z depan. Balok yang melintasi sendi dibelah di garis potong;
 // pengisi sendi (di dalam balok, tak terlihat saat diam) menutup celah saat siku, lutut, leher, dan pinggang ditekuk.
 import * as THREE from 'three';
-import { box, flat } from '../../../engine/core/assets.js';
+import { box, flat } from '../../core/AssetManager.js';
 import { metricsFor } from './anatomy.js';
 import { anatomy as ariAnatomy } from '../ari/ari.anatomy.js';
 

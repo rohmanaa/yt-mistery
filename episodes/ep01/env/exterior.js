@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { Builder, rng, unitBox, mat } from '../../../engine/core/assets.js';
-import { createVoxelText, createVoxelWindow, createVoxelDoor, createVoxelLamp, createVoxelTree } from '../../../engine/scene/builders.js';
+import { Builder, rng, unitBox, mat } from '../../../src/core/AssetManager.js';
+import { createVoxelText, createVoxelWindow, createVoxelDoor, createVoxelLamp, createVoxelTree } from '../../../src/components/environment/builders.js';
 
 /** Satu massa bangunan: dinding, pilaster, pita lantai, jendela 4 sisi, parapet. */
 export function createVoxelBuilding(b, { x = 0, z = 0, w, d, h, floors, rand, door = 0 }) {

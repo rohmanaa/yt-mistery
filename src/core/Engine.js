@@ -1,6 +1,6 @@
 // Renderer + post-processing: satu renderer untuk semua adegan.
 import * as THREE from 'three';
-import { applyLook } from './lighting/lighting.js';
+import { applyLook } from './Lighting.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';

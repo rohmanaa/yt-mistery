@@ -1,5 +1,5 @@
 // Properti Rivermist Hotel (Episode 01).
-import { createVoxelText } from '../../../engine/scene/builders.js';
+import { createVoxelText } from '../../../src/components/environment/builders.js';
 
 export function createVoxelProp(b, kind, x, y, z, ry = 0) {
   if (kind === 'bell') b.box('woodDark', 0.55, 0.08, 0.55, x, y + 0.04, z).box('gold', 0.42, 0.16, 0.42, x, y + 0.16, z).box('gold', 0.26, 0.12, 0.26, x, y + 0.3, z).box('gold', 0.09, 0.1, 0.09, x, y + 0.41, z);
