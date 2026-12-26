@@ -41,10 +41,10 @@ test('IK kaki menempatkan pergelangan tepat di target', () => {
 test('IK lengan menempatkan telapak tepat di target', () => {
   const ch = createVoxelCharacter('lina'), jc = new JointController(ch.rig);
   for (const t of [[0, 0, 1.8], [-0.4, -1, 1], [-0.2, 0.6, 1.5], [0, -1.6, 0.2]]) {
-    const target = new THREE.Vector3(...t), s = solveArm(target);
+    const target = new THREE.Vector3(...t), s = solveArm(target, ch.metrics.ARM);
     jc.apply(new Pose().set('RightUpperArm', ...s.upper).set('RightForearm', s.fore));
     ch.object.updateMatrixWorld(true);
-    const palm = ch.rig.RightHand.localToWorld(new THREE.Vector3(0, -0.3, 0));
+    const palm = ch.rig.RightHand.localToWorld(new THREE.Vector3(0, -ch.metrics.ARM.grip, 0));
     const local = ch.rig.Chest.worldToLocal(palm).sub(ch.rig.RightShoulder.position);
     assert.ok(local.distanceTo(target) < 0.01, `${t}: ${local.toArray()}`);
   }

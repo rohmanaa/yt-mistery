@@ -27,7 +27,9 @@ const PALM_GAP = 0.19; // gagang (0,08) + setengah tebal telapak (0,11)
 const STAND = V(-0.31, 0, 0.62); // posisi badan relatif gagang, agar bahu kanan sejajar
 const handleLocal = (door) => V(door.width * 0.84, door.height * 0.46, 0.14);
 const doorPoint = (door, p) => { door.pivot.updateWorldMatrix(true, false); return door.pivot.localToWorld(p.clone()); };
-const standPoint = (door) => doorPoint(door, handleLocal(door).add(STAND)).setY(0);
+// posisi berdiri mengikuti lebar bahu dan jangkauan lengan karakter (Ari = acuan)
+const standFor = (a) => { const M = a.ch.metrics, D = DEFAULT_METRICS; return V(STAND.x * M.SHOULDER_X / D.SHOULDER_X, 0, STAND.z * M.REACH / D.REACH); };
+const standPoint = (door, a) => doorPoint(door, handleLocal(door).add(standFor(a))).setY(0);
 const doorYaw = (door) => { const n = doorPoint(door, V(0, 0, 1)).sub(doorPoint(door, V())); return Math.atan2(-n.x, -n.z); };
 const palmPoint = (door) => doorPoint(door, handleLocal(door).add(V(0, 0, PALM_GAP)));
 const setDoor = (door, v) => { door.value = door.target = v; door.apply(v); };
@@ -36,7 +38,7 @@ function* approachDoor(a, door) {
   const front = doorPoint(door, V(door.width / 2, 0, 1.7));
   if (door.value < 0.5) yield* walk(a, front.setY(0));
   else yield* walk(a, doorPoint(door.frame, V(0, 0, 1.3)).setY(0)); // pintu terbuka: masuk lewat ambang
-  yield* walk(a, standPoint(door)); // melambat sendiri saat mendekat
+  yield* walk(a, standPoint(door, a)); // melambat sendiri saat mendekat
   yield* face(a, doorYaw(door));
 }
 /** Lihat gagang -> ulurkan tangan -> genggam -> putar gagang. */
@@ -51,7 +53,7 @@ function* takeHandle(a, door) {
 function* swing(a, door, from, to, seconds, lean) {
   yield* during(seconds, (k) => {
     setDoor(door, from + (to - from) * k);
-    a.ch.object.position.copy(standPoint(door));
+    a.ch.object.position.copy(standPoint(door, a));
     a.heading = doorYaw(door);
     a.hand.point.copy(palmPoint(door));
     a.look(a.hand.point);

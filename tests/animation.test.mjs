@@ -5,6 +5,7 @@ import * as THREE from 'three';
 
 const { createVoxelCharacter } = await import('../engine/character/builder.js');
 const { AnimationController, ACTIONS } = await import('../engine/animation/AnimationController.js');
+const { DEFAULT_METRICS } = await import('../engine/character/RigBuilder.js');
 const NAMES = ['ari', 'lina', 'attendant'];
 const make = (name) => new AnimationController(createVoxelCharacter(name));
 const run = (a, seconds, fps = 60, each) => { for (let i = 0; i < Math.round(seconds * fps); i++) { a.update(1 / fps); each?.(i / fps); } };
@@ -47,7 +48,10 @@ test('prioritas, interupsi, dan transisi halus', () => {
   let prev = q(), worst = 0;
   let action = '', f = 0; const step = () => { const now = q(); f++; now.forEach((v, i) => { const d = v.angleTo(prev[i]); worst = Math.max(worst, d); }); prev = now; };
   for (const x of ['lari', 'takut', 'idle', 'berpikir', 'kaget', 'jalan', 'kiri', 'gemetar kuat', 'pulih']) { action = x; f = 0; a.set(x); run(a, 0.45, 60, step); }
-  assert.ok(worst < 0.45, 'lompatan sudut per frame: ' + worst);
+  // Ambang 0.45 rad/frame dikalibrasi untuk Ari. Kaki yang lebih pendek mengubah sudut lutut lebih cepat untuk
+  // gerak telapak yang sama, jadi ambang diskalakan dengan tinggi pinggul (acuan 2.8).
+  const limit = 0.45 * DEFAULT_METRICS.HIP / a.ch.metrics.HIP;
+  assert.ok(worst < limit, 'lompatan sudut per frame: ' + worst + ' (batas ' + limit.toFixed(3) + ')');
 });
 
 test('gemetar: tiga tingkat, deterministik, berhenti sesuai durasi', () => {

@@ -17,6 +17,8 @@ const STANCE_X = 0.56, ANTICIPATION = 0.2, TURN_RATE = 6;
 export class Locomotion {
   constructor(object, M = DEFAULT_METRICS) {
     this.M = M;
+    // langkah dan tinggi angkat mengikuti panjang kaki karakter agar kaki tidak melewati jangkauan IK
+    this.legScale = (M.LEG.thigh + M.LEG.shin) / (DEFAULT_METRICS.LEG.thigh + DEFAULT_METRICS.LEG.shin);
     this.object = object;
     this.S = object.scale.x;
     this.heading = object.rotation.y;
@@ -77,7 +79,7 @@ export class Locomotion {
     // jalan -> lari dicampur menurut kecepatan, bukan loncat
     this.run = smoothstep(this.speed, GAITS.walk.speed, GAITS.run.speed);
     const base = this.gait === 'slow' ? GAITS.slow : GAITS.walk;
-    this.params = { stride: lerp(base.stride, GAITS.run.stride, this.run), duty: lerp(base.duty, GAITS.run.duty, this.run), lift: lerp(base.lift, GAITS.run.lift, this.run) };
+    this.params = { stride: lerp(base.stride, GAITS.run.stride, this.run) * this.legScale, duty: lerp(base.duty, GAITS.run.duty, this.run), lift: lerp(base.lift, GAITS.run.lift, this.run) * this.legScale };
     this.feet.forEach((f) => { f.pos ??= this.rest(f.side); });
     if (this.speed > 0.12) this.walkFeet(step); else this.standFeet(dt);
     return this;
