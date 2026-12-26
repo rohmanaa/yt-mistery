@@ -1,6 +1,7 @@
 // Detail karakter V2. Hanya menambah voxel tipis di permukaan; ukuran dan pivot dasar tidak berubah.
 import * as THREE from 'three';
 import { box, flat, mat } from '../core/assets.js';
+import { ANATOMY } from './anatomy.js';
 
 const material = (c) => (typeof c === 'number' ? flat(c) : c);
 export function add(parent, w, h, d, c, x, y, z) { const m = box(w, h, d, material(c), x, y, z); parent.add(m); return m; }
@@ -39,47 +40,51 @@ const MOUTHS = {
   lebar: [[0, -0.02, 0.7, 0.3, 0x5a2320], [0, 0.09, 0.58, 0.08, 0xf2eee6, 0.012]],
 };
 
-export function createFace(head, c, skin) {
-  const face = { eyes: [], brows: [], pupils: [], mouths: {} };
+/** Wajah per karakter: setiap bagian memakai ukuran dan jarak dari profil (anatomy.js), bukan skala seluruh kepala. */
+export function createFace(head, c, skin, f = ANATOMY.ari.face) {
+  const face = { eyes: [], brows: [], pupils: [], mouths: {}, eyeX: f.eyeX };
   const iris = c.hairStyle === 'long' ? 0x4a2b1f : c.hairStyle === 'cap' ? 0x3a2a30 : 0x5a3318;
-  for (const x of [-0.58, 0.58]) {
+  const EW = f.eyeW, EH = f.eyeH;
+  for (const x of [-f.eyeX, f.eyeX]) {
     const side = Math.sign(x);
     const eye = group(head, x, 1.25, 1.21), open = group(eye, 0, 0, 0), closed = group(eye, 0, 0, 0);
-    add(open, 0.55, 0.46, 0.04, 0xf4f4f4, 0, 0, 0);
+    add(open, 0.55 * EW, 0.46 * EH, 0.04, 0xf4f4f4, 0, 0, 0);
     const pupil = group(open, 0, 0, 0);
-    add(pupil, 0.3, 0.46, 0.02, iris, -side * 0.1, 0, 0.03);
-    add(pupil, 0.18, 0.28, 0.02, 0x120a08, -side * 0.1, -0.03, 0.045);
-    add(pupil, 0.08, 0.08, 0.02, 0xffffff, -side * 0.1 - 0.05, 0.12, 0.06);
-    add(open, 0.55, 0.035, 0.03, 0xb9785c, 0, -0.25, 0.02); // garis kelopak bawah
-    add(pupil, 0.045, 0.045, 0.02, 0xffffff, -side * 0.1 + 0.06, -0.12, 0.062); // kilau kedua
-    for (const [px, py] of [[-0.19, -0.05], [0, 0.06], [0.19, -0.05]]) add(closed, 0.2, 0.11, 0.05, 0x2a1a16, px, py, 0);
+    add(pupil, 0.3 * EW, 0.46 * EH, 0.02, iris, -side * 0.1 * EW, 0, 0.03);
+    add(pupil, 0.18 * EW, 0.28 * EH, 0.02, 0x120a08, -side * 0.1 * EW, -0.03 * EH, 0.045);
+    add(pupil, 0.08 * EW, 0.08 * EH, 0.02, 0xffffff, (-side * 0.1 - 0.05) * EW, 0.12 * EH, 0.06);
+    add(open, 0.55 * EW, 0.035 * EH, 0.03, 0xb9785c, 0, -0.25 * EH, 0.02); // garis kelopak bawah
+    add(pupil, 0.045 * EW, 0.045 * EH, 0.02, 0xffffff, (-side * 0.1 + 0.06) * EW, -0.12 * EH, 0.062); // kilau kedua
+    for (const [px, py] of [[-0.19, -0.05], [0, 0.06], [0.19, -0.05]]) add(closed, 0.2 * EW, 0.11 * EH, 0.05, 0x2a1a16, px * EW, py * EH, 0);
     const calm = group(eye, 0, 0, 0); // terpejam tenang (garis datar)
-    add(calm, 0.56, 0.1, 0.05, 0x2a1a16, 0, -0.02, 0); add(calm, 0.12, 0.07, 0.05, 0x2a1a16, side * 0.3, -0.08, 0);
+    add(calm, 0.56 * EW, 0.1 * EH, 0.05, 0x2a1a16, 0, -0.02 * EH, 0); add(calm, 0.12 * EW, 0.07 * EH, 0.05, 0x2a1a16, side * 0.3 * EW, -0.08 * EH, 0);
     closed.visible = calm.visible = false;
-    const lidSkin = group(eye, 0, 0.25, 0.085), lidLine = group(eye, 0, 0.25, 0.1); // kelopak: turun dari tepi atas
-    add(lidSkin, 0.62, 1, 0.02, skin, 0, -0.5, 0);
-    add(lidLine, 0.62, 0.07, 0.02, 0x2a1a16, 0, 0, 0);
+    const lidSkin = group(eye, 0, 0.25 * EH, 0.085), lidLine = group(eye, 0, 0.25 * EH, 0.1); // kelopak: turun dari tepi atas
+    add(lidSkin, 0.62 * EW, EH, 0.02, skin, 0, -0.5 * EH, 0);
+    add(lidLine, 0.62 * EW, 0.07 * EH, 0.02, 0x2a1a16, 0, 0, 0);
     lidSkin.visible = lidLine.visible = false;
     eye.userData = { open, closed, calm, lidSkin, lidLine };
     face.eyes.push(eye); face.pupils.push(pupil);
     const brow = group(head, x, 1.68, 1.23);
-    add(brow, 0.46, 0.15, 0.08, c.hair, -side * 0.11, 0, 0);
-    add(brow, 0.24, 0.05, 0.085, shade(c.hair, 1.5), -side * 0.18, 0.05, 0);
+    add(brow, 0.46 * f.browW, 0.15 * f.browT, 0.08, c.hair, -side * 0.11 * f.browW, 0, 0);
+    add(brow, 0.24 * f.browW, 0.05 * f.browT, 0.085, shade(c.hair, 1.5), -side * 0.18 * f.browW, 0.05 * f.browT, 0);
     const tip = group(brow, 0, 0, 0);
-    add(tip, 0.26, 0.13, 0.08, c.hair, side * 0.23, 0, 0);
+    add(tip, 0.26 * f.browW, 0.13 * f.browT, 0.08, c.hair, side * 0.23 * f.browW, 0, 0);
     brow.userData.tip = tip;
     face.brows.push(brow);
-    add(head, 0.3, 0.12, 0.03, 0xe89a80, x * 1.62, 0.78, 1.205); // rona pipi
+    add(head, 0.3, 0.12, 0.03, 0xe89a80, x * 2.8 * f.eyeX, 0.78, 1.205); // rona pipi
   }
   for (const [name, parts] of Object.entries(MOUTHS)) {
     const g = group(head, 0, 0.5, 1.22);
-    for (const [x, y, w, h, color = 0x8a4636, z = 0] of parts) add(g, w, h, 0.05, color, x, y, z);
+    for (const [x, y, w, h, color = 0x8a4636, z = 0] of parts) add(g, w * f.mouthW, h * f.mouthH, 0.05, color, x * f.mouthW, y * f.mouthH, z);
     g.visible = name === 'datar';
     face.mouths[name] = g;
   }
-  add(head, 0.28, 0.26, 0.14, 0xdd9f78, 0, 0.88, 1.24);
-  add(head, 0.28, 0.06, 0.02, 0xc4825e, 0, 0.77, 1.315);
-  for (const s of [-1, 1]) add(head, 0.1, 0.42, 0.32, 0xdd9f78, s * 1.27, 1.0, 0.55); // telinga
+  const nose = group(head, 0, 0.88, 1.24); // hidung: lebar dan tinggi dari profil
+  add(nose, 0.28 * f.noseW, 0.26 * f.noseH, 0.14, 0xdd9f78, 0, 0, 0);
+  add(nose, 0.28 * f.noseW, 0.06 * f.noseH, 0.02, 0xc4825e, 0, -0.11 * f.noseH, 0.075);
+  for (const s of [-1, 1]) add(head, f.earW, f.earH, 0.32, 0xdd9f78, s * 1.27, 1.0, 0.55); // telinga
+  add(head, 2.5 * f.jaw, f.jawH, 1.6, skin, 0, -f.jawH / 2, 0.25); // rahang: lebar dan tegas di bawah kepala
   return face;
 }
 

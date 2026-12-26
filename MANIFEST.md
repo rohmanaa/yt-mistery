@@ -45,6 +45,26 @@ Belum ada aset berstatus `Lolos`.
 
 **Rambut Lina dirampingkan:** satu lapis tipis di mahkota, belakang, dan samping; panjang sebahu dan poni tetap.
 
+## Anatomi V5 (engine/character/anatomy.js)
+Setiap karakter membangun tubuhnya dari profil sendiri. Tinggi diukur dari geometri (termasuk rambut dan topi).
+
+| | Ari | Lina | Petugas Hotel |
+|---|---|---|---|
+| Tinggi terukur (satuan karakter) | 8,09 (target 8) | 7,02 (target 7) | 9,08 (target 9) |
+| Lebar bahu | 3,06 | 2,75 | 3,37 |
+| Jarak mata | 1,20 | 0,96 | 1,30 |
+| Ukuran mata relatif kepala | sedang-besar | besar | kecil |
+| Bentuk wajah | sedikit panjang | kecil | lebar |
+| Hidung / mulut / rahang | sedang / sedang / sedang | kecil / sedikit kecil / sempit | sedikit besar / tipis / tegas |
+
+Semua bagian tetap balok voxel. Metrik rig (panjang tulang, pinggul, bahu, leher) dihitung per karakter dari profil.
+
+**Catatan terbuka:**
+- Pintu: Lina harus berdiri sedikit lebih dekat ke gagang karena tangannya lebih pendek dan bahunya lebih rendah. Penyesuaian jarak berdiri (BLEND 0,45) dipilih agar celah tangan dan tembusan tubuh sama-sama lolos tes. Perlu dicek visual.
+- Lonjakan sudut sendi per frame saat gemetar dan berbelok sekitar 25–50% lebih tinggi pada Lina dibanding Ari; ambang tes dinormalisasi terhadap tinggi pinggul. Perlu dicek visual.
+- Panjang lengan dan ukuran tangan/kaki: lengan Lina disesuaikan (0,9); tangan dan kaki belum punya parameter terpisah.
+- Lembar perbandingan visual (tampak depan, samping, belakang, serong, close-up wajah) belum dirender di lingkungan ini.
+
 ## Lingkungan
 | ID | Lokasi | Ref | Status |
 |---|---|---|---|

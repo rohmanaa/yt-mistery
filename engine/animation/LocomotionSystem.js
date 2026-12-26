@@ -1,6 +1,7 @@
 // Lokomosi: percepatan/perlambatan, belok, dan penanaman kaki di koordinat dunia (IK), sehingga tidak meluncur.
 import * as THREE from 'three';
 import { DEFAULT_METRICS } from '../character/RigBuilder.js';
+import { REFERENCE } from '../character/anatomy.js';
 import { solveLeg } from './JointController.js';
 
 const { clamp, lerp, smoothstep, damp } = THREE.MathUtils;
@@ -18,7 +19,7 @@ export class Locomotion {
   constructor(object, M = DEFAULT_METRICS) {
     this.M = M;
     // langkah dan tinggi angkat mengikuti panjang kaki karakter agar kaki tidak melewati jangkauan IK
-    this.legScale = (M.LEG.thigh + M.LEG.shin) / (DEFAULT_METRICS.LEG.thigh + DEFAULT_METRICS.LEG.shin);
+    this.legScale = (M.LEG.thigh + M.LEG.shin) / REFERENCE.LEG_SUM;
     this.object = object;
     this.S = object.scale.x;
     this.heading = object.rotation.y;

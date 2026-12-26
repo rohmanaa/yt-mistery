@@ -1,6 +1,7 @@
 // Interaksi seluruh badan sebagai urutan (generator). Tangan dikunci ke titik dunia dengan IK.
 import * as THREE from 'three';
 import { DEFAULT_METRICS } from '../character/RigBuilder.js';
+import { REFERENCE } from '../character/anatomy.js';
 import { createHandTorch } from '../character/builder.js';
 
 const { clamp, damp } = THREE.MathUtils;
@@ -27,9 +28,18 @@ const PALM_GAP = 0.19; // gagang (0,08) + setengah tebal telapak (0,11)
 const STAND = V(-0.31, 0, 0.62); // posisi badan relatif gagang, agar bahu kanan sejajar
 const handleLocal = (door) => V(door.width * 0.84, door.height * 0.46, 0.14);
 const doorPoint = (door, p) => { door.pivot.updateWorldMatrix(true, false); return door.pivot.localToWorld(p.clone()); };
-// posisi berdiri mengikuti lebar bahu dan jangkauan lengan karakter (Ari = acuan)
-const standFor = (a) => { const M = a.ch.metrics, D = DEFAULT_METRICS; return V(STAND.x * M.SHOULDER_X / D.SHOULDER_X, 0, STAND.z * M.REACH / D.REACH); };
-const standPoint = (door, a) => doorPoint(door, handleLocal(door).add(standFor(a))).setY(0);
+// Posisi berdiri: jarak mendatar ke gagang dihitung dari jangkauan tangan nyata (tinggi bahu + panjang lengan),
+// sehingga karakter yang bahunya lebih rendah berdiri lebih dekat. Ari = acuan (STAND).
+const CHAR_SCALE = 0.25;
+// Seberapa jauh jarak berdiri ikut jangkauan nyata (0 = jarak Ari, 1 = penuh). 0,45 memenuhi dua batas tes sekaligus:
+// celah tangan < 0,04 dan tubuh tidak menembus pintu (< 0,01). Lihat catatan di MANIFEST.md.
+const BLEND = 0.45; // skala karakter -> dunia (lihat builder.js)
+const reachAcross = (M, handleY) => Math.sqrt(Math.max(0, M.REACH ** 2 - (handleY - (M.HIP + M.SHOULDER_HIP)) ** 2));
+const standFor = (a, door) => {
+  const M = a.ch.metrics, y = handleLocal(door).y / CHAR_SCALE;
+  return V(STAND.x * M.SHOULDER_X / REFERENCE.SHOULDER_X, 0, STAND.z * (1 + BLEND * (reachAcross(M, y) / reachAcross(REFERENCE, y) - 1)));
+};
+const standPoint = (door, a) => doorPoint(door, handleLocal(door).add(standFor(a, door))).setY(0);
 const doorYaw = (door) => { const n = doorPoint(door, V(0, 0, 1)).sub(doorPoint(door, V())); return Math.atan2(-n.x, -n.z); };
 const palmPoint = (door) => doorPoint(door, handleLocal(door).add(V(0, 0, PALM_GAP)));
 const setDoor = (door, v) => { door.value = door.target = v; door.apply(v); };

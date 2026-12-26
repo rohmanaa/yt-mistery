@@ -116,7 +116,7 @@ export function updateExpression(ch, dt, lookYaw = null) {
   const face = ch.face;
   face.brows.forEach((b, i) => {
     const p = i ? 'l' : 'r', dir = i ? -1 : 1;
-    b.position.set((i ? 1 : -1) * (0.58 - v[p + 'x']), 1.68 + v[p + 'y'], b.position.z);
+    b.position.set((i ? 1 : -1) * (face.eyeX - v[p + 'x']), 1.68 + v[p + 'y'], b.position.z);
     b.rotation.z = v[p + 't'] * dir;
     b.userData.tip.position.y = v[p + 'p'];
   });

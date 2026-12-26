@@ -1,11 +1,13 @@
-// Character System. Satuan lokal = blok karakter (tinggi 8); diskalakan 0.25 -> 2 blok dunia.
+// Character System. Satuan lokal = blok karakter; diskalakan 0.25 -> dunia.
+// Setiap karakter membangun tubuhnya dari profil anatominya sendiri (anatomy.js). Tidak ada template humanoid tunggal.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, flat, mat } from '../core/assets.js';
 import * as D from './details.js';
-import { buildRig, DEFAULT_METRICS } from './RigBuilder.js';
+import { buildRig } from './RigBuilder.js';
 import { createVoxelHair } from './hair.js';
-export { createVoxelHair };
+import { ANATOMY, metricsFor, scaleChildren } from './anatomy.js';
+export { createVoxelHair, ANATOMY, metricsFor };
 
 export const CHARACTER_SCALE = 0.25;
 
@@ -42,10 +44,10 @@ const part = (parent, w, h, d, color, x, y, z) => {
 };
 const joint = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
 
-export function createVoxelHead(parent, c) {
-  const head = joint(parent, 0, 5.3, 0);
+export function createVoxelHead(parent, c, prof) {
+  const head = joint(parent, 0, 2.5, 0); // pivot leher, dalam ruang torso
   part(head, 2.5, 2.6, 2.4, SKIN, 0, 1.3, 0);
-  const face = D.createFace(head, c, SKIN);
+  const face = D.createFace(head, c, SKIN, prof);
   createVoxelHair(head, c);
   const veil = new THREE.MeshBasicMaterial({ color: 0x05030a, transparent: true, opacity: 0.55, depthWrite: false });
   face.shade = box(2.52, 1.5, 0.02, veil, 0, 1.65, 1.34);
@@ -60,8 +62,8 @@ export function createVoxelHead(parent, c) {
   return { head, face };
 }
 
-export function createVoxelBody(parent, c, name) {
-  const torso = joint(parent, 0, 2.8, 0);
+export function createVoxelBody(parent, c, name, hip) {
+  const torso = joint(parent, 0, hip, 0);
   part(torso, 2.2, 2.5, 1.25, c.top, 0, 1.25, 0);
   if (name === 'attendant') {
     part(torso, 0.16, 2.3, 0.05, flat(0xd9a32c, 0.42, 0.25), 0, 1.25, 0.64);
@@ -77,9 +79,9 @@ export function createVoxelBody(parent, c, name) {
   return torso;
 }
 
-function limbs(root, torso, c) {
+function limbs(root, torso, c, hip) {
   const legs = [-0.56, 0.56].map((x) => {
-    const leg = joint(root, x, 2.8, 0);
+    const leg = joint(root, x, hip, 0);
     part(leg, 1.0, 2.3, 1.05, c.pants, 0, -1.15, 0);
     part(leg, 1.06, 0.38, 1.25, c.shoe, 0, -2.45, 0.08);
     part(leg, 1.1, 0.18, 1.32, c.sole, 0, -2.71, 0.1);
@@ -119,12 +121,11 @@ export function createHandTorch(ch) {
 }
 
 export function createVoxelCharacter(name) {
-  const c = DESIGNS[name];
+  const c = DESIGNS[name], P = ANATOMY[name], M = metricsFor(name);
   const object = new THREE.Group(), root = joint(object, 0, 0, 0);
-  const torso = createVoxelBody(root, c, name);
-  const { head, face } = createVoxelHead(torso, c);
-  head.position.y = 2.5;
-  const { legs, arms } = limbs(root, torso, c);
+  const torso = createVoxelBody(root, c, name, M.HIP);
+  const { head, face } = createVoxelHead(torso, c, P.face);
+  const { legs, arms } = limbs(root, torso, c, M.HIP);
   const [armR, armL] = arms; // karakter menghadap +z: tangan kanannya ada di -x
   const props = {};
   let accessory = null; // ransel / tas: sendi sendiri agar bisa berayun
@@ -158,10 +159,17 @@ export function createVoxelCharacter(name) {
     D.createPen(pen);
     props.book = book; props.pen = pen;
   }
-  const rig = buildRig(object, root, torso, head, arms, legs, { top: c.top, sleeve: c.sleeve ?? c.top, pants: c.pants, skin: SKIN });
+
+  // Proporsi: setiap bagian diskalakan sendiri (geometri dan detail ikut). Dilakukan sebelum rig dibangun.
+  legs.forEach((l) => scaleChildren(l, P.legs.w, P.legs.len, P.legs.w));
+  arms.forEach((a) => scaleChildren(a, P.arms.w, P.arms.len, P.arms.w));
+  scaleChildren(torso, P.torso.w, P.torso.k, P.torso.d); // juga memindahkan pivot bahu, leher, dan tas
+  head.scale.set(P.head.sx, P.head.sy, P.head.sz);
+
+  const rig = buildRig(object, root, torso, head, arms, legs, { top: c.top, sleeve: c.sleeve ?? c.top, pants: c.pants, skin: SKIN }, M);
   object.scale.setScalar(CHARACTER_SCALE);
   bakeParts(object);
-  return { name, object, rig, root, torso, head, face, armL, armR, legL: legs[1], legR: legs[0], props, accessory, metrics: DEFAULT_METRICS };
+  return { name, object, rig, root, torso, head, face, armL, armR, legL: legs[1], legR: legs[0], props, accessory, metrics: M, profile: P };
 }
 
 // Ekspresi: lihat ./expression.js
