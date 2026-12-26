@@ -1,0 +1,35 @@
+// Camera Director: sembilan jenis shot, gerak halus tanpa guncangan.
+import * as THREE from 'three';
+
+export const SHOT_LABELS = { establishing: 'Establishing', wide: 'Wide', medium: 'Medium', closeup: 'Close-up', ots: 'Over-shoulder', tracking: 'Tracking', dolly: 'Dolly', static: 'Static', topdown: 'Top-down' };
+const ease = (k) => k * k * (3 - 2 * k);
+
+export class CameraDirector {
+  constructor(engine) { this.engine = engine; this.look = new THREE.Vector3(); this.a = new THREE.Vector3(); this.b = new THREE.Vector3(); }
+  cut(shot, actors, duration = 6) {
+    this.shot = shot; this.actors = actors; this.t = 0; this.duration = duration; this.fresh = true;
+    const cam = this.engine.camera;
+    cam.fov = shot.fov; cam.updateProjectionMatrix();
+    this.engine.bokeh.enabled = !!shot.dof && this.engine.quality === 'high';
+    this.engine.scene.fog = shot.noFog ? null : this.engine.fog;
+  }
+  update(dt) {
+    const s = this.shot, cam = this.engine.camera;
+    if (!s) return;
+    this.t += dt;
+    if (s.follow) {
+      const p = this.actors[s.follow].ch.object.position;
+      this.a.set(p.x + s.offset[0], p.y + 1.3 + s.offset[1], p.z + s.offset[2]);
+      cam.position.lerp(this.a, this.fresh ? 1 : 1 - Math.exp(-4 * dt));
+      this.b.set(p.x, p.y + 1.25, p.z);
+      this.look.lerp(this.b, this.fresh ? 1 : 1 - Math.exp(-6 * dt));
+    } else {
+      cam.position.set(...s.from);
+      if (s.to) cam.position.lerp(this.a.set(...s.to), ease(Math.min(1, this.t / this.duration)));
+      this.look.set(...s.look);
+    }
+    this.fresh = false;
+    cam.lookAt(this.look);
+    if (this.engine.bokeh.enabled) this.engine.bokeh.uniforms.focus.value = cam.position.distanceTo(this.look);
+  }
+}

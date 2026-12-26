@@ -1,0 +1,65 @@
+import { Builder, textSign } from '../assets.js';
+import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createVoxelProp as prop, createVoxelWall as wall, createTrolley, createHotelBook, createAccessCard } from './props.js';
+
+export function buildLobby() {
+  const b = new Builder(), top = new Builder();
+  b.box('tile', 30, 0.4, 24, 0, -0.2, 0);
+  b.box('carpet', 4, 0.06, 18, 0, 0.03, 2).box('carpetGold', 0.25, 0.08, 18, -2, 0.04, 2).box('carpetGold', 0.25, 0.08, 18, 2, 0.04, 2);
+  wall(b, 30, 10, 0.6, 0, 0, -12.3, 'wallpaper');
+  for (const s of [-1, 1]) wall(b, 0.6, 10, 24, s * 15.3, 0, 0, 'wallpaper');
+  wall(b, 30, 10, 0.6, 0, 0, 12.3, 'wallpaper');
+  b.box('woodDark', 30, 2.2, 0.2, 0, 1.1, -11.9);
+  for (const s of [-1, 1]) b.box('woodDark', 0.2, 2.2, 24, s * 14.9, 1.1, 0);
+  for (const x of [-9, 9]) for (const z of [-5, 5]) b.box('woodDark', 1, 10, 1, x, 5, z).box('gold', 1.2, 0.3, 1.2, x, 2.3, z);
+  // Meja resepsionis dan papan
+  furn(b, 'reception', 0, -7.5);
+  prop(b, 'bell', 1.4, 1.43, -7.2);
+  createVoxelLamp(b, 'table', -2.2, 1.43, -7.5, { intensity: 5, distance: 7 });
+  const sign = textSign(['RESEPSIONIS'], 4.6, 0.9);
+  sign.position.set(0, 4.3, -11.8); b.add(sign);
+  prop(b, 'clock', 0, 6.3, -11.85);
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { b.box('woodDark', 0.7, 0.6, 0.15, -6 + i * 0.75, 2.6 + j * 0.65, -11.85); if ((i + j) % 3) b.box('gold', 0.12, 0.26, 0.1, -6 + i * 0.75, 2.55 + j * 0.65, -11.72); }
+  createTrolley(b, 7, -5);
+  createHotelBook(b, -0.6, 1.43, -7.3);
+  createAccessCard(b, 0.5, 1.46, -7.15);
+  for (const s of [-0.8, 0.8]) createVoxelDoor(b, 9.2 + s, 0, -11.95, { w: 1.4, h: 3.8 });
+  // Tangga kayu di kanan
+  for (let i = 0; i < 12; i++) {
+    b.box('wood', 4, 0.42 * (i + 1), 0.75, 12.6, 0.21 * (i + 1), 2 - i * 0.75).box('carpet', 2, 0.06, 0.75, 12.6, 0.42 * (i + 1) + 0.03, 2 - i * 0.75);
+    if (i % 2 === 0) b.box('woodDark', 0.2, 1.3, 0.2, 10.7, 0.42 * (i + 1) + 0.65, 2 - i * 0.75);
+    b.box('woodDark', 0.25, 0.2, 0.8, 10.7, 0.42 * (i + 1) + 1.3, 2 - i * 0.75);
+  }
+  b.box('wood', 4, 0.3, 4.5, 12.6, 4.9, -9);
+  furn(b, 'sofa', -10, 1, { ry: Math.PI / 2 }); furn(b, 'table', -7.6, 1); furn(b, 'sofa', -7.6, -2.2);
+  furn(b, 'chair', -7.6, 3.4, { ry: Math.PI });
+  for (const [x, z] of [[-13.6, -10.6], [-5.4, -11], [5.4, -11], [-13.6, 10.6], [13.6, 10.6]]) prop(b, 'plant', x, 0, z);
+  prop(b, 'luggage', 4.1, 0, -6.6, 0.3); prop(b, 'luggage', 4.9, 0, -6.1, -0.2);
+  for (const s of [-0.95, 0.95]) createVoxelDoor(b, s, 0, 11.9, { ry: Math.PI, w: 1.7, h: 3.8 });
+  createVoxelDoor(b, -11, 0, -11.95);
+  for (const z of [-6, 6]) createVoxelWindow(b, -14.95, 5, z, { w: 2, h: 3, lit: false, ry: Math.PI / 2 });
+  const main = createVoxelLamp(top, 'chandelier', 0, 7.2, -1, { intensity: 38, distance: 26 });
+  for (const x of [-9, 9]) createVoxelLamp(b, 'wall', x, 4, -4.3, { intensity: 8 });
+  createVoxelLamp(b, 'wall', -5, 4, -11.7, { intensity: 6 }); createVoxelLamp(b, 'wall', 5, 4, -11.7, { intensity: 6 });
+  top.box('woodDark', 31, 0.4, 25, 0, 10.2, 0);
+  for (const z of [-7, 0, 7]) top.box('wood', 30, 0.5, 0.6, 0, 9.8, z);
+
+  const group = b.build(), ceiling = top.build();
+  group.add(ceiling);
+  return {
+    group, ceiling,
+    update: (dt, t) => { main.intensity = 38 * (Math.sin(t * 0.7) > 0.97 ? 0.55 + 0.45 * Math.sin(t * 40) : 1); },
+    look: { bg: 0x07060a, fog: [0x1a100a, 0.012], hemi: [0xffd9ae, 0x1a1420, 0.85], sun: [0x8fa8e8, 0.7, [-20, 14, 6]], exposure: 1.1, bloom: 0.45 },
+    spawn: { ari: [-1, 0, 2, Math.PI], lina: [1.2, 0, 3, Math.PI], attendant: [0, 0, -9.2, 0] },
+    shots: {
+      establishing: { from: [0, 6.5, 11], to: [0, 5.5, 9], look: [0, 2.5, -8], fov: 55 },
+      wide: { from: [-6, 3.5, 9], look: [1, 2, -4], fov: 46 },
+      medium: { from: [3.8, 2, -1.5], look: [0, 1.3, 2.2], fov: 38 },
+      closeup: { from: [2.4, 2.3, -5.6], to: [2, 2.1, -6], look: [1.4, 1.6, -7.2], fov: 30, dof: true },
+      ots: { from: [-1.9, 2.3, 4.6], look: [0, 1.5, -9], fov: 34, dof: true },
+      tracking: { follow: 'ari', offset: [-3.5, 0.8, 2.5], fov: 40 },
+      dolly: { from: [0, 2.2, 10], to: [0, 2, 0], look: [0, 1.8, -9], fov: 42 },
+      static: { from: [-11, 2.4, -6], look: [2, 2.4, -5], fov: 48 },
+      topdown: { from: [0, 36, 0.1], look: [0, 0, 0], fov: 46, hideCeiling: true },
+    },
+  };
+}

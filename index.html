@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rivermist Hotel voxel</title>
+<meta name="claude:search" content="Pratinjau 3D voxel interaktif untuk The Hotel That Never Ends, Episode 01. Pilih lokasi, sudut kamera, dan animasi karakter Ari, Lina, dan Petugas Hotel. Gaya Minecraft, misteri malam hari.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <h1>The Hotel That Never Ends</h1>
+  <div class="sub">EPISODE 01 · v1.2 · VALIDASI KARAKTER &amp; LOKASI</div>
+  <div id="stage"><div id="fade"></div><div id="status">Memuat…</div></div>
+  <div class="row"><h2>Lokasi</h2><div class="btns" id="scenes"></div></div>
+  <div class="row"><h2>Kamera</h2><div class="btns" id="shots"></div></div>
+  <div class="row"><h2>Karakter</h2><div class="btns"><span class="btns" id="who"></span><select id="expr" aria-label="Ekspresi"></select></div></div>
+  <div class="row"><h2>Animasi</h2><div class="btns" id="actions"></div></div>
+  <div class="row"><h2>Pratinjau</h2><div class="btns">
+    <button id="test">Putar semua shot</button><button id="door" hidden>Buka/tutup pintu</button><button id="extend" hidden>Perpanjang lorong</button><button id="sound" aria-pressed="false">Suara</button><button id="quality">Kualitas: tinggi</button><button id="clean">Layar bersih</button>
+  </div></div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
