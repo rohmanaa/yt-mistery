@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, flat, mat } from './assets.js';
 import * as D from './details.js';
+import { createVoxelHair } from './hair.js';
+export { createVoxelHair };
 
 export const CHARACTER_SCALE = 0.25;
 
@@ -38,36 +40,6 @@ const part = (parent, w, h, d, color, x, y, z) => {
   return m;
 };
 const joint = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
-
-export function createVoxelHair(head, c) {
-  // Rambut: kubus-kubus 0.5 di atas, belakang, samping, plus poni.
-  const s = 0.5;
-  const cube = (x, y, z, alt, sc = 1) => part(head, s * sc, s * sc, s * sc, alt ? c.hairAlt : c.hair, x, y, z);
-  // Alas rambut padat agar siluetnya tebal seperti di Sheet A/B.
-  const long = c.hairStyle === 'long';
-  part(head, 2.66, 0.34, 2.56, c.hair, 0, 2.68, -0.02);
-  part(head, 2.7, long ? 2.9 : 2.0, 0.3, c.hair, 0, long ? 1.25 : 1.7, -1.3);
-  for (const side of [-1.32, 1.32]) part(head, 0.22, long ? 2.7 : 1.1, long ? 1.5 : 1.7, c.hair, side, long ? 1.3 : 2.15, long ? -0.5 : -0.4);
-  const xs = [-1.2, -0.72, -0.24, 0.24, 0.72, 1.2];
-  const cap = c.hairStyle === 'cap';
-  xs.forEach((x, i) => {
-    if (!cap) [-1.2, -0.72, -0.24, 0.24, 0.72, 1.15].forEach((z, j) => cube(x, 2.7 + ((i * 3 + j) % 3) * 0.07, z, (i + j) % 3 === 0));
-    const low = c.hairStyle === 'long' ? -0.6 : 0.45;
-    for (let y = 2.3; y >= low; y -= 0.46) cube(x, y, -1.32, (i + Math.round(y * 2)) % 3 === 0);
-  });
-  for (const side of [-1.34, 1.34]) {
-    const low = c.hairStyle === 'long' ? -0.4 : 1.5;
-    (c.hairStyle === 'long' ? [-0.9, -0.42, 0.06] : [-0.9, -0.42, 0.06, 0.54]).forEach((z, j) => {
-      for (let y = 2.35; y >= (j > 2 && c.hairStyle !== 'long' ? 2 : low); y -= 0.46) cube(side, y, z, (j + Math.round(y * 3)) % 3 === 0);
-    });
-  }
-  if (c.hairStyle !== 'cap') {
-    const fringe = c.hairStyle === 'long' ? [[-1.1, 2.35], [-0.65, 2.45], [-0.2, 2.55], [0.7, 2.5], [1.12, 2.3]] : [[-1.1, 2.3], [-0.65, 2.5], [-0.2, 2.35], [0.25, 2.5], [0.7, 2.55], [1.12, 2.35]];
-    fringe.forEach(([x, y], i) => cube(x, y, 1.3, i % 2, 0.95));
-  }
-  D.addHairLayers(head, c);
-  D.addHairClumps(head, c);
-}
 
 export function createVoxelHead(parent, c) {
   const head = joint(parent, 0, 5.3, 0);

@@ -83,49 +83,6 @@ export function createFace(head, c, skin) {
   return face;
 }
 
-// ---------- Rambut berlapis ----------
-export function addHairLayers(head, c) {
-  const light = shade(c.hairAlt, 1.35), dark = shade(c.hair, 0.7), long = c.hairStyle === 'long', cap = c.hairStyle === 'cap';
-  const tone = (i) => [light, c.hairAlt, dark][i % 3];
-  const tile = (x, y, z, i, w = 0.26, h = 0.26, d = 0.26) => add(head, w, h, d, tone(i), x, y, z);
-  if (!cap) for (let i = 0; i < 22; i++) tile(-1.15 + (i * 0.83) % 2.3, 2.93 + (i % 3) * 0.04, -1.1 + (i * 0.57) % 2.1, i, 0.34, 0.18, 0.34);
-  // helai belakang: dua lapis dengan ujung bergerigi
-  const bottom = long ? -0.36 : 0.55;
-  for (let i = 0; i < 9; i++) {
-    const x = -1.12 + i * 0.28;
-    for (let y = 2.25, k = 0; y > bottom + 0.5; y -= long ? 0.62 : 0.5, k++) tile(x, y - (i % 2) * 0.18, -1.52, i + k, 0.22, 0.34, 0.14);
-    tile(x, bottom - (i % 3) * 0.1, -1.36, i + 1, 0.24, 0.3, 0.3);
-  }
-  // helai samping
-  for (const s of [-1, 1]) for (let j = 0; j < 6; j++) {
-    const z = -1.0 + j * 0.3;
-    tile(s * 1.55, 2.2 - (j % 3) * 0.2, z, j, 0.12, 0.42, 0.24);
-    if (long) { tile(s * 1.52, 1.05 - (j % 2) * 0.25, z, j + 1, 0.12, 0.6, 0.24); tile(s * 1.45, 0.05 - (j % 3) * 0.18, z, j + 2, 0.16, 0.4, 0.24); }
-  }
-  if (long) for (const s of [-1, 1]) [[2.3, 0.62], [1.72, 0.56], [1.18, 0.54], [0.66, 0.52], [0.18, 0.46]].forEach(([y, h], k) => {
-    add(head, 0.34, h, 0.34, k % 2 ? c.hairAlt : c.hair, s * (1.36 + (k % 2) * 0.05), y - 0.18, 0.46 - (k % 2) * 0.06); // juntaian depan berlapis
-  });
-  // ujung belakang bergerigi
-  if (long) for (let i = 0; i < 6; i++) add(head, 0.42, 0.3 + (i % 3) * 0.14, 0.34, i % 2 ? c.hairAlt : c.hair, -1.1 + i * 0.44, -0.55 - (i % 3) * 0.07, -1.34);
-  if (!cap) (long ? [-1.02, -0.62, -0.28, 0.82, 1.1] : [-0.95, -0.55, -0.08, 0.42, 0.9]).forEach((x, i) => tile(x, (long ? 2.18 : 2.16) + (i % 2) * 0.1, 1.5, i, 0.22, 0.28, 0.14));
-  else for (const [x, y] of [[-1.1, 2.4], [-0.8, 2.48], [0.82, 2.48], [1.12, 2.38]]) tile(x, y, 1.27, 1, 0.34, 0.22, 0.14);
-}
-
-/** Gumpalan kubus sedang: menambah lapisan siluet dari empat arah. */
-export function addHairClumps(head, c) {
-  if (c.hairStyle === 'cap') {
-    for (const s of [-1, 1]) for (const [y, z] of [[2.15, 0.95], [1.75, 0.75]]) add(head, 0.3, 0.42, 0.34, c.hairAlt, s * 1.36, y, z);
-    return;
-  }
-  const clump = (w, h, d, x, y, z, alt) => add(head, w, h, d, alt ? c.hairAlt : c.hair, x, y, z);
-  [[-0.95, 3.0, 0.75], [-0.2, 3.08, 0.45], [0.6, 3.04, 0.8], [1.05, 2.98, 0.05], [-1.05, 2.98, -0.35], [0.25, 3.06, -0.55], [-0.45, 3.0, -1.05], [0.8, 2.98, -1.0]]
-    .forEach(([x, y, z], i) => clump(0.66, 0.26, 0.6, x, y, z, i % 2));
-  for (const s of [-1, 1]) [[2.72, 0.8], [2.55, -0.15], [2.1, -0.95], [1.65, -0.55]].forEach(([y, z], i) => clump(0.26, 0.5, 0.56, s * 1.46, y, z, i % 2 === 0));
-  if (c.hairStyle === 'short') {
-    [[-1.18, 1.98, 0.62], [-0.72, 2.38, 0.34], [0.55, 2.42, 0.34], [1.2, 2.1, 0.5]].forEach(([x, y, h], i) => clump(0.34, h, 0.22, x, y, 1.42, i % 2));
-  }
-}
-
 // ---------- Badan ----------
 export function detailTorso(t, c, name) {
   const seam = shade(c.top, 0.55), hi = shade(c.top, 1.3), gold = brass();

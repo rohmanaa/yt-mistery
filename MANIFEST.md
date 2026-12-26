@@ -41,6 +41,8 @@ Belum ada aset berstatus `Lolos`.
 
 **Expression System V3 (js/expression.js):** alis, kelopak, arah mata, mulut, pose kepala, dan bahasa tubuh diinterpolasi; kedip dan lirikan saat diam. API: setExpression, transitionExpression, setEyeDirection, setEyebrows, setMouth, setHeadPose. Lembar pembanding: renders/expressions-v3.png.
 
+**Hair V4 (js/hair.js):** rambut voxel berlapis dengan volume di atas, belakang, samping, dan poni. Render: renders/hair-v4.png.
+
 ## Lingkungan
 | ID | Lokasi | Ref | Status |
 |---|---|---|---|
