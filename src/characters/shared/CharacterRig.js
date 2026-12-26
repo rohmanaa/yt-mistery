@@ -2,14 +2,15 @@
 // Sumbu lokal: +x kiri karakter, +y atas, +z depan. Balok yang melintasi sendi dibelah di garis potong;
 // pengisi sendi (di dalam balok, tak terlihat saat diam) menutup celah saat siku, lutut, leher, dan pinggang ditekuk.
 import * as THREE from 'three';
-import { box, flat } from '../core/assets.js';
+import { box, flat } from '../../../engine/core/assets.js';
 import { metricsFor } from './anatomy.js';
+import { anatomy as ariAnatomy } from '../ari/ari.anatomy.js';
 
 export const JOINTS = ['CharacterRoot', 'Hips', 'Spine', 'Chest', 'Neck', 'Head',
   ...['Left', 'Right'].flatMap((s) => ['Shoulder', 'UpperArm', 'Forearm', 'Hand', 'UpperLeg', 'LowerLeg', 'Foot'].map((j) => s + j))];
 
 /** Metrik Ari (acuan). Dipakai bila karakter tidak membawa metriknya sendiri. */
-export const DEFAULT_METRICS = metricsFor('ari');
+export const DEFAULT_METRICS = metricsFor(ariAnatomy);
 export const LEG = DEFAULT_METRICS.LEG;
 export const ARM = DEFAULT_METRICS.ARM; // grip: pergelangan -> pusat telapak
 export const HIP_HEIGHT = DEFAULT_METRICS.HIP, ANKLE_HEIGHT = DEFAULT_METRICS.ANKLE;

@@ -3,7 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 
-const { createVoxelCharacter, ANATOMY } = await import('../engine/character/builder.js');
+const { createVoxelCharacter: build } = await import('../src/characters/shared/CharacterBuilder.js');
+const CAST = await import('../src/characters/index.js');
+const createVoxelCharacter = (n) => build(CAST[n]);
+const ANATOMY = Object.fromEntries(CAST.CAST.map((c) => [c.name, c.anatomy]));
 const U = 0.25; // skala karakter -> satuan karakter
 const world = (o) => o.getWorldPosition(new THREE.Vector3());
 const made = { ari: createVoxelCharacter('ari'), lina: createVoxelCharacter('lina'), attendant: createVoxelCharacter('attendant') };

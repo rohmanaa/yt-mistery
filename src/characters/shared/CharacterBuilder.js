@@ -1,13 +1,14 @@
 // Character System. Satuan lokal = blok karakter; diskalakan 0.25 -> dunia.
-// Setiap karakter membangun tubuhnya dari profil anatominya sendiri (anatomy.js). Tidak ada template humanoid tunggal.
+// Setiap karakter membangun tubuhnya dari profil anatominya sendiri (def.anatomy). Tidak ada template humanoid tunggal.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { box, flat, mat } from '../core/assets.js';
+import { box, flat, mat } from '../../../engine/core/assets.js';
 import * as D from './details.js';
-import { buildRig } from './RigBuilder.js';
+import { buildRig } from './CharacterRig.js';
 import { createVoxelHair } from './hair.js';
-import { ANATOMY, metricsFor, scaleChildren } from './anatomy.js';
-export { createVoxelHair, ANATOMY, metricsFor };
+import { metricsFor, scaleChildren } from './anatomy.js';
+import { part, joint, buildTorch } from './parts.js';
+export { createVoxelHair, metricsFor };
 
 export const CHARACTER_SCALE = 0.25;
 
@@ -30,19 +31,6 @@ export function bakeParts(root) {
   }
 }
 const SKIN = 0xf0b58a;
-
-export const DESIGNS = {
-  ari: { hair: 0x4a2815, hairAlt: 0x5e3519, top: 0x1d4aa8, inner: 0xe4e6ea, pants: 0x232c3c, shoe: 0x1d4aa8, sole: 0xe8e8e8, hairStyle: 'short' },
-  lina: { hair: 0x17131a, hairAlt: 0x241d27, top: 0x941f2e, inner: 0xe4e6ea, sleeve: 0xe4e6ea, pants: 0x52687f, shoe: 0x8e2b33, sole: 0xe8e8e8, hairStyle: 'long' },
-  attendant: { hair: 0x151114, hairAlt: 0x201a1e, top: 0x6f1726, inner: 0x6f1726, pants: 0x241c20, shoe: 0x1a1010, sole: 0x1a1010, hairStyle: 'cap' },
-};
-
-const part = (parent, w, h, d, color, x, y, z) => {
-  const m = box(w, h, d, typeof color === 'number' ? flat(color) : color, x, y, z);
-  parent.add(m);
-  return m;
-};
-const joint = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
 
 export function createVoxelHead(parent, c, prof) {
   const head = joint(parent, 0, 2.5, 0); // pivot leher, dalam ruang torso
@@ -102,19 +90,6 @@ function limbs(root, torso, c, hip) {
   return { legs, arms };
 }
 
-/** Senter beserta berkasnya; arah berkas = sumbu +z grup. */
-function buildTorch(parent) {
-  const torch = joint(parent, 0, -2.3, 0.4);
-  part(torch, 0.42, 0.42, 1.2, mat('metal'), 0, 0, 0.3);
-  part(torch, 0.6, 0.6, 0.35, mat('metal'), 0, 0, 1.0);
-  part(torch, 0.46, 0.46, 0.06, mat('lamp'), 0, 0, 1.2);
-  D.detailFlashlight(torch);
-  const beam = new THREE.SpotLight(0xffd9a0, 14, 12, 0.42, 0.6, 1.4);
-  beam.position.set(0, 0, 1.3);
-  beam.target.position.set(0, 0, 8);
-  torch.add(beam, beam.target);
-  return torch;
-}
 /** Senter tambahan di tangan kanan (untuk karakter yang tidak membawanya sejak awal). */
 export function createHandTorch(ch) {
   const torch = buildTorch(ch.rig.RightHand);
@@ -123,45 +98,16 @@ export function createHandTorch(ch) {
   return torch;
 }
 
-export function createVoxelCharacter(name) {
-  const c = DESIGNS[name], P = ANATOMY[name], M = metricsFor(name);
+/** def: definisi karakter (lihat ../ari/ari.config.js). */
+export function createVoxelCharacter(def) {
+  const { name, design: c, anatomy: P } = def, M = metricsFor(P);
   const object = new THREE.Group(), root = joint(object, 0, 0, 0);
   const torso = createVoxelBody(root, c, name, M.HIP);
   const { head, face } = createVoxelHead(torso, c, P.face);
   const { legs, arms } = limbs(root, torso, c, M.HIP);
   const [armR, armL] = arms; // karakter menghadap +z: tangan kanannya ada di -x
-  const props = {};
-  let accessory = null; // ransel / tas: sendi sendiri agar bisa berayun
-  if (name === 'ari') {
-    const before = torso.children.length;
-    part(torso, 1.9, 2.0, 0.85, 0x7a4a26, 0, 1.25, -1.1);
-    part(torso, 1.5, 0.75, 0.25, 0x8d5a30, 0, 0.8, -1.6);
-    for (const x of [-0.5, 0.5]) { part(torso, 0.18, 0.75, 0.05, mat('gold'), x, 1.6, -1.56); part(torso, 0.24, 1.6, 0.06, 0x5c3519, x * 1.75, 1.6, 0.73); }
-    const torch = buildTorch(armR);
-    D.detailBackpack(torso);
-    accessory = joint(torso, 0, 2.3, -0.66); // pivot di gantungan bahu
-    accessory.name = 'Backpack';
-    for (const o of torso.children.slice(before)) if (o.isMesh && o.position.z < -0.66) { o.position.sub(accessory.position); accessory.add(o); }
-    D.detailHood(torso, c);
-    props.torch = torch;
-  }
-  if (name === 'lina') {
-    const strap = part(torso, 0.26, 3.1, 0.08, 0x221c20, 0, 1.3, 0.74); strap.rotation.z = -0.72; strap.position.z = 0.78;
-    const strapB = part(torso, 0.26, 3.1, 0.08, 0x221c20, 0, 1.3, -0.68); strapB.rotation.z = 0.72;
-    accessory = joint(torso, 1.45, 0.2, -0.2); // pivot di sambungan tali
-    accessory.name = 'Satchel';
-    const bag = joint(accessory, 0.25, -0.58, 0); // di bawah tangan agar terlihat dari depan dan samping
-    part(bag, 0.66, 1.05, 1.3, 0x2c2529, 0, 0, 0);
-    const book = joint(armL, -0.25, -2.2, 0.6);
-    part(book, 1.0, 0.22, 1.3, 0x8e1f2c, 0, 0, 0);
-    part(book, 0.88, 0.1, 1.18, mat('linen'), 0, 0.14, 0);
-    D.detailBag(torso, bag);
-    D.detailNotebook(book);
-    const pen = joint(armR, -0.08, -2.32, 0.55);
-    pen.rotation.x = -0.55;
-    D.createPen(pen);
-    props.book = book; props.pen = pen;
-  }
+  // ransel / tas: sendi sendiri agar bisa berayun
+  const { accessory = null, props = {} } = def.addGear?.({ torso, armR, armL, design: c }) ?? {};
 
   // Proporsi: setiap bagian diskalakan sendiri (geometri dan detail ikut). Dilakukan sebelum rig dibangun.
   legs.forEach((l) => scaleChildren(l, P.legs.w, P.legs.len, P.legs.w));
@@ -172,8 +118,8 @@ export function createVoxelCharacter(name) {
   const rig = buildRig(object, root, torso, head, arms, legs, { top: c.top, sleeve: c.sleeve ?? c.top, pants: c.pants, skin: SKIN }, M);
   object.scale.setScalar(CHARACTER_SCALE);
   bakeParts(object);
-  return { name, object, rig, root, torso, head, face, armL, armR, legL: legs[1], legR: legs[0], props, accessory, metrics: M, profile: P };
+  return { name, def, object, rig, root, torso, head, face, armL, armR, legL: legs[1], legR: legs[0], props, accessory, metrics: M, profile: P };
 }
 
 // Ekspresi: lihat ./expression.js
-export { setExpression, CHARACTER_EXPRESSIONS } from './expression.js';
+export { setExpression } from './FacialExpression.js';

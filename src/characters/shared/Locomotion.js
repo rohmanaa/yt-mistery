@@ -1,7 +1,7 @@
 // Lokomosi: percepatan/perlambatan, belok, dan penanaman kaki di koordinat dunia (IK), sehingga tidak meluncur.
 import * as THREE from 'three';
-import { DEFAULT_METRICS } from '../character/RigBuilder.js';
-import { REFERENCE } from '../character/anatomy.js';
+import { DEFAULT_METRICS } from './CharacterRig.js';
+import { REFERENCE } from './anatomy.js';
 import { solveLeg } from './JointController.js';
 
 const { clamp, lerp, smoothstep, damp } = THREE.MathUtils;

@@ -1,7 +1,7 @@
 // Definisi state: priority, fade, duration (sekali jalan), ownsBody (ekspresi tidak ikut menggerakkan badan).
 import * as THREE from 'three';
 import { solveArm } from './JointController.js';
-import { transitionExpression } from '../character/expression.js';
+import { transitionExpression } from './FacialExpression.js';
 
 const { clamp } = THREE.MathUtils;
 export const ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };

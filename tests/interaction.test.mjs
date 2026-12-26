@@ -3,8 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 
-const { createVoxelCharacter } = await import('../engine/character/builder.js');
-const { AnimationController } = await import('../engine/animation/AnimationController.js');
+const { createVoxelCharacter: build } = await import('../src/characters/shared/CharacterBuilder.js');
+const CAST = await import('../src/characters/index.js');
+const createVoxelCharacter = (n) => build(CAST[n]);
+const { AnimationController } = await import('../src/characters/shared/AnimationController.js');
 const { buildLab } = await import('../app/stages/lab.js');
 const NAMES = ['ari', 'lina', 'attendant'];
 const V = (...a) => new THREE.Vector3(...a);

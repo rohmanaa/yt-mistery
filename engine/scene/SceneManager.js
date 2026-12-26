@@ -1,14 +1,15 @@
 // Scene Manager: adegan independen; daftar adegan diberikan oleh aplikasi/episode.
-import { createVoxelCharacter, setExpression } from '../character/builder.js';
-import { AnimationController } from '../animation/AnimationController.js';
+import { createVoxelCharacter, setExpression } from '../../src/characters/shared/CharacterBuilder.js';
+import { AnimationController } from '../../src/characters/shared/AnimationController.js';
+import { CAST } from '../../src/characters/index.js';
 import { disposeScene } from '../core/assets.js';
 export class SceneManager {
   constructor(engine, scenes) {
     this.engine = engine;
     this.scenes = scenes;
     this.actors = {};
-    for (const name of ['ari', 'lina', 'attendant']) {
-      const ch = createVoxelCharacter(name);
+    for (const def of CAST) {
+      const name = def.name, ch = createVoxelCharacter(def);
       setExpression(ch, 'netral');
       this.actors[name] = new AnimationController(ch);
       engine.scene.add(ch.object);

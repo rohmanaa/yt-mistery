@@ -4,8 +4,8 @@ import { SCENES } from './scenes.js';
 import { CameraDirector, SHOT_LABELS } from '../engine/camera/camera.js';
 import { Timeline } from '../engine/scene/timeline.js';
 import { AudioManager } from '../engine/core/audio.js';
-import { ACTIONS } from '../engine/animation/AnimationController.js';
-import { setExpression, CHARACTER_EXPRESSIONS } from '../engine/character/builder.js';
+import * as CHARS from '../src/characters/index.js';
+import { setExpression } from '../src/characters/shared/CharacterBuilder.js';
 
 const $ = (s) => document.querySelector(s);
 const engine = new Engine($('#stage'));
@@ -57,7 +57,7 @@ function load(id) {
 }
 
 function actionButtons() {
-  buttons($('#actions'), ACTIONS[who].map((a) => [a, a]), (a) => {
+  buttons($('#actions'), CHARS[who].actions.map((a) => [a, a]), (a) => {
     const actor = manager.actors[who], ari = manager.actors.ari.ch.object.position;
     timeline.stop();
     press($('#actions'), a);
@@ -78,10 +78,10 @@ function actionButtons() {
 }
 
 buttons($('#scenes'), Object.entries(SCENES).map(([k, v]) => [k, v[0]]), load);
-buttons($('#who'), [['ari', 'Ari'], ['lina', 'Lina'], ['attendant', 'Petugas']], (k) => { who = k; press($('#who'), k); actionButtons(); expressionOptions(); }, who);
+buttons($('#who'), CHARS.CAST.map((c) => [c.name, c.label]), (k) => { who = k; press($('#who'), k); actionButtons(); expressionOptions(); }, who);
 actionButtons();
 function expressionOptions() {
-  $('#expr').replaceChildren(...CHARACTER_EXPRESSIONS[who].map((k) => new Option(k, k)));
+  $('#expr').replaceChildren(...CHARS[who].expressions.map((k) => new Option(k, k)));
   $('#expr').value = manager.actors[who].ch.expression;
 }
 expressionOptions();

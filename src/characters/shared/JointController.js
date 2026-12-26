@@ -1,6 +1,6 @@
 // Satu-satunya penulis transform sendi. Lapisan animasi mengisi Pose; JointController menerapkannya sekali per frame.
 import * as THREE from 'three';
-import { JOINTS, LEG, ARM, DEFAULT_METRICS } from '../character/RigBuilder.js';
+import { JOINTS, LEG, ARM, DEFAULT_METRICS } from './CharacterRig.js';
 
 const { clamp } = THREE.MathUtils;
 // batas anatomis pada sumbu x: siku hanya menekuk ke depan, lutut hanya ke belakang

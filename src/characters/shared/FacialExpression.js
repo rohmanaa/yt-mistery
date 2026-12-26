@@ -39,12 +39,6 @@ export const EMOTIONS = {
 const ALIAS = { tersenyum: 'senang', ramah: 'senyum sopan', menyelidik: 'curiga', waspada: 'curiga' };
 for (const [k, v] of Object.entries(EMOTIONS)) ALIAS[v.label] = k; // boleh memakai nama Inggris
 
-export const CHARACTER_EXPRESSIONS = {
-  ari: ['netral', 'penasaran', 'kaget', 'takut', 'bingung', 'berpikir', 'yakin', 'panik', 'serius'],
-  lina: ['netral', 'senang', 'khawatir', 'kaget', 'curiga', 'berpikir', 'lega', 'tegas'],
-  attendant: ['netral', 'senyum sopan', 'senyum tipis', 'tenang', 'menatap', 'curiga', 'misterius'],
-};
-
 const brow = (name, side) => { const b = BROWS[name] ?? BROWS.neutral; return { [side + 'y']: b.y ?? 0, [side + 't']: b.tilt ?? 0, [side + 'x']: b.x ?? 0, [side + 'p']: b.tip ?? 0 }; };
 function values(e, k) {
   const [, mw, mh] = MOUTH[e.mouth];

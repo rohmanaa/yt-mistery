@@ -1,7 +1,7 @@
 // Detail karakter V2. Hanya menambah voxel tipis di permukaan; ukuran dan pivot dasar tidak berubah.
 import * as THREE from 'three';
-import { box, flat, mat } from '../core/assets.js';
-import { ANATOMY } from './anatomy.js';
+import { box, flat, mat } from '../../../engine/core/assets.js';
+import { anatomy as ariAnatomy } from '../ari/ari.anatomy.js';
 
 const material = (c) => (typeof c === 'number' ? flat(c) : c);
 export function add(parent, w, h, d, c, x, y, z) { const m = box(w, h, d, material(c), x, y, z); parent.add(m); return m; }
@@ -41,7 +41,7 @@ const MOUTHS = {
 };
 
 /** Wajah per karakter: setiap bagian memakai ukuran dan jarak dari profil (anatomy.js), bukan skala seluruh kepala. */
-export function createFace(head, c, skin, f = ANATOMY.ari.face) {
+export function createFace(head, c, skin, f = ariAnatomy.face) {
   const face = { eyes: [], brows: [], pupils: [], mouths: {}, eyeX: f.eyeX };
   const iris = c.hairStyle === 'long' ? 0x4a2b1f : c.hairStyle === 'cap' ? 0x3a2a30 : 0x5a3318;
   const EW = f.eyeW, EH = f.eyeH;

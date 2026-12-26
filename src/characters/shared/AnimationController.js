@@ -2,29 +2,17 @@
 // Urutan per frame: lokomosi -> pose state (crossfade) -> ekspresi -> gemetar -> sekunder -> IK kaki -> terapkan.
 import * as THREE from 'three';
 import { JointController, Pose } from './JointController.js';
-import { Locomotion } from './LocomotionSystem.js';
+import { Locomotion } from './Locomotion.js';
 import { Tremble } from './TrembleSystem.js';
 import { SecondaryMotion } from './SecondaryMotion.js';
-import { facialLayer } from './FacialAnimation.js';
+import { facialLayer } from './facialLayer.js';
 import { STATES } from './states.js';
-import { transitionExpression } from '../character/expression.js';
+import { transitionExpression } from './FacialExpression.js';
 import { solveArm } from './JointController.js';
-import { openDoor, closeDoor, pickUp, aimTorch } from './InteractionAnimation.js';
+import { openDoor, closeDoor, pickUp, aimTorch } from './Interaction.js';
 
 const { clamp, damp } = THREE.MathUtils;
 /** Gaya per karakter: intensitas gerak, porsi ayunan lengan, pose lengan saat diam. */
-export const STYLES = {
-  ari: { intensity: 1, armL: 1, armR: 0.45, rest: { RightUpperArm: [-0.12, 0, -0.05], RightForearm: [-0.35, 0, 0] }, seed: 11 },
-  lina: { intensity: 0.9, armL: 0.3, armR: 0.9, rest: { LeftUpperArm: [-0.2, 0, 0.05], LeftForearm: [-0.95, 0, 0] }, seed: 23 },
-  attendant: { intensity: 0.6, armL: 0.6, armR: 0.6, rest: {}, seed: 41 },
-};
-
-export const ACTIONS = {
-  ari: ['idle', 'jalan', 'lari', 'berhenti', 'kiri', 'kanan', 'melihat sekitar', 'angkat senter', 'buka pintu', 'tutup pintu', 'ambil benda', 'kaget', 'takut', 'gemetar ringan', 'gemetar sedang', 'gemetar kuat', 'berpikir', 'pulih'],
-  lina: ['idle', 'jalan', 'lari', 'berhenti', 'kiri', 'kanan', 'melihat sekitar', 'mencatat', 'menunjuk', 'angkat senter', 'buka pintu', 'tutup pintu', 'ambil benda', 'kaget', 'takut', 'gemetar ringan', 'gemetar sedang', 'gemetar kuat', 'berpikir', 'menoleh ke Ari', 'pulih'],
-  attendant: ['idle', 'jalan pelan', 'jalan', 'lari', 'berhenti', 'kiri', 'kanan', 'melihat sekitar', 'menoleh kamera', 'menatap Ari', 'gestur', 'angkat senter', 'buka pintu', 'tutup pintu', 'ambil benda', 'kaget', 'takut', 'gemetar sedang', 'berpikir', 'pulih', 'masuk', 'menghilang'],
-};
-
 // nama tombol -> [state, argumen]
 const COMMANDS = {
   idle: ['Idle'], 'melihat sekitar': ['LookingAround'], kaget: ['Surprise'], takut: ['Fear'], berpikir: ['Thinking'], pulih: ['Recovering'],
@@ -38,7 +26,7 @@ const GAIT = { jalan: 'walk', 'jalan pelan': 'slow', lari: 'run' };
 export class AnimationController {
   constructor(ch) {
     this.ch = ch;
-    this.style = STYLES[ch.name];
+    this.style = ch.def.style;
     this.joints = new JointController(ch.rig);
     this.loco = new Locomotion(ch.object, ch.metrics);
     this.tremble = new Tremble(this.style.seed);

@@ -1,6 +1,6 @@
 // Jembatan Expression System -> badan. Wajah diurus expression.js; di sini hanya bahasa tubuh.
 // Pembagian kanal agar tidak bentrok: Neck = arah pandang (lokomosi/aksi), Head = ekspresi + gemetar.
-import { updateExpression } from '../character/expression.js';
+import { updateExpression } from './FacialExpression.js';
 
 export function facialLayer(ch, pose, dt, lookYaw, { body = 1, arms = 0 } = {}) {
   const x = updateExpression(ch, dt, lookYaw);

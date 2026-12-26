@@ -1,8 +1,8 @@
 // Interaksi seluruh badan sebagai urutan (generator). Tangan dikunci ke titik dunia dengan IK.
 import * as THREE from 'three';
-import { DEFAULT_METRICS } from '../character/RigBuilder.js';
-import { REFERENCE } from '../character/anatomy.js';
-import { createHandTorch } from '../character/builder.js';
+import { DEFAULT_METRICS } from './CharacterRig.js';
+import { REFERENCE } from './anatomy.js';
+import { createHandTorch } from './CharacterBuilder.js';
 
 const { clamp, damp } = THREE.MathUtils;
 const V = (...a) => new THREE.Vector3(...a);

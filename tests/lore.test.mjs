@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './setup.mjs';
-import { protagonists, abilityRules } from '../story/characterLore.js';
-import { ACTIONS } from '../engine/animation/AnimationController.js';
+import { protagonists, abilityRules } from '../src/story/characterLore.js';
+import * as CAST from '../src/characters/index.js';
 
 test('Ari tanpa kekuatan supranatural; Lina punya lima kemampuan terbatas', () => {
   assert.equal(protagonists.ari.abilities.special, null);
@@ -14,5 +14,5 @@ test('Ari tanpa kekuatan supranatural; Lina punya lima kemampuan terbatas', () =
 test('aksi di arahan akting tersedia di AnimationController', () => {
   for (const [id, c] of Object.entries(protagonists))
     for (const b of Object.values(c.animation.behaviors))
-      for (const a of b.actions) assert.ok(ACTIONS[id].includes(a), `${id}: ${a}`);
+      for (const a of b.actions) assert.ok(CAST[id].actions.includes(a), `${id}: ${a}`);
 });
