@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, flat, mat } from './assets.js';
 import * as D from './details.js';
-import { buildRig } from './rig.js';
+import { buildRig } from './anim/RigBuilder.js';
 import { createVoxelHair } from './hair.js';
 export { createVoxelHair };
 
@@ -106,7 +106,9 @@ export function createVoxelCharacter(name) {
   const { legs, arms } = limbs(root, torso, c);
   const [armR, armL] = arms; // karakter menghadap +z: tangan kanannya ada di -x
   const props = {};
+  let accessory = null; // ransel / tas: sendi sendiri agar bisa berayun
   if (name === 'ari') {
+    const before = torso.children.length;
     part(torso, 1.9, 2.0, 0.85, 0x7a4a26, 0, 1.25, -1.1);
     part(torso, 1.5, 0.75, 0.25, 0x8d5a30, 0, 0.8, -1.6);
     for (const x of [-0.5, 0.5]) { part(torso, 0.18, 0.75, 0.05, mat('gold'), x, 1.6, -1.56); part(torso, 0.24, 1.6, 0.06, 0x5c3519, x * 1.75, 1.6, 0.73); }
@@ -116,6 +118,9 @@ export function createVoxelCharacter(name) {
     part(torch, 0.46, 0.46, 0.06, mat('lamp'), 0, 0, 1.2);
     D.detailFlashlight(torch);
     D.detailBackpack(torso);
+    accessory = joint(torso, 0, 2.3, -0.66); // pivot di gantungan bahu
+    accessory.name = 'Backpack';
+    for (const o of torso.children.slice(before)) if (o.isMesh && o.position.z < -0.66) { o.position.sub(accessory.position); accessory.add(o); }
     D.detailHood(torso, c);
     const beam = new THREE.SpotLight(0xffd9a0, 14, 12, 0.42, 0.6, 1.4);
     beam.position.set(0, 0, 1.3);
@@ -126,7 +131,9 @@ export function createVoxelCharacter(name) {
   if (name === 'lina') {
     const strap = part(torso, 0.26, 3.1, 0.08, 0x221c20, 0, 1.3, 0.74); strap.rotation.z = -0.72; strap.position.z = 0.78;
     const strapB = part(torso, 0.26, 3.1, 0.08, 0x221c20, 0, 1.3, -0.68); strapB.rotation.z = 0.72;
-    const bag = joint(torso, 1.7, -0.38, -0.2); // di bawah tangan agar terlihat dari depan dan samping
+    accessory = joint(torso, 1.45, 0.2, -0.2); // pivot di sambungan tali
+    accessory.name = 'Satchel';
+    const bag = joint(accessory, 0.25, -0.58, 0); // di bawah tangan agar terlihat dari depan dan samping
     part(bag, 0.66, 1.05, 1.3, 0x2c2529, 0, 0, 0);
     const book = joint(armL, -0.25, -2.2, 0.6);
     part(book, 1.0, 0.22, 1.3, 0x8e1f2c, 0, 0, 0);
@@ -138,10 +145,10 @@ export function createVoxelCharacter(name) {
     D.createPen(pen);
     props.book = book; props.pen = pen;
   }
-  const rig = buildRig(object, root, torso, head, arms, legs);
+  const rig = buildRig(object, root, torso, head, arms, legs, { top: c.top, sleeve: c.sleeve ?? c.top, pants: c.pants, skin: SKIN });
   object.scale.setScalar(CHARACTER_SCALE);
   bakeParts(object);
-  return { name, object, rig, root, torso, head, face, armL, armR, legL: legs[1], legR: legs[0], props };
+  return { name, object, rig, root, torso, head, face, armL, armR, legL: legs[1], legR: legs[0], props, accessory };
 }
 
 // Ekspresi: lihat js/expression.js

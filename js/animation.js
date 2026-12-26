@@ -79,14 +79,13 @@ export class Actor {
       p.head[1] += Math.sin(this.time * 9) * 0.2 * x.shake;
       [CHIN.x, CHIN.y, CHIN.z].forEach((v, i) => { p.armR[i] += (v - p.armR[i]) * x.chin; });
     }
-    c.armL.position.y = c.armR.position.y = x.sh; // relatif terhadap sendi bahu
+    for (const k of ['Left', 'Right']) c.rig[k + 'Shoulder'].position.y = 1.8 + x.sh + p.breath * 3; // bernapas tanpa menskalakan badan
     c.root.position.z = -x.back * (still ? 1 : 0);
     for (const key of ['armL', 'armR', 'legL', 'legR', 'head', 'torso']) {
       const r = c[key].rotation, v = p[key];
       r.x = damp(r.x, v[0], 12, dt); r.y = damp(r.y, v[1], 9, dt); r.z = damp(r.z, v[2], 12, dt);
     }
     c.root.position.y = damp(c.root.position.y, p.bob, 20, dt);
-    c.torso.scale.y = 1 + p.breath;
     for (const k of ['torch', 'pen']) if (c.props[k]) c.props[k].visible = !thinking; // tangan kosong saat berpikir
     if (c.props.torch) c.props.torch.rotation.x = -c.armR.rotation.x; // senter tetap mengarah ke depan
   }

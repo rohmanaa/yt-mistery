@@ -1,7 +1,17 @@
-// Rig V4: sendi hierarkis. Geometri tidak diubah; balok yang melintasi sendi dibelah di garis potong.
+// Rig hierarkis bersama untuk ketiga karakter. Sumbu lokal: +x kiri karakter, +y atas, +z depan.
+// Balok yang melintasi sendi dibelah di garis potong; pengisi sendi (di dalam balok, tak terlihat saat diam)
+// menutup celah saat siku, lutut, leher, dan pinggang ditekuk.
 import * as THREE from 'three';
+import { box, flat } from '../assets.js';
+
+export const JOINTS = ['CharacterRoot', 'Hips', 'Spine', 'Chest', 'Neck', 'Head',
+  ...['Left', 'Right'].flatMap((s) => ['Shoulder', 'UpperArm', 'Forearm', 'Hand', 'UpperLeg', 'LowerLeg', 'Foot'].map((j) => s + j))];
 
 export const LEG = { thigh: 1.15, shin: 1.11 };
+export const ARM = { upper: 0.85, fore: 0.99, grip: 0.3 }; // grip: pergelangan -> pusat telapak
+export const HIP_HEIGHT = 2.8, ANKLE_HEIGHT = HIP_HEIGHT - LEG.thigh - LEG.shin;
+const filler = (parent, w, h, d, color, y = 0) => parent.add(box(w, h, d, flat(color), 0, y, 0));
+
 const joint = (parent, name, x, y, z) => { const g = new THREE.Group(); g.name = name; g.position.set(x, y, z); parent.add(g); return g; };
 
 /** Pindahkan bagian di bawah y=cut dari `from` ke sendi baru yang berporos di garis itu. */
@@ -19,15 +29,18 @@ function split(from, cut, name) {
   return to;
 }
 
-export function buildRig(object, root, torso, head, arms, legs) {
+export function buildRig(object, root, torso, head, arms, legs, colors) {
   root.name = 'CharacterRoot';
-  const hips = joint(root, 'Hips', 0, 2.8, 0), spine = joint(hips, 'Spine', 0, 0, 0);
+  const hips = joint(root, 'Hips', 0, HIP_HEIGHT, 0), spine = joint(hips, 'Spine', 0, 0, 0);
   const chest = torso; chest.name = 'Chest'; chest.position.set(0, 0.5, 0); spine.add(chest);
   for (const o of [...chest.children]) {
     if (o === head || arms.includes(o)) continue;
     if (o.isMesh && o.position.y < 0.05) hips.add(o); else o.position.y -= 0.5; // sabuk ikut pinggul
   }
   const neck = joint(chest, 'Neck', 0, 2.0, 0); neck.add(head); head.name = 'Head'; head.position.set(0, 0, 0);
+  head.rotation.order = neck.rotation.order = 'YXZ';
+  filler(hips, 2.12, 0.5, 1.16, colors.top, 0.08);
+  filler(neck, 1.3, 0.5, 1.1, colors.skin);
   const rig = { CharacterRoot: root, Hips: hips, Spine: spine, Chest: chest, Neck: neck, Head: head };
   [['Right', arms[0], legs[0]], ['Left', arms[1], legs[1]]].forEach(([side, arm, leg]) => {
     const shoulder = joint(chest, side + 'Shoulder', arm.position.x, 1.8, 0);
@@ -37,6 +50,11 @@ export function buildRig(object, root, torso, head, arms, legs) {
     hips.add(leg); leg.position.y = 0; leg.name = side + 'UpperLeg';
     const shin = split(leg, -LEG.thigh, side + 'LowerLeg');
     const foot = split(shin, -LEG.shin, side + 'Foot');
+    leg.rotation.order = shin.rotation.order = foot.rotation.order = 'ZXY';
+    filler(fore, 0.76, 0.62, 0.66, colors.sleeve);
+    filler(hand, 0.7, 0.36, 0.6, colors.skin);
+    filler(shin, 0.92, 0.72, 0.72, colors.pants);
+    filler(foot, 0.86, 0.34, 0.66, colors.pants);
     Object.assign(rig, { [side + 'Shoulder']: shoulder, [side + 'UpperArm']: arm, [side + 'Forearm']: fore, [side + 'Hand']: hand, [side + 'UpperLeg']: leg, [side + 'LowerLeg']: shin, [side + 'Foot']: foot });
   });
   return rig;
