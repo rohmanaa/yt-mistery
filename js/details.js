@@ -50,7 +50,6 @@ export function createFace(head, c, skin) {
     add(pupil, 0.3, 0.46, 0.02, iris, -side * 0.1, 0, 0.03);
     add(pupil, 0.18, 0.28, 0.02, 0x120a08, -side * 0.1, -0.03, 0.045);
     add(pupil, 0.08, 0.08, 0.02, 0xffffff, -side * 0.1 - 0.05, 0.12, 0.06);
-    add(open, 0.62, 0.09, 0.05, 0x2a1a16, 0, 0.26, 0.035); // kelopak atas
     add(open, 0.55, 0.035, 0.03, 0xb9785c, 0, -0.25, 0.02); // garis kelopak bawah
     add(pupil, 0.045, 0.045, 0.02, 0xffffff, -side * 0.1 + 0.06, -0.12, 0.062); // kilau kedua
     for (const [px, py] of [[-0.19, -0.05], [0, 0.06], [0.19, -0.05]]) add(closed, 0.2, 0.11, 0.05, 0x2a1a16, px, py, 0);
