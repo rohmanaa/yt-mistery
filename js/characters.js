@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, flat, mat } from './assets.js';
 import * as D from './details.js';
+import { buildRig } from './rig.js';
 import { createVoxelHair } from './hair.js';
 export { createVoxelHair };
 
@@ -137,9 +138,10 @@ export function createVoxelCharacter(name) {
     D.createPen(pen);
     props.book = book; props.pen = pen;
   }
+  const rig = buildRig(object, root, torso, head, arms, legs);
   object.scale.setScalar(CHARACTER_SCALE);
   bakeParts(object);
-  return { name, object, root, torso, head, face, armL, armR, legL: legs[1], legR: legs[0], props };
+  return { name, object, rig, root, torso, head, face, armL, armR, legL: legs[1], legR: legs[0], props };
 }
 
 // Ekspresi: lihat js/expression.js

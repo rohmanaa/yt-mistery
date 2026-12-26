@@ -79,7 +79,7 @@ export class Actor {
       p.head[1] += Math.sin(this.time * 9) * 0.2 * x.shake;
       [CHIN.x, CHIN.y, CHIN.z].forEach((v, i) => { p.armR[i] += (v - p.armR[i]) * x.chin; });
     }
-    c.armL.position.y = c.armR.position.y = 2.3 + x.sh;
+    c.armL.position.y = c.armR.position.y = x.sh; // relatif terhadap sendi bahu
     c.root.position.z = -x.back * (still ? 1 : 0);
     for (const key of ['armL', 'armR', 'legL', 'legR', 'head', 'torso']) {
       const r = c[key].rotation, v = p[key];
