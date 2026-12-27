@@ -23,3 +23,21 @@ test('Petugas hanya terlihat di lobi', () => {
     assert.ok(e.steps.some((s) => s.at === 0 && s.visible?.[0] === 'attendant' && s.visible[1] === false), e.id);
   }
 });
+
+test('sayap seberang: jendela menyala satu per satu, terakhir merah, sosok di tiap jendela menyala', async () => {
+  const { LIT, STEP } = await import('../../src/episodes/episode-01-hotel/environment/oppositeWing.js');
+  const world = episode.scenes.rooftop.build({ quality: 'low' });
+  const rooms = world.group.children.filter((c) => c.name === 'kamar-seberang');
+  const lit = () => rooms.filter((r) => r.visible).length;
+  assert.equal(rooms.length, LIT.length);
+  world.update(1, 1); assert.equal(lit(), 0);
+  world.story.wingLights(); assert.equal(lit(), 1);
+  world.update(STEP, 2); assert.equal(lit(), 2);
+  for (let i = 0; i < 20; i++) world.update(STEP, 3);
+  assert.equal(lit(), LIT.length);
+  assert.ok(rooms.every((r) => r.getObjectByName('siluet')?.visible));
+  const red = rooms.at(-1).children[0].material.color;
+  assert.ok(red.r > red.g * 4);
+  const end = episode.timeline.at(-1);
+  assert.ok(end.steps.some((s) => s.world === 'wingLights'));
+});
