@@ -90,3 +90,27 @@ test('stage 10: close-up cerita berada di depan wajah, bukan di belakang kepala'
     assert.deepEqual(bad, [], e.id);
   }
 });
+
+test('307: tidak ada tokoh di dalam kasur dan buku tidak menembus kepala', () => {
+  const event = episode.timeline.find((e) => e.id === 'EV-05');
+  const stage = new Stage({ quality: 'high', scene: new THREE.Scene(), applyLook: () => new THREE.Group() }, SCENES, episode.characters), timeline = new Timeline();
+  stage.load(event.scene);
+  playEvent(event, { stage, timeline, io: { cut: () => {}, say: () => {}, sound: () => {} } });
+  const bad = new Set();
+  for (let t = 0; t < event.duration; t += DT) {
+    timeline.update(DT);
+    stage.update(DT, t);
+    // kasur kamar 307: pusat (-1.2, -1.9), ukuran 2,8 x 3,8; 0,3 = setengah badan
+    for (const n of ['ari', 'lina']) {
+      const p = stage.actors[n].ch.object.position;
+      if (p.x > -2.9 && p.x < 0.5 && p.z > -4.1 && p.z < 0.3) bad.add(`${n} di kasur t=${Math.floor(t)}`);
+    }
+    const a = stage.actors.ari;
+    if (a.held && t > 25) {
+      a.ch.object.updateMatrixWorld(true);
+      const head = new THREE.Box3().setFromObject(a.ch.head).expandByScalar(-0.08);
+      if (head.intersectsBox(new THREE.Box3().setFromObject(a.held))) bad.add(`buku di kepala t=${Math.floor(t)}`);
+    }
+  }
+  assert.deepEqual([...bad].slice(0, 6), []);
+});

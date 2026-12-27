@@ -1,3 +1,4 @@
+import { reachArm } from './states.js';
 // Pengendali animasi terpusat: state, prioritas, transisi, interupsi, kecepatan, jeda/reset/ulang.
 // Urutan per frame: lokomosi -> pose state (crossfade) -> ekspresi -> gemetar -> sekunder -> IK kaki -> terapkan.
 import * as THREE from 'three';
@@ -93,6 +94,7 @@ export class AnimationController {
     this.held = item; this.heldFrom = { parent: item.parent, position: item.position.clone(), quaternion: item.quaternion.clone(), scale: item.scale.clone() };
     this.ch.object.updateMatrixWorld(true);
     this.ch.rig.RightHand.attach(item);
+    item.scale.multiplyScalar(0.55); // seukuran buku di tangan, bukan sebesar kepala
   }
   drop() {
     if (!this.held) return;
@@ -233,10 +235,20 @@ export class AnimationController {
     this.secondary.apply(pose, dt, loco);
     for (const key of ['crouch', 'lean']) this.cur[key] = damp(this.cur[key], this.body[key], 14, dt);
     const { crouch, lean } = this.cur;
+    // tangan yang memegang benda tetap di depan dada: gerak dagu/reaksi tidak boleh membawa benda menembus kepala
+    if (this.held && !this.task && this.hand.w < 0.01) {
+      reachArm(pose, 'Right', new THREE.Vector3(0.25, -1.55, 1.1));
+      pose.set('RightHand');
+    }
     pose.add('Spine', 0.95 * crouch + lean).add('Neck', -0.35 * crouch).move('Hips', 0, -1.2 * crouch, -0.3 * crouch);
     loco.solveFeet(pose, dt);
     this.joints.apply(pose);
     this.solveHand(dt);
+    if (this.held && !this.task) { // benda tetap mendatar mengikuti arah badan, tidak ikut miring bersama pergelangan
+      const hand = this.ch.rig.RightHand;
+      hand.updateWorldMatrix(true, false);
+      this.held.quaternion.copy(hand.getWorldQuaternion(new THREE.Quaternion()).invert()).multiply(o.getWorldQuaternion(new THREE.Quaternion()));
+    }
 
     const thinking = this.state === 'Thinking' || (free && x.chin > 0.5);
     if (c.props.pen) c.props.pen.visible = !thinking && !this.handsFree && !this.torchRaised && !this.held;
