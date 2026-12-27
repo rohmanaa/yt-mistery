@@ -21,7 +21,7 @@ export function createApp({ engine, stage: manager, director, timeline, audio })
       director.cut(shot, manager.actors, 6);
     },
     say: (name, text) => sensePanel.say(CHARS.get(name).label, text),
-    sound: (name) => audio[name]?.(),
+    sound: (name) => audio[name]?.(engine.camera),
   };
   function story(event, then) {
     load(event.scene, () => { press($('#story'), event.id); playEvent(event, { stage: manager, timeline, io, onEnd: then }); });
@@ -122,6 +122,6 @@ export function createApp({ engine, stage: manager, director, timeline, audio })
   return {
     load, cut, story,
     get shotName() { return shotName; },
-    update: () => sensePanel.update(),
+    update: (dt) => sensePanel.update(dt),
   };
 }

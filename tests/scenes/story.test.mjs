@@ -114,3 +114,14 @@ test('307: tidak ada tokoh di dalam kasur dan buku tidak menembus kepala', () =>
   }
   assert.deepEqual([...bad].slice(0, 6), []);
 });
+
+test('ketukan 404: keras mengikuti jarak, arah mengikuti posisi pintu di layar', async () => {
+  const { placeSound, KNOCK_SOURCE } = await import('../../src/systems/AudioManager.js');
+  const camera = new THREE.PerspectiveCamera();
+  camera.position.set(0, 2.5, -16.4); camera.lookAt(0, 2.5, -20); camera.updateMatrixWorld();
+  const near = placeSound(camera, KNOCK_SOURCE);
+  assert.equal(near.gain, 1); assert.ok(Math.abs(near.pan) < 0.05);
+  camera.position.set(6, 2.5, -2); camera.lookAt(6, 2.5, -20); camera.updateMatrixWorld();
+  const far = placeSound(camera, KNOCK_SOURCE);
+  assert.ok(far.gain < 0.5 && far.pan < -0.1);
+});

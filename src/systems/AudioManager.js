@@ -2,6 +2,17 @@
 // Tanpa file, hujan dan langkah kaki disintesis dengan WebAudio.
 export const AUDIO_FILES = { voiceover: '', ambience: '', rain: '', footstep: '', door: '', interact: '', senseTone: '', senseWhisper: '', senseLow: '' };
 
+/** Posisi sumber ketukan: daun pintu 404. */
+export const KNOCK_SOURCE = [0, 2.2, -19.7];
+
+/** Keras (jarak) dan arah (kiri/kanan kamera) untuk bunyi di `from`. Tanpa kamera: tengah, penuh. */
+export function placeSound(camera, from) {
+  if (!camera) return { gain: 1, pan: 0 };
+  const e = camera.matrixWorld.elements, d = [from[0] - camera.position.x, from[1] - camera.position.y, from[2] - camera.position.z];
+  const far = Math.hypot(...d) || 1, right = (d[0] * e[0] + d[1] * e[1] + d[2] * e[2]) / far;
+  return { gain: Math.min(1, Math.max(0.45, 5 / far)), pan: Math.max(-0.6, Math.min(0.6, right * 0.6)) };
+}
+
 export class AudioManager {
   constructor({ rain = {}, files = {}, sense = {} } = {}) { this.senseOn = { tone: true, whisper: true, low: true, ...sense }; this.rain = rain; this.files = { ...AUDIO_FILES, ...files }; this.on = false; this.players = {}; this.step = 0; }
   toggle() {
@@ -62,15 +73,46 @@ export class AudioManager {
     }
     this.layers.filter.frequency.setTargetAtTime(1500 + 600 * Math.sin(t * 2.3), t, 0.1);
   }
-  /** Tiga ketukan rendah. */
-  knock() {
+  /** Tiga ketukan di balik pintu. `listener` (kamera) menentukan keras dan arah suara terhadap `from`. */
+  knock(listener, from = KNOCK_SOURCE) {
     if (!this.on || !this.ctx) return;
+    const c = this.ctx, { gain: near, pan } = placeSound(listener, from);
+    // pintu kayu tebal meredam nada tinggi; gema lorong menyatukan ketukan dengan ruangnya
+    const bus = c.createGain(), door = c.createBiquadFilter(), side = c.createStereoPanner(), wet = c.createGain();
+    bus.gain.value = near; door.type = 'lowpass'; door.frequency.value = 1100; door.Q.value = 0.5; side.pan.value = pan; wet.gain.value = 0.55;
+    bus.connect(door).connect(side).connect(c.destination);
+    door.connect(this.corridor()).connect(wet).connect(c.destination);
     for (let i = 0; i < 3; i++) {
-      const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = this.ctx.currentTime + i * 0.8;
-      o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.15);
-      g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-      o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + 0.25);
+      const t = c.currentTime + i * 0.8, force = [1, 0.9, 1.08][i]; // tempo tetap, tenaga sedikit berbeda
+      // [frekuensi, puncak, lama]: badan pintu lalu dua mode kayu
+      for (const [hz, peak, len] of [[105, 0.34, 0.24], [196, 0.34, 0.15], [327, 0.22, 0.1]]) {
+        const o = c.createOscillator(), g = c.createGain();
+        o.frequency.setValueAtTime(hz * 1.15, t); o.frequency.exponentialRampToValueAtTime(hz * 0.85, t + len);
+        g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(peak * force, t + 0.004); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+        o.connect(g).connect(bus); o.start(t); o.stop(t + len + 0.02);
+      }
+      // benturan buku jari: derau pendek
+      const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      n.buffer = this.noise; f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 0.9;
+      g.gain.setValueAtTime(1.1 * force, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+      n.connect(f).connect(g).connect(bus); n.start(t, i * 0.37); n.stop(t + 0.05);
     }
+  }
+  /** Respons ruang lorong sempit, dibuat sekali: derau meluruh yang makin redup. */
+  corridor() {
+    if (this.hall) return this.hall;
+    const c = this.ctx, rate = c.sampleRate, buffer = c.createBuffer(2, Math.round(rate * 1.1), rate);
+    let seed = 41;
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buffer.getChannelData(ch);
+      let low = 0;
+      for (let i = Math.round(rate * (0.014 + ch * 0.004)); i < d.length; i++) {
+        low += ((((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1) - low) * 0.18;
+        d[i] = low * Math.exp(-i / (rate * 0.24));
+      }
+    }
+    this.hall = c.createConvolver(); this.hall.buffer = buffer;
+    return this.hall;
   }
   footsteps(dt, walking) {
     if (!this.on || !walking) return;
