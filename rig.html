@@ -60,5 +60,15 @@ function draw() {
 }
 let last = performance.now();
 R.setAnimationLoop((now) => { if (!window.manual) { a.speedScale = +$('speed').value; a.update((now - last) / 1000); } last = now; draw(); });
-window.viewer = { get a() { return a; }, load, play, draw };
+// render satu kamera tetap untuk bukti visual (GIF/PNG)
+const cam = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 200);
+function shot(yaw, c, d) {
+  R.setScissorTest(false); R.setSize(640, 360); R.setViewport(0, 0, 640, 360); overlay.visible = false;
+  cam.position.set(c[0] + Math.sin(yaw) * d, c[1] + d * 0.1, c[2] + Math.cos(yaw) * d); cam.lookAt(...c);
+  R.render(scene, cam); return R.domElement.toDataURL('image/png');
+}
+function ghostDoor(door) { // daun pintu tembus pandang, gagang tetap jelas
+  door.handle.parent.traverse((o) => { let h = o; while (h && h !== door.handle) h = h.parent; if (o.isMesh && !h) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.18; o.material.depthWrite = false; } });
+}
+window.viewer = { get a() { return a; }, get lab() { return lab; }, load, play, draw, shot, door, ghostDoor, scene, THREE, CAST };
 </script>
