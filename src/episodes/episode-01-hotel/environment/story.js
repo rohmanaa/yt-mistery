@@ -103,13 +103,14 @@ export function buildEnding() {
   const light = new THREE.SpotLight(0xcfe2ff, 0, 30, 0.7, 0.6, 1.1);
   light.position.set(0, 3, z - 0.3); light.target.position.set(0, 0, 4); light.castShadow = true;
   group.add(light, light.target);
+  const faceFill = new THREE.PointLight(0xbfd4ff, 7, 5, 1.2); faceFill.position.set(1.2, 2.4, -5.3); group.add(faceFill); // wajah menghadap pintu tetap terbaca
   const base = door.apply;
-  door.apply = (v) => { base(v); light.intensity = 4 + v * 70; };
+  door.apply = (v) => { base(v); light.intensity = 4 + v * 34; };
   door.target = door.value = 1; door.apply(1);
   return {
     group, doors: [door], update: () => {},
     look: { bg: 0x02040a, fog: [0x0a1428, 0.035], hemi: [0x5670a8, 0x05050a, 0.35], sun: null, exposure: 1.05, bloom: 0.8 },
-    spawn: { ari: [0, 0, -3.6, Math.PI], lina: null, attendant: null },
+    spawn: { ari: [-0.5, 0, -3.6, Math.PI], lina: [0.9, 0, -3.2, Math.PI], attendant: null },
     shots: {
       static: { from: [0, 1.7, 8], look: [0, 1.7, -6], fov: 36 },
       dolly: { from: [0, 1.8, 10], to: [0, 1.7, 1], look: [0, 1.7, -6], fov: 38 },

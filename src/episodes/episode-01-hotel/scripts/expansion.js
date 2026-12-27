@@ -38,9 +38,9 @@ export function expand(event) {
     const other = who === A ? L : A;
     // selang-seling: close-up pembicara, over-the-shoulder, medium, reaksi pendengar
     const shot = !text || i % 4 === 0 ? { front: who, distance: 2.6 } : i % 4 === 2 ? { front: who, distance: 3.6 } : { front: who, distance: 2 };
-    // ruang pintu putih terlalu terang/gelap untuk close-up: pakai shot adegan
+    // ruang pintu putih: selang-seling siluet (shot adegan) dan wajah yang disinari cahaya pintu
     const wide = event.id === 'EV-08';
-    steps.push({ at, shot: wide ? (i % 2 ? 'medium' : 'static') : shot });
+    steps.push({ at: at + 1.4, shot: wide && i % 2 === 0 ? 'static' : wide ? { front: who, distance: 2.4 } : shot });
     if (text) steps.push({ at, face: [other, who] }, { at: at + 0.3, say: [who, text] });
     if (action) steps.push({ at: at + 0.2, actor: who, set: action });
     if (mood) steps.push({ at: at + 0.4, mood: [who, mood] });

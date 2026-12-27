@@ -14,15 +14,18 @@ function frontShot(stage, { front, distance }) {
   const head = actor.ch.head.localToWorld(new Vector3(0, 1.3, 0));
   const ray = new Raycaster(), hits = (from, dir, far) => { ray.set(from, dir.normalize()); ray.far = far; return ray.intersectObjects(solid, false).length > 0; };
   let best = null;
-  for (const turn of [0.4, -0.4, 0.75, -0.75, 0, 1.15, -1.15, 1.5, -1.5]) {
-    const h = actor.heading + turn, offset = new Vector3(Math.sin(h) * distance, 0.2, Math.cos(h) * distance);
-    let score = -Math.abs(turn) * 1.5;
+  // lebih tinggi atau lebih dekat hanya dipakai kalau sudut normal terhalang
+  for (const [rise, zoom] of [[0.2, 1], [0.75, 1], [0.2, 0.7], [0.75, 0.7]]) for (const turn of [0.4, -0.4, 0.75, -0.75, 0, 1.15, -1.15, 1.5, -1.5]) {
+    const h = actor.heading + turn, offset = new Vector3(Math.sin(h) * distance * zoom, rise, Math.cos(h) * distance * zoom);
+    let score = -Math.abs(turn) * 1.5 - (rise - 0.2) * 2 - (1 - zoom) * 4;
     const eyePos = head.clone().add(offset);
     // wajah, bahu, dan dada harus terlihat: tidak tertutup dinding, meja, atau tokoh lain
     for (const [drop, penalty] of [[0, 20], [-0.35, 10], [-0.6, 6]]) {
-      const point = head.clone(); point.y += drop;
-      const dir = point.clone().sub(eyePos), far = dir.length() - 0.3;
-      if (hits(eyePos, dir, far)) score -= penalty;
+      for (const shift of [-0.22, 0, 0.22]) { // tengah dan kedua bahu
+        const point = head.clone().add(new Vector3(offset.z, 0, -offset.x).setLength(shift)); point.y += drop;
+        const dir = point.clone().sub(eyePos), far = dir.length() - 0.3;
+        if (hits(eyePos, dir, far)) score -= penalty / 2;
+      }
     }
     const eye = eyePos;
     for (const side of [-0.55, -0.3, 0, 0.3, 0.55]) for (const up of [-0.05, 0.14]) {
