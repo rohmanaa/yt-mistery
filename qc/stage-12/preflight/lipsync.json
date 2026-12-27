@@ -1,0 +1,668 @@
+{
+ "EV-01": [
+  {
+   "who": "ari",
+   "text": "Ini dia, Rivermist Hotel.",
+   "at": 7,
+   "frames": 63,
+   "seen": 0,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Lampunya menyala. Katanya sudah lama kosong.",
+   "at": 10.5,
+   "frames": 103,
+   "seen": 0,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Alamatnya cocok dengan foto di arsip.",
+   "at": 18.8,
+   "frames": 84,
+   "seen": 0.95,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Arsip itu bilang hotel ini tutup dua puluh tahun lalu.",
+   "at": 24.3,
+   "frames": 121,
+   "seen": 0.29,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Kalau tutup, siapa yang menyalakan lampunya?",
+   "at": 31.3,
+   "frames": 103,
+   "seen": 0.29,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Jendela lantai tiga… tadi ada bayangan.",
+   "at": 37.3,
+   "frames": 93,
+   "seen": 0.65,
+   "shapes": 4
+  },
+  {
+   "who": "ari",
+   "text": "Mungkin tirai. Kita cek dari dalam.",
+   "at": 42.8,
+   "frames": 84,
+   "seen": 0,
+   "shapes": 5
+  }
+ ],
+ "EV-02": [
+  {
+   "who": "ari",
+   "text": "Halo? Ada orang?",
+   "at": 3,
+   "frames": 43,
+   "seen": 0,
+   "shapes": 4
+  },
+  {
+   "who": "lina",
+   "text": "Ari, petugas itu dari tadi memperhatikan kita.",
+   "at": 9,
+   "frames": 108,
+   "seen": 0.97,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Debunya tebal, tapi belnya bersih.",
+   "at": 18.8,
+   "frames": 82,
+   "seen": 0.98,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Seperti baru saja dipakai.",
+   "at": 24.3,
+   "frames": 60,
+   "seen": 1,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Permisi. Kami mau tanya soal hotel ini.",
+   "at": 29.3,
+   "frames": 93,
+   "seen": 0,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Dia tersenyum, tapi tidak berkedip.",
+   "at": 34.8,
+   "frames": 84,
+   "seen": 0.6,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Ada denah di meja. Kita pinjam sebentar.",
+   "at": 40.3,
+   "frames": 95,
+   "seen": 1,
+   "shapes": 4
+  },
+  {
+   "who": "ari",
+   "text": "Kamar 307… kamar 307… kenapa nomornya berulang?",
+   "at": 46.3,
+   "frames": 114,
+   "seen": 0.96,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Kertasnya salah cetak?",
+   "at": 52.8,
+   "frames": 52,
+   "seen": 0.38,
+   "shapes": 4
+  },
+  {
+   "who": "ari",
+   "text": "Pasti salah cetak. Ayo buktikan ke atas.",
+   "at": 57.3,
+   "frames": 95,
+   "seen": 1,
+   "shapes": 5
+  }
+ ],
+ "EV-03": [
+  {
+   "who": "ari",
+   "text": "Liftnya berhenti di lantai satu.",
+   "at": 2,
+   "frames": 73,
+   "seen": 0,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Kamu tidak menekan tombol apa pun, kan?",
+   "at": 10.3,
+   "frames": 93,
+   "seen": 0.65,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Belum. Lampunya menunjuk lantai tiga sendiri.",
+   "at": 15.8,
+   "frames": 106,
+   "seen": 0.71,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Seakan kita sudah ditunggu.",
+   "at": 21.8,
+   "frames": 63,
+   "seen": 0.87,
+   "shapes": 5
+  }
+ ],
+ "EV-04": [
+  {
+   "who": "ari",
+   "text": "Lukisan itu sudah kita lewati.",
+   "at": 10,
+   "frames": 69,
+   "seen": 0,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Tunggu.",
+   "at": 16.3,
+   "frames": 20,
+   "seen": 0,
+   "shapes": 3
+  },
+  {
+   "who": "ari",
+   "text": "Ada apa?",
+   "at": 19.8,
+   "frames": 22,
+   "seen": 0,
+   "shapes": 3
+  },
+  {
+   "who": "lina",
+   "text": "Udaranya berubah. Seperti ada yang menahan napas.",
+   "at": 23.3,
+   "frames": 114,
+   "seen": 0.96,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Aku senteri ujungnya.",
+   "at": 29.8,
+   "frames": 50,
+   "seen": 0,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Cuma lorong. Tapi panjangnya tidak cocok dengan denah.",
+   "at": 34.3,
+   "frames": 125,
+   "seen": 0.76,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Kamar 307 ada di sini. Tetap di belakangku.",
+   "at": 45.8,
+   "frames": 101,
+   "seen": 0.69,
+   "shapes": 5
+  }
+ ],
+ "EV-05": [
+  {
+   "who": "ari",
+   "text": "Buku nomor 307. Sama dengan kamar ini.",
+   "at": 10,
+   "frames": 91,
+   "seen": 0.99,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Di denah ini kamar 307 digambar berkali-kali.",
+   "at": 13.5,
+   "frames": 101,
+   "seen": 0.59,
+   "shapes": 4
+  },
+  {
+   "who": "ari",
+   "text": "Tadi di situ cuma dinding.",
+   "at": 33,
+   "frames": 60,
+   "seen": 0,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Di denah, setelah 307 yang terakhir… 404.",
+   "at": 36.5,
+   "frames": 101,
+   "seen": 0,
+   "shapes": 4
+  },
+  {
+   "who": "lina",
+   "text": "Jangan sentuh dulu pintu yang baru itu.",
+   "at": 40.3,
+   "frames": 88,
+   "seen": 0.63,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Engselnya berkarat. Ini bukan pintu baru.",
+   "at": 45.8,
+   "frames": 97,
+   "seen": 0.67,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Tapi satu menit lalu tidak ada.",
+   "at": 51.8,
+   "frames": 71,
+   "seen": 0.99,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Kalau begitu ukur dulu. Dari jendela ke dinding, empat langkah.",
+   "at": 56.8,
+   "frames": 148,
+   "seen": 0.81,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Di dalam buku itu ada tulisan?",
+   "at": 68.8,
+   "frames": 69,
+   "seen": 0.94,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Daftar tamu. Nama yang sama menginap setiap malam.",
+   "at": 73.8,
+   "frames": 116,
+   "seen": 0.73,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Nama siapa?",
+   "at": 80.3,
+   "frames": 28,
+   "seen": 0,
+   "shapes": 4
+  },
+  {
+   "who": "ari",
+   "text": "Tintanya luntur. Tanggal terakhirnya… besok.",
+   "at": 83.8,
+   "frames": 108,
+   "seen": 0.69,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Hei. Lihat aku. Kita masih bisa pulang.",
+   "at": 94.3,
+   "frames": 97,
+   "seen": 0.67,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Aku tahu. Tapi ada yang belum selesai di sini.",
+   "at": 99.8,
+   "frames": 108,
+   "seen": 0.97,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Denahnya punya garis turun dari 307 ke ruang bawah.",
+   "at": 106.3,
+   "frames": 114,
+   "seen": 0.7,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Listriknya mungkin menjelaskan semuanya.",
+   "at": 112.8,
+   "frames": 91,
+   "seen": 0.99,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Mungkin. Aku ikut.",
+   "at": 118.8,
+   "frames": 48,
+   "seen": 0.94,
+   "shapes": 5
+  }
+ ],
+ "EV-06": [
+  {
+   "who": "ari",
+   "text": "Panel listriknya masih hidup.",
+   "at": 3,
+   "frames": 67,
+   "seen": 0,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Kita jangan lama-lama di bawah sini.",
+   "at": 8,
+   "frames": 82,
+   "seen": 0.98,
+   "shapes": 4
+  },
+  {
+   "who": "ari",
+   "text": "Kabelnya mengarah ke lantai empat.",
+   "at": 12.3,
+   "frames": 78,
+   "seen": 0.77,
+   "shapes": 4
+  },
+  {
+   "who": "lina",
+   "text": "Hotel ini cuma punya tiga lantai.",
+   "at": 17.8,
+   "frames": 75,
+   "seen": 1,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Di panel ada empat sakelar.",
+   "at": 23.3,
+   "frames": 63,
+   "seen": 0.56,
+   "shapes": 4
+  },
+  {
+   "who": "ari",
+   "text": "Yang keempat berlabel 404.",
+   "at": 32.8,
+   "frames": 60,
+   "seen": 0.25,
+   "shapes": 4
+  },
+  {
+   "who": "lina",
+   "text": "Dan dia satu-satunya yang menyala.",
+   "at": 37.8,
+   "frames": 78,
+   "seen": 0.58,
+   "shapes": 5
+  }
+ ],
+ "EV-07": [
+  {
+   "who": "ari",
+   "text": "404. Persis seperti di denah.",
+   "at": 9,
+   "frames": 71,
+   "seen": 0,
+   "shapes": 4
+  },
+  {
+   "who": "ari",
+   "text": "Terkunci. Gagangnya dingin sekali.",
+   "at": 18,
+   "frames": 82,
+   "seen": 0.3,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Ada yang mengetuk… dari dalam.",
+   "at": 31.5,
+   "frames": 73,
+   "seen": 0,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Lina? Kamu tidak apa-apa?",
+   "at": 45,
+   "frames": 63,
+   "seen": 0.95,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Aku… merasa ada yang berdiri di balik situ.",
+   "at": 48.3,
+   "frames": 101,
+   "seen": 0.69,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Kamu lihat sesuatu?",
+   "at": 54.3,
+   "frames": 45,
+   "seen": 0.33,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Tidak. Cuma tahu dia di sana.",
+   "at": 58.3,
+   "frames": 71,
+   "seen": 0.99,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Mundur sedikit. Aku periksa celah bawahnya.",
+   "at": 63.3,
+   "frames": 101,
+   "seen": 0.69,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Tidak ada bayangan. Tidak ada cahaya.",
+   "at": 69.3,
+   "frames": 88,
+   "seen": 0.97,
+   "shapes": 4
+  },
+  {
+   "who": "lina",
+   "text": "Dingin ini sampai ke tempatku.",
+   "at": 74.8,
+   "frames": 69,
+   "seen": 0.94,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Lubang kuncinya tersumbat dari dalam.",
+   "at": 84.3,
+   "frames": 84,
+   "seen": 0.83,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Ari, jangan diintip.",
+   "at": 89.8,
+   "frames": 52,
+   "seen": 0.96,
+   "shapes": 4
+  },
+  {
+   "who": "ari",
+   "text": "Oke. Aku tidak akan buka.",
+   "at": 94.3,
+   "frames": 63,
+   "seen": 0.48,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Ketukannya tiga kali. Kita bertiga di lobi: kamu, aku, dia.",
+   "at": 103.3,
+   "frames": 144,
+   "seen": 0.87,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Atau dia cuma ingin kita tahu dia bisa mengetuk.",
+   "at": 110.3,
+   "frames": 108,
+   "seen": 0.51,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Ada cahaya putih di ujung sana.",
+   "at": 116.8,
+   "frames": 71,
+   "seen": 0.56,
+   "shapes": 5
+  }
+ ],
+ "EV-08": [
+  {
+   "who": "ari",
+   "text": "Pintu ini tidak ada di denah.",
+   "at": 5,
+   "frames": 67,
+   "seen": 0,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Rasanya tidak seperti yang di 404.",
+   "at": 10.3,
+   "frames": 78,
+   "seen": 0,
+   "shapes": 4
+  },
+  {
+   "who": "ari",
+   "text": "Lebih aman?",
+   "at": 15.8,
+   "frames": 28,
+   "seen": 0.89,
+   "shapes": 4
+  },
+  {
+   "who": "lina",
+   "text": "Lebih… sepi.",
+   "at": 19.3,
+   "frames": 35,
+   "seen": 0,
+   "shapes": 3
+  },
+  {
+   "who": "ari",
+   "text": "Tidak ada gagang. Tapi pintunya sudah renggang.",
+   "at": 27.3,
+   "frames": 110,
+   "seen": 0.27,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Kita jalan bersama.",
+   "at": 33.8,
+   "frames": 45,
+   "seen": 0,
+   "shapes": 4
+  }
+ ],
+ "EV-09": [
+  {
+   "who": "lina",
+   "text": "Ari… hotel ini belum selesai dengan kita.",
+   "at": 6,
+   "frames": 97,
+   "seen": 0.93,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Kita tadi turun ke basement. Kenapa keluarnya di atap?",
+   "at": 16.8,
+   "frames": 125,
+   "seen": 0.92,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Lihat lampu kamar di bawah. Menyala satu per satu.",
+   "at": 23.8,
+   "frames": 116,
+   "seen": 0.26,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Tiga kosong tujuh… lalu tiga kosong tujuh lagi.",
+   "at": 30.3,
+   "frames": 110,
+   "seen": 0,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Lalu satu yang merah.",
+   "at": 36.8,
+   "frames": 50,
+   "seen": 0.4,
+   "shapes": 5
+  },
+  {
+   "who": "ari",
+   "text": "Kita belum tahu apa artinya.",
+   "at": 41.3,
+   "frames": 65,
+   "seen": 0.54,
+   "shapes": 5
+  },
+  {
+   "who": "lina",
+   "text": "Tapi dia tahu kita akan kembali mencari tahu.",
+   "at": 46.3,
+   "frames": 101,
+   "seen": 0.69,
+   "shapes": 5
+  }
+ ]
+}

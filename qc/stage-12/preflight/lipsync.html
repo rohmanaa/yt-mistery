@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,">
+<div id="stage" style="width:640px;height:360px"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+// Audit lip-sync per baris dialog: apakah mulut pembicara berubah, dan apakah terlihat kamera.
+import * as THREE from 'three';
+import { Engine } from '../../../src/core/Engine.js';
+import { CameraDirector } from '../../../src/core/Camera.js';
+import { Timeline } from '../../../src/systems/TimelineController.js';
+import { playEvent } from '../../../src/systems/StoryDirector.js';
+import { Stage } from '../../../src/app/Stage.js';
+import { speak } from '../../../src/characters/shared/speech.js';
+import { SCENES, episode } from '../../../src/preview/scenes.js';
+const engine = new Engine(document.getElementById('stage'));
+const stage = new Stage(engine, SCENES, episode.characters), director = new CameraDirector(engine), timeline = new Timeline();
+const cut = (s) => { stage.setCeiling(true); director.cut(typeof s === 'string' ? stage.world.shots[s] : s, stage.actors, 6); };
+window.peek = (id, to) => { const e = episode.timeline.find((x) => x.id === id); stage.load(e.scene); let c = 0; cut(Object.keys(stage.world.shots)[0]); playEvent(e, { stage, timeline, io: { cut, say: (w, t) => { for (const [n, a] of Object.entries(stage.actors)) if (n === w) speak(a.ch, t); }, sound() {} } }); while (c < to) { c += 1 / 30; timeline.update(1 / 30); stage.update(1 / 30, c); director.update(1 / 30); } engine.render(); timeline.stop(); return engine.renderer.domElement.toDataURL(); };
+window.audit = (id) => {
+  const e = episode.timeline.find((x) => x.id === id); stage.load(e.scene); let clock = 0, cur = null; const lines = [];
+  cut(Object.keys(stage.world.shots)[0]);
+  const say = (who, text) => {
+    for (const [n, a] of Object.entries(stage.actors)) { a.ch.speech = null; if (n === who) speak(a.ch, text); } // sama dengan SensePanel
+    cur = { who, text, at: +clock.toFixed(1), frames: 0, seen: 0, shapes: new Set() }; lines.push(cur);
+  };
+  playEvent(e, { stage, timeline, io: { cut, say, sound() {} } });
+  const ray = new THREE.Raycaster();
+  while (clock < e.duration - 0.05) {
+    clock += 1 / 30; timeline.update(1 / 30); stage.update(1 / 30, clock); director.update(1 / 30);
+    const a = cur && stage.actors[cur.who];
+    if (!a?.ch.speech) continue;
+    const m = Object.entries(a.ch.face.mouths).find(([, o]) => o.visible); if (!m) continue;
+    cur.shapes.add(m[0] + m[1].scale.x.toFixed(2)); cur.frames++;
+    if (cur.frames % 5) continue;
+    stage.world.group.updateMatrixWorld(true); engine.camera.updateMatrixWorld(true);
+    for (const o of Object.values(stage.actors)) o.ch.object.updateMatrixWorld(true);
+    const p = m[1].getWorldPosition(new THREE.Vector3()), n = p.clone().project(engine.camera);
+    if (!a.ch.object.visible || Math.abs(n.x) > 1 || Math.abs(n.y) > 1 || n.z > 1) continue;
+    const eye = engine.camera.position, dir = p.clone().sub(eye), far = dir.length() - 0.12; ray.set(eye, dir.normalize()); ray.far = far; ray.camera = engine.camera;
+    const solid = []; const walk = (o) => { if (!o.visible) return; if (o.isMesh) solid.push(o); o.children.forEach(walk); }; walk(stage.world.group); Object.values(stage.actors).forEach((x) => walk(x.ch.object));
+    if (!ray.intersectObjects(solid, false).length) cur.seen += 5;
+  }
+  timeline.stop();
+  return lines.map((l) => ({ ...l, shapes: l.shapes.size, seen: l.frames ? +Math.min(1, l.seen / l.frames).toFixed(2) : 0 }));
+};
+</script>
