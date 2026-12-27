@@ -36,3 +36,41 @@ GIF dibuat sebelum perbaikan buku EV-05.
 - EV-09: beberapa close-up wajah masih redup; cahaya senter terlalu menyilaukan saat mengenai Lina dari dekat.
 - EV-01: beberapa shot membelakangi hotel sehingga latarnya gelap kosong.
 - Akting masih kaku di beberapa beat; audio tiga ketukan belum diperiksa.
+
+## Kamar 307: kamera dan pose Lina (27 Des 2026)
+
+Cakupan: EV-05 saja. Dialog (17 baris), urutan cerita, dan durasi (122,5 s) tidak berubah.
+
+### Shot Lina yang diperbaiki (detik)
+| Waktu | Sekarang |
+|---|---|
+| 7 | Medium, membaca buku (baru) |
+| 15,5 | 3/4 depan, menemukan yang aneh (sebelumnya samping-belakang) |
+| 20,4 · 24 | Menoleh ke arah pintu, lalu 3/4 depan saat khawatir |
+| 41,4 · 49,9 · 65,4 | 3/4 depan, latar jendela, lampu, denah |
+| 52,9 | Two-shot Lina dan Ari dengan kasur |
+| 69,9 · 90,9 · 100,9 | Close-up hampir frontal |
+| 81,4 · 97,9 · 116,9 | 3/4 depan |
+| 119,9 | Medium 3/4, jawaban kepada Ari |
+
+Shot 81,9 (kilasan Ari 0,5 detik) dibuang. Shot Ari diatur ulang agar latarnya tetap pintu 307, lemari, dan lampu, karena posisi Lina berubah. Shot wide dan shot pintu kedua (27 s) dipertahankan.
+
+### Pose, buku, dan acting
+- Lina berjalan ke samping tempat tidur (di luar geometri kasur) pada detik 3.
+- Buku dipegang dua tangan, selalu di bawah dagu: `read`, `hold` (diturunkan), `clutch` (didekap). Op naskah baru: `book`.
+- Alur: membaca → curiga → berhenti membaca → menoleh ke pintu → khawatir → memeriksa ruangan → takut → menjawab Ari.
+- Properti buku diberi tepi halaman dan emblem emas agar terbaca di depan jaket merah. Warna material tidak diubah; detail ini tampak di semua adegan.
+- Lighting tidak diubah. Two-shot memakai fill wajah 0,35 (lebih redup dari bawaan adegan 0,55).
+
+### QC (`room-307-lina/`)
+`before/` (commit 9d65e2e), `after/`, `comparison.jpg`, `gif/` (5 klip), `render.py`. Gambar dan GIF dari harness `qc/stage-09/stage.html`, bukan rekaman layar aplikasi.
+
+### Test dan console
+- `npm test`: 86/86 lulus, termasuk 2 tes baru (`tests/scenes/room307.test.mjs`): durasi/dialog, dan raycast bahwa buku tidak menutupi mata atau mulut.
+- Konsol bersih saat render harness dan saat memuat semua tombol lokasi serta memutar Kamar 307 di `index.html`.
+- "Putar semua" **tidak** diuji sampai selesai.
+
+### Masih tersisa
+- Sekitar detik 22 Lina terlihat menyamping dan menunduk saat berbalik ke pintu; shot detik 24 sudah dari depan.
+- Buku menutupi wajah di adegan lain belum ditangani (di luar cakupan); op `book` bisa dipakai di sana.
+- Gerak (halus/tidaknya transisi) sebaiknya ditonton langsung di aplikasi.
