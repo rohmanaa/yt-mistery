@@ -12,7 +12,9 @@ import { senseRun } from './senseRun.js';
 import { facialLayer } from './facialLayer.js';
 import { STATES } from './states.js';
 import { transitionExpression } from './FacialExpression.js';
+import { EyeController } from './EyeController.js';
 import { solveArm } from './JointController.js';
+import { otherPresenceArgs, beginReturn } from './otherPresenceState.js';
 import { openDoor, closeDoor, pickUp, aimTorch } from './Interaction.js';
 
 const { clamp, damp } = THREE.MathUtils;
@@ -38,6 +40,7 @@ export class AnimationController {
     this.secondary = new SecondaryMotion(ch.accessory);
     this.secondary.hair = ch.object.getObjectByName('HairSwing');
     this.speedScale = 1; this.paused = false;
+    this.eyes = ch.def.eyes ? new EyeController(ch.face.irisMat, ch.def.eyes) : null; // null = mata tidak pernah berubah
     this.commands = 0; // bertambah tiap perintah baru; dipakai untuk mendeteksi interupsi
     const acting = this.style.acting ?? {};
     ch.acting = { face: acting.face ?? 0.06, mask: this.style.body?.mask, blink: this.style.body?.blink };
@@ -53,6 +56,7 @@ export class AnimationController {
     this.senseFlags = null; this.moodState = null; this.bodyState = null; this.senseRun = null;
     this.cancel();
     this.drop();
+    this.eyes?.reset();
     this.hand = { point: new THREE.Vector3(), w: 0, grip: 0, twist: 0 };
     this.body = { crouch: 0, lean: 0 };
     this.cur = { crouch: 0, lean: 0 };
@@ -148,8 +152,21 @@ export class AnimationController {
     const [state, args] = COMMANDS[action] ?? COMMANDS.idle;
     return this.play(state, args, { force: true });
   }
+  /** Kejadian cerita: pengaruh asing. Hanya untuk karakter yang punya keadaan mata tersebut. */
+  otherPresence(opts = {}) {
+    if (!this.eyes) return false;
+    this.commands++; this.cancel(); this.lookTarget = null; this.senseRun = null;
+    this.loco.stop(); this.action = 'other presence';
+    return this.play('OtherPresence', { ...otherPresenceArgs(this.eyes.duration), ...opts }, { force: true });
+  }
+  /** Akhiri fenomena lebih awal: Other Presence loncat ke fase pulih, Indra Keenam kembali diam. */
+  returnToNormal() {
+    if (this.state === 'OtherPresence') return beginReturn(this);
+    if (this.state === 'Sensing') this.set('idle');
+    if (this.senseRun) this.senseRun.release = true;
+  }
   /** Ulang aksi terakhir dari awal. */
-  replay() { const a = this.action; this.play('Idle', {}, { force: true, fade: 0.15 }); this.set(a); }
+  replay() { const a = this.action; this.play('Idle', {}, { force: true, fade: 0.15 }); if (a === 'other presence') this.otherPresence(); else this.set(a); }
   /** Jalan menuju titik (x,z). */
   walkTo(x, z, action = 'jalan') { this.commands++; this.cancel(); this.action = action; this.loco.go(GAIT[action] ?? 'walk', { x, z }); this.play(action === 'lari' ? 'Running' : 'Walking', {}, { force: true }); }
 
@@ -161,7 +178,7 @@ export class AnimationController {
     loco.update(dt);
     if ((this.state === 'Walking' || this.state === 'Running') && !loco.moving) { this.action = 'idle'; this.play('Stopping', { run: this.state === 'Running' }, { force: true }); }
     let def = STATES[this.state];
-    if (def.duration && !this.task && this.t >= def.duration) { this.action = 'idle'; this.play(def.next ?? 'Idle', {}, { force: true }); def = STATES[this.state]; }
+    if (def.duration && !this.task && this.t >= (this.args.length ?? def.duration)) { this.action = 'idle'; this.play(def.next ?? 'Idle', {}, { force: true }); def = STATES[this.state]; }
 
     const k = this.style.intensity, t = this.clock;
     const pose = new Pose(this.ch.metrics);
@@ -177,6 +194,7 @@ export class AnimationController {
     if (!loco.busy && this.state === 'Idle') pose.add('Neck', 0, (P.glance ?? 0) * Math.sin(t * 1.3) ** 5);
     if (!loco.busy) pose.move('Hips', Math.sin(t * 0.55) * 0.05 * k, -0.02, 0); // pindah tumpuan
     const before = pose.clone(), amp = this.style.body?.amp ?? 1;
+    this.eyes?.begin(); // tiap frame mulai dari NORMAL; state yang aktif harus memintanya lagi
     if (!this.task) def.pose?.(this, pose, this.t, dt);
     // karakter tertutup: gerak reaksi dari state diperkecil, bukan dihapus
     if (amp < 1 && ['Surprise', 'Fear', 'Trembling', 'Sensing', 'Recovering'].includes(this.state)) pose.blendFrom(before, amp);
@@ -208,6 +226,7 @@ export class AnimationController {
     runMood(this, pose, dt);
     senseRun(this, pose, dt);
     bodyLanguage(this, pose, dt);
+    this.eyes?.update(dt);
     this.tremble.apply(pose, dt, k * amp);
     runArm(pose, this.style.runArm, loco.run);
     this.secondary.apply(pose, dt, loco);

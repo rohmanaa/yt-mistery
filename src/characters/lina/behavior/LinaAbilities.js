@@ -1,4 +1,5 @@
 // Indra keenam: halus dan misterius, bukan kekuatan tanpa batas. Batasan ada di story/abilityRules.js.
+// Other Presence BUKAN kemampuan Lina: pengaruh asing atas dirinya (lihat behavior/EyeStates.js).
 export const abilities = {
   special: 'Sixth Sense (intuisi luar biasa)',
   supernatural: [

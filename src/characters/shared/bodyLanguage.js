@@ -5,7 +5,7 @@ const DEFAULT = {
   calm: {}, react: {}, amp: 1, lag: { head: 0.14, shoulder: 0.26, torso: 0.32, arm: 0.38, leg: 0.46 }, attack: 7, release: 3, scan: 0,
 };
 const SIDES = [['Left', 1], ['Right', -1]];
-const HANDS_BUSY = ['Thinking', 'Interacting', 'OpeningDoor', 'ClosingDoor', 'Reaching', 'HoldingObject'];
+const HANDS_BUSY = ['Thinking', 'Interacting', 'OpeningDoor', 'ClosingDoor', 'Reaching', 'HoldingObject', 'OtherPresence'];
 const TREMBLE = { ringan: 0.4, sedang: 0.7, kuat: 1 };
 const SENSE = { weak: 0.35, medium: 0.65, strong: 1 };
 const MOOD = { takut: 0.8, panik: 1, waspada: 0.35 };

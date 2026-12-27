@@ -46,6 +46,11 @@ Object.assign(EMOTIONS, {
   'lari panik': E('run panic', 'panicked', 'panicked', 'scream', { open: 1.34 }),
   'lari waspada': E('run alert', 'furrowed', 'furrowed', 'tight', { lid: 0.12 }),
 });
+// Other Presence: wajah terlalu tenang (bukan zombie), lalu lelah setelahnya
+Object.assign(EMOTIONS, {
+  asing: E('foreign', 'neutral', 'neutral', 'neutral', { lid: 0.16, open: 1.06, head: [0.05, 0, 0] }),
+  lelah: E('exhausted', 'innerRaised', 'innerRaised', 'slightlyOpen', { lid: 0.42, gaze: [0, -0.5], head: [0.14, 0, -0.06] }),
+});
 const ALIAS = { tersenyum: 'senang', ramah: 'senyum sopan', menyelidik: 'curiga', waspada: 'curiga' };
 for (const [k, v] of Object.entries(EMOTIONS)) ALIAS[v.label] = k; // boleh memakai nama Inggris
 
@@ -141,13 +146,14 @@ export function updateExpression(ch, dt, lookYaw = null) {
   }
   // kedip alami dan lirikan kecil saat diam
   f.blinkIn -= dt;
+  if (ch.expression === 'asing') f.blinkIn = Math.max(f.blinkIn, 0.4); // tidak berkedip selama dipengaruhi
   const bl = ch.acting?.blink ?? { time: 0.16, min: 2, range: 3.5 };
   if (f.blinkIn <= 0) { f.blink = bl.time; f.blinkIn = bl.min + Math.random() * bl.range; }
   f.blink = Math.max(0, f.blink - dt);
   const blink = f.blink > 0 ? Math.sin((1 - f.blink / bl.time) * Math.PI) : 0;
   f.glanceIn -= dt;
   if (f.glanceIn <= 0) { f.glanceIn = 0.9 + Math.random() * 2; f.glance = [(Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.3]; }
-  const calmEyes = ['menatap', 'misterius'].includes(ch.expression) ? 0 : 1;
+  const calmEyes = ['menatap', 'misterius', 'asing'].includes(ch.expression) ? 0 : 1;
   let [gx, gy] = f.gaze ?? [v.gx + f.glance[0] * calmEyes, v.gy + f.glance[1] * calmEyes];
   if (lookYaw !== null) gx = Math.max(-1, Math.min(1, lookYaw * 1.6));
   const ease = 1 - Math.exp(-18 * dt);

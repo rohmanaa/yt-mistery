@@ -27,8 +27,28 @@ Tanpa file, nada, bisikan (desis tersaring), dan frekuensi rendah disintesis. Ak
 Di `episode.config.js`: `audio: { senseTone, senseWhisper, senseLow }` untuk mengganti dengan file.
 Lapisan bisa dimatikan lewat `new AudioManager({ sense: { whisper: false } })`.
 
+## Mata Lina dan Other Presence (Stage 08)
+| Keadaan | Iris | Kapan |
+|---|---|---|
+| Normal | cokelat asli | selalu, bila tidak diminta state aktif |
+| Sixth Sense | cyan pucat | singkat, di awal reaksi indra keenam (diam maupun lari) |
+| Other Presence | marun | hanya kejadian cerita atau anomali `ability: 'otherPresence'` |
+
+Other Presence bukan kemampuan Lina, melainkan pengaruh asing atas dirinya. Intensitas anomali biasa tidak pernah memicunya.
+
+```js
+manager.sense.triggerOtherPresence({ position, line });   // kejadian cerita
+manager.sense.configure('id', { ability: 'otherPresence', active: true }); // anomali
+lina.returnToNormal();                                     // akhiri lebih awal
+```
+
+Fase: deteksi (0 dtk) → mata berubah (1,5) → pengaruh (2,7) → pulih (5,8) → selesai (8,6). Ari menoleh dan bingung, tidak mendekat.
+Warna, durasi, dan intensitas: `characters/lina/behavior/EyeStates.js`. Warna diatur `characters/shared/EyeController.js` (tiap frame kembali ke Normal kecuali diminta), gerak oleh `otherPresenceState.js`.
+Baris Lina setelah pulih: "Ari…? Tadi… aku barusan ngapain?" (penyebabnya sengaja tidak dijelaskan).
+Uji di `rig.html` (baris "Mata Lina"). Bukti: `qc/stage-08/`.
+
 ## Belum ada
-- Perilaku khusus per jenis kemampuan (Echo, Memory Echo, dll.): `ability` baru berupa label pada event.
+- Perilaku khusus untuk Anomaly Detection, Presence Detection, Echo Perception, Memory Echo, dan Danger Intuition: `ability` masih berupa label (semuanya memakai reaksi dan mata cyan yang sama). Hanya `otherPresence` yang punya perilaku sendiri.
 - Anomali di adegan Episode 01.
 - Pemeriksaan garis pandang atau dinding.
 - `manager` memakai `lina` sebagai sensor dan `ari` sebagai rekan.

@@ -2,6 +2,7 @@
 import { anatomy } from './rig/LinaRig.js';
 import { style, actions, expressions } from './animation/LinaAnimation.js';
 import { addGear } from './model/LinaGear.js';
+import { eyes } from './behavior/EyeStates.js';
 import { sense } from './behavior/SixthSenseBehavior.js';
 
 export const profile = {
@@ -15,4 +16,4 @@ export const profile = {
 
 export const design = { hair: 0x17131a, hairAlt: 0x241d27, top: 0x941f2e, inner: 0xe4e6ea, sleeve: 0xe4e6ea, pants: 0x52687f, shoe: 0x8e2b33, sole: 0xe8e8e8, hairStyle: 'long' };
 
-export const lina = { name: 'lina', label: 'Lina', design, anatomy, style, actions, expressions, addGear, sense };
+export const lina = { name: 'lina', label: 'Lina', design, anatomy, style, actions, expressions, addGear, sense, eyes };

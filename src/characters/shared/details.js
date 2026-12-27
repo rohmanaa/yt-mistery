@@ -45,12 +45,13 @@ export function createFace(head, c, skin, f = ariAnatomy.face) {
   const face = { eyes: [], brows: [], pupils: [], mouths: {}, eyeX: f.eyeX };
   const iris = c.hairStyle === 'long' ? 0x4a2b1f : c.hairStyle === 'cap' ? 0x3a2a30 : 0x5a3318;
   const EW = f.eyeW, EH = f.eyeH;
+  face.irisMat = flat(iris).clone(); // milik karakter ini saja, supaya warnanya bisa berubah
   for (const x of [-f.eyeX, f.eyeX]) {
     const side = Math.sign(x);
     const eye = group(head, x, 1.25, 1.21), open = group(eye, 0, 0, 0), closed = group(eye, 0, 0, 0);
     add(open, 0.55 * EW, 0.46 * EH, 0.04, 0xf4f4f4, 0, 0, 0);
     const pupil = group(open, 0, 0, 0);
-    add(pupil, 0.3 * EW, 0.46 * EH, 0.02, iris, -side * 0.1 * EW, 0, 0.03);
+    add(pupil, 0.3 * EW, 0.46 * EH, 0.02, face.irisMat, -side * 0.1 * EW, 0, 0.03);
     add(pupil, 0.18 * EW, 0.28 * EH, 0.02, 0x120a08, -side * 0.1 * EW, -0.03 * EH, 0.045);
     add(pupil, 0.08 * EW, 0.08 * EH, 0.02, 0xffffff, (-side * 0.1 - 0.05) * EW, 0.12 * EH, 0.06);
     add(open, 0.55 * EW, 0.035 * EH, 0.03, 0xb9785c, 0, -0.25 * EH, 0.02); // garis kelopak bawah

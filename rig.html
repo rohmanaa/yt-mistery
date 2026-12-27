@@ -4,7 +4,8 @@
 <label>Kecepatan <input id="speed" type="range" min="0.1" max="2" step="0.1" value="1"></label><label>Intensitas <input id="power" type="range" min="0.2" max="1.3" step="0.1" value="1"></label>
 <label><input id="debug" type="checkbox" checked>Sendi</label><label>Ekspresi <select id="mood"><option value="">(otomatis)</option><option value="normal">Focused</option><option value="takut">Fear</option><option value="lelah">Exhausted</option><option value="panik">Panic</option><option value="waspada">Alert</option></select></label>
 <label>Kekuatan <input id="moodPower" type="range" min="0" max="1" step="0.05" value="1"></label><label>Transisi (dtk) <input id="moodFade" type="range" min="0" max="1.5" step="0.05" value="0.4"></label>
-<label>Gerak kepala <input id="moodHead" type="range" min="0" max="1" step="0.05" value="1"></label><button id="moodReset">Reset ekspresi</button><span>Depan | Samping | Belakang | 3/4</span></div><details style="position:fixed;bottom:0;left:0"><summary>Hierarki</summary><pre id="tree"></pre></details>
+<label>Gerak kepala <input id="moodHead" type="range" min="0" max="1" step="0.05" value="1"></label><button id="moodReset">Reset ekspresi</button><span id="eyeCtl">Mata Lina: <button data-eye="normal">Normal</button><button data-eye="sense">Sixth Sense</button><button data-eye="other">Other Presence</button><button data-eye="return">Return to Normal</button>
+<label>Durasi transisi mata (dtk) <input id="eyeDur" type="range" min="0.2" max="2.5" step="0.1" value="0.9"></label><label>Intensitas mata <input id="eyePower" type="range" min="0" max="1" step="0.05" value="1"></label></span><span>Depan | Samping | Belakang | 3/4</span></div><details style="position:fixed;bottom:0;left:0"><summary>Hierarki</summary><pre id="tree"></pre></details>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -25,7 +26,7 @@ const mat = (color) => new THREE.MeshBasicMaterial({ color, depthTest: false });
 const dot = (color, r) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), mat(color)); m.renderOrder = 9; overlay.add(m); return m; };
 const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x55ffee, depthTest: false })); lines.renderOrder = 8; overlay.add(lines);
 const pivots = JOINTS.map(() => dot(0xffcc00, 0.025)), ground = [dot(0x33ff66, 0.06), dot(0x33ff66, 0.06)];
-let a, lab;
+let a, lab, sense;
 function door(name) {
   if (lab) scene.remove(lab.group);
   lab = null;
@@ -37,12 +38,29 @@ function door(name) {
 }
 function load() {
   if (a) scene.remove(a.ch.object);
+  sense = null;
   const def = CAST[$('who').value]; a = new AnimationController(createVoxelCharacter(def)); scene.add(a.ch.object);
   $('act').replaceChildren(...def.actions.map((x) => new Option(x)));
   const depth = (o) => (o.parent && JOINTS.includes(o.parent.name) ? 1 + depth(o.parent) : 0);
+  $('eyeCtl').hidden = !a.eyes; applyEyes();
   $('tree').textContent = JOINTS.map((n) => '  '.repeat(depth(a.ch.rig[n])) + n).join('\n');
 }
-const play = () => { if (door($('act').value)) return; a.set($('act').value); if ($('act').value === 'kaget') a.args.intensity = +$('power').value; };
+function applyEyes() { if (a.eyes) { a.eyes.duration = +$('eyeDur').value; a.eyes.intensity = +$('eyePower').value; } }
+$('eyeDur').oninput = $('eyePower').oninput = applyEyes;
+function eye(mode) {
+  if (!a.eyes) return;
+  if (mode === 'return') return a.returnToNormal();
+  sense = null;
+  if (mode === 'normal') { a.set('idle'); a.eyes.reset(); transitionExpression(a.ch, 'netral', 0.3); }
+  if (mode === 'other') { a.set('idle'); a.otherPresence(); }
+  if (mode === 'sense') { // jalur asli: anomali -> SixthSenseSystem -> Sensing
+    a.set('idle');
+    const p = a.ch.object.position, y = a.ch.object.rotation.y;
+    sense = new SixthSenseSystem({ sensor: a, anomalies: [{ id: 'uji', position: [p.x + Math.sin(y + 0.5) * 2, 0, p.z + Math.cos(y + 0.5) * 2], intensity: 0.2, radius: 20 }] });
+  }
+}
+document.querySelectorAll('[data-eye]').forEach((b) => { b.onclick = () => eye(b.dataset.eye); });
+const play = () => { sense = null; if (door($('act').value)) return; a.set($('act').value); if ($('act').value === 'kaget') a.args.intensity = +$('power').value; };
 $('who').onchange = () => { door(''); load(); }; $('act').onchange = play; $('pause').onclick = () => { a.paused = !a.paused; }; load();
 function applyMood() {
   const m = $('mood').value;
@@ -71,7 +89,7 @@ function draw() {
   });
 }
 let last = performance.now();
-R.setAnimationLoop((now) => { if (!window.manual) { a.speedScale = +$('speed').value; a.update((now - last) / 1000); } last = now; draw(); });
+R.setAnimationLoop((now) => { if (!window.manual) { a.speedScale = +$('speed').value; const dt = Math.min(0.1, (now - last) / 1000); if (!a.paused) sense?.update(dt * a.speedScale); a.update(dt); } last = now; draw(); });
 // render satu kamera tetap untuk bukti visual (GIF/PNG)
 const cam = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 200);
 function shot(yaw, c, d) {
@@ -91,5 +109,5 @@ function silhouette() {
   scene.background = new THREE.Color(0xe8e8e4);
   scene.children.forEach((o) => { if (o.type === 'GridHelper') o.visible = false; });
 }
-window.viewer = { silhouette, get a() { return a; }, get lab() { return lab; }, load, play, draw, shot, door, ghostDoor, scene, THREE, CAST, SixthSenseSystem };
+window.viewer = { eye, silhouette, get a() { return a; }, get lab() { return lab; }, load, play, draw, shot, door, ghostDoor, scene, THREE, CAST, SixthSenseSystem };
 </script>

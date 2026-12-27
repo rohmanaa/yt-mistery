@@ -7,7 +7,9 @@
 import * as THREE from 'three';
 import { startSenseRun } from '../characters/shared/senseRun.js';
 import { transitionExpression } from '../characters/shared/FacialExpression.js';
+import { otherPresenceLine } from '../characters/shared/otherPresenceState.js';
 
+const OTHER = 'otherPresence'; // satu-satunya jenis anomali yang membuat iris merah
 const EXIT = 1.15;          // histeresis: keluar jangkauan = radius x 1,15
 const ARI_STANDOFF = 1.5;   // Ari berhenti sejauh ini dari sumber; ia menyelidiki, bukan mengungkap
 const { clamp, damp } = THREE.MathUtils;
@@ -60,7 +62,7 @@ export class SixthSenseSystem {
     const found = this.anomalies
       .filter((a) => a.active && a.status === 'ready' && a.rearmed && this.distance(a) <= a.radius)
       .sort((x, y) => y.intensity - x.intensity)[0];
-    if (found && (this.current ? found.intensity > this.current.anomaly.intensity : this.eligible())) {
+    if (found && (this.current ? !this.current.other && found.intensity > this.current.anomaly.intensity : this.eligible())) {
       if (this.current) this.finish('preempted');
       this.begin(found);
     }
@@ -76,11 +78,32 @@ export class SixthSenseSystem {
     anomaly.status = 'sensing'; anomaly.rearmed = false;
     this.releaseAlly();
     this.focus = anomaly;
+    if (anomaly.ability === OTHER && s.eyes) {
+      this.startOtherPresence(anomaly, level);
+      return this.onEvent('detect', { id: anomaly.id, level, ability: anomaly.ability });
+    }
     if (s.state === 'Running' && s.loco.moving) { // sedang lari: tumpangkan reaksi, jangan ganti state
       startSenseRun(s, level, reaction.expression, anomaly.point);
       this.current = { anomaly, level, reaction, token: s.commands, warned: false, overlay: true };
     } else this.stopAndSense(anomaly, level, reaction);
     this.onEvent('detect', { id: anomaly.id, level, ability: anomaly.ability });
+  }
+
+  /** Kejadian cerita langsung, tanpa anomali adegan. Mengambil alih reaksi yang sedang berjalan. */
+  triggerOtherPresence({ position, line } = {}) {
+    const s = this.sensor;
+    if (!this.profile || !s.eyes || this.current?.other) return false;
+    if (this.current) this.finish('preempted');
+    const p = position ?? s.ch.object.position.toArray();
+    this.begin({ id: 'story:otherPresence', ability: OTHER, intensity: 1, radius: Infinity, cooldown: 0, active: true, line, status: 'ready', wait: 0, point: new THREE.Vector3(...p) });
+    return true;
+  }
+  startOtherPresence(anomaly, level) {
+    const s = this.sensor;
+    s.otherPresence({ target: anomaly.point });
+    this.current = { anomaly, level, other: true, reaction: { line: anomaly.line ?? otherPresenceLine }, token: s.commands, warned: false };
+    const ally = this.ally?.ch.object.visible;
+    this.follow = ally ? { other: true, t: 0, step: 0, token: this.ally.commands, endAt: null } : null;
   }
 
   stopAndSense(anomaly, level, reaction) {
@@ -97,6 +120,13 @@ export class SixthSenseSystem {
 
   track(dt) {
     const c = this.current, s = this.sensor, a = c.anomaly;
+    if (c.other) {
+      if (s.commands !== c.token || s.state !== 'OtherPresence') return this.finish('interrupted');
+      if (!a.active) return s.returnToNormal(); // pengaruh dimatikan: pulih bertahap, bukan putus
+      if (!c.warned && s.t >= s.args.returnAt + 1.4) { c.warned = true; this.onEvent('warn', { id: a.id, level: c.level, line: c.reaction.line }); }
+      if (s.t >= s.args.length - 0.1) return this.finish('done');
+      return;
+    }
     if (s.commands !== c.token || s.state !== (c.overlay ? 'Running' : 'Sensing')) return this.finish('interrupted');
     if (!a.active || this.distance(a) > a.radius * EXIT) return this.finish('left');
     const t = c.overlay ? s.senseRun.t : s.t;
@@ -114,7 +144,7 @@ export class SixthSenseSystem {
     this.current = null;
     c.anomaly.status = 'cooldown'; c.anomaly.wait = c.anomaly.cooldown;
     if (s.senseRun) s.senseRun.release = true;
-    if (reason !== 'interrupted' && s.state === 'Sensing') {
+    if (reason !== 'interrupted' && (s.state === 'Sensing' || s.state === 'OtherPresence')) {
       s.action = 'idle';
       s.play(reason === 'done' && c.reaction.fatigue ? 'Recovering' : 'Idle', {}, { force: true });
     }
@@ -131,6 +161,7 @@ export class SixthSenseSystem {
     if (!f) return;
     if (ari.commands !== f.token) { this.follow = null; return; } // perintah lain mengambil alih
     f.t += dt;
+    if (f.other) return this.updateWitness(f);
     const target = f.anomaly.point, lina = this.sensor.ch.object.position, p = ari.ch.object.position;
     const facing = (point) => { ari.look(point); if (!ari.loco.busy) ari.heading = Math.atan2(point.x - p.x, point.z - p.z); };
     const command = (fn) => { fn(); f.token = ari.commands; };
@@ -157,6 +188,19 @@ export class SixthSenseSystem {
       f.step = 4;
       if (ari.ch.props.torch) command(() => ari.aimTorch(target));
       ari.look(target);
+    }
+    if (f.endAt !== null && f.t >= f.endAt) this.releaseAlly();
+  }
+  /** Ari melihat perubahan itu, tetapi belum mengerti: menoleh, menatap, bingung. Tidak mendekati sumber. */
+  updateWitness(f) {
+    const ari = this.ally, lina = this.sensor.ch.object.position, p = ari.ch.object.position;
+    if (f.step === 0 && f.t >= 2.2 && !ari.task && ['Idle', 'Walking', 'Running', 'Stopping', 'LookingAround'].includes(ari.state)) {
+      f.step = 1; ari.set('idle'); f.token = ari.commands;
+      ari.look(lina); ari.heading = Math.atan2(lina.x - p.x, lina.z - p.z);
+      transitionExpression(ari.ch, 'bingung', 0.6);
+      this.onEvent('ally', { step: 'witness' });
+    } else if (f.step === 1 && f.t >= 6.5) {
+      f.step = 2; transitionExpression(ari.ch, 'khawatir', 0.6);
     }
     if (f.endAt !== null && f.t >= f.endAt) this.releaseAlly();
   }

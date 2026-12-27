@@ -23,6 +23,7 @@ export function senseRun(a, pose, dt) {
   if (running && !s.faced && !s.release && s.t > 0.1) { s.faced = true; blendExpression(a.ch, base, s.expression, s.face, 0.6); }
   if (s.release && s.faced) { s.faced = false; if (running) transitionExpression(a.ch, base, 0.6); }
   // kepala: mata mendahului (preset), leher menyusul ke arah sumber
+  if (!s.release && s.t > 0.2 && s.t < 2.2) a.eyes?.request('sixthSense');
   const o = a.ch.object, yaw = atan2(s.target.x - o.position.x, s.target.z - o.position.z) - o.rotation.y;
   const rel = max(-1.1, min(1.1, atan2(sin(yaw), cos(yaw))));
   s.headWeight = s.head * w * smooth((s.t - 0.25) / 0.5);

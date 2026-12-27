@@ -26,6 +26,7 @@ export function createSenseState({ reachArm }) {
       const { reaction: r, target, ally } = a.args, f = a.senseFlags, o = a.ch.object;
       const warn = [r.warnAt, r.warnAt + r.warnFor];
       const warning = t >= warn[0] && t < warn[1];
+      if (t >= 0.45 && t < r.warnAt) a.eyes?.request('sixthSense'); // singkat: pulih saat ia mulai bicara
       // mata mendahului kepala (lookYaw), lalu leher, lalu badan bila sumbernya jauh di samping/belakang
       a.look(warning && ally ? ally : target);
       const toTarget = Math.atan2(target.x - o.position.x, target.z - o.position.z);
