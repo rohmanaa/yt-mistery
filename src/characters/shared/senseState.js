@@ -1,6 +1,7 @@
 // State 'Sensing': koreografi reaksi indra keenam. Sistem deteksi (systems/SixthSenseSystem.js) yang memulai
 // dan mengakhirinya; args = { reaction, target: Vector3, ally: Vector3 | null }.
 import * as THREE from 'three';
+import { backStep, newStep } from './backStep.js';
 import { transitionExpression, setMouth } from './FacialExpression.js';
 
 const { clamp } = THREE.MathUtils;
@@ -12,12 +13,13 @@ export function createSenseState({ reachArm }) {
   return {
     priority: 2.5, fade: 0.45,
     enter(a) {
-      a.senseFlags = { turned: false, stepped: 0, eyes: false, talking: false };
+      if (a.args.reaction.stepBack) a.loco.stop();
+      a.senseFlags = { turned: false, step: newStep(), eyes: false, talking: false };
       transitionExpression(a.ch, a.args.reaction.expression, 0.6);
     },
     exit(a) {
       a.senseFlags = null; a.lookTarget = null; a.handsFree = false;
-      a.tremble.stop(true);
+      a.tremble.stop(true); a.loco.hold = false;
       transitionExpression(a.ch, 'netral', 0.6);
     },
     pose(a, p, t) {
@@ -37,11 +39,10 @@ export function createSenseState({ reachArm }) {
         p.add(s + 'Hand', Math.sin(t * 41 + seed) * 0.11 * k, 0, Math.sin(t * 33 + seed * 2) * 0.09 * k * sign);
       }
 
-      // mundur: badan digeser pelan; penanaman kaki (IK) yang membuat langkahnya
-      if (r.stepBack && t >= r.stepAt && !a.loco.busy) {
-        const done = r.stepBack * ramp(t, r.stepAt, r.stepAt + 0.8), d = done - f.stepped;
-        f.stepped = done;
-        o.position.x -= Math.sin(o.rotation.y) * d; o.position.z -= Math.cos(o.rotation.y) * d;
+      if (r.stepBack && t >= r.stepAt) {
+        const w = ramp(t, r.stepAt, r.stepAt + 0.3) * (1 - ramp(t, r.stepAt + 0.9, r.stepAt + 1.6));
+        p.add('Spine', -0.07 * w).move('Hips', 0, -0.16 * w, 0); // lutut menekuk saat berat pindah
+        backStep(a, f.step, t, r.stepBack / a.loco.S); // stepBack dalam satuan dunia
       }
 
       if (r.closeEyes) {

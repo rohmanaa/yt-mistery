@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><title>Rig Debug Viewer</title><link rel="icon" href="data:,">
+<style>body{margin:0;background:#1b1e27;color:#eee;font:13px system-ui}#bar{position:fixed;top:0;left:0;right:0;padding:6px;display:flex;gap:8px;flex-wrap:wrap;background:#000a}canvas{display:block}pre{position:fixed;bottom:0;left:0;margin:6px;font-size:10px}</style>
+<div id="bar"><select id="who"><option>lina</option><option>ari</option><option>attendant</option></select><select id="act"></select><button id="pause">Play/Pause</button>
+<label>Kecepatan <input id="speed" type="range" min="0.1" max="2" step="0.1" value="1"></label><label>Intensitas <input id="power" type="range" min="0.2" max="1.3" step="0.1" value="1"></label>
+<label><input id="debug" type="checkbox" checked>Sendi</label><span>Depan | Samping | Belakang | 3/4</span></div><pre id="tree"></pre>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { createVoxelCharacter } from './src/characters/shared/CharacterBuilder.js';
+import * as CAST from './src/characters/index.js';
+import { AnimationController } from './src/characters/shared/AnimationController.js';
+import { JOINTS } from './src/characters/shared/CharacterRig.js';
+const $ = (id) => document.getElementById(id);
+const R = new THREE.WebGLRenderer({ antialias: true }); document.body.append(R.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2b3040);
+const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(3, 6, 4);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 2), sun, new THREE.GridHelper(30, 60));
+const overlay = new THREE.Group(); scene.add(overlay);
+const mat = (color) => new THREE.MeshBasicMaterial({ color, depthTest: false });
+const dot = (color, r) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), mat(color)); m.renderOrder = 9; overlay.add(m); return m; };
+const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x55ffee, depthTest: false })); lines.renderOrder = 8; overlay.add(lines);
+const pivots = JOINTS.map(() => dot(0xffcc00, 0.025)), ground = [dot(0x33ff66, 0.06), dot(0x33ff66, 0.06)];
+let a;
+function load() {
+  if (a) scene.remove(a.ch.object);
+  const def = CAST[$('who').value]; a = new AnimationController(createVoxelCharacter(def)); scene.add(a.ch.object);
+  $('act').replaceChildren(...def.actions.map((x) => new Option(x)));
+  const depth = (o) => (o.parent && JOINTS.includes(o.parent.name) ? 1 + depth(o.parent) : 0);
+  $('tree').textContent = JOINTS.map((n) => '  '.repeat(depth(a.ch.rig[n])) + n).join('\n');
+}
+const play = () => { a.set($('act').value); if ($('act').value === 'kaget') a.args.intensity = +$('power').value; };
+$('who').onchange = load; $('act').onchange = play; $('pause').onclick = () => { a.paused = !a.paused; }; load();
+const views = [0, Math.PI / 2, Math.PI, Math.PI / 4].map((yaw) => ({ yaw, cam: new THREE.PerspectiveCamera(30, 1, 0.1, 100) }));
+const p = new THREE.Vector3(), q = new THREE.Vector3(), box = new THREE.Box3();
+function draw() {
+  const w = innerWidth, h = innerHeight; R.setSize(w, h); R.setScissorTest(true);
+  a.ch.object.updateMatrixWorld(true); overlay.visible = $('debug').checked;
+  const pts = [];
+  JOINTS.forEach((n, i) => { const j = a.ch.rig[n]; j.getWorldPosition(p); pivots[i].position.copy(p); if (JOINTS.includes(j.parent.name)) pts.push(p.clone(), j.parent.getWorldPosition(q).clone()); });
+  lines.geometry.setFromPoints(pts);
+  a.loco.feet.forEach((f, i) => { a.ch.rig[(f.side > 0 ? 'Left' : 'Right') + 'Foot'].getWorldPosition(ground[i].position).y = 0.01; ground[i].material.color.set(f.swing || f.step ? 0xff4444 : 0x33ff66); });
+  box.setFromObject(a.ch.object);
+  const height = box.max.y || 2, o = a.ch.object.position;
+  views.forEach((v, i) => {
+    const vw = w / 4, d = height * 3.1, yaw = v.yaw + a.ch.object.rotation.y;
+    v.cam.aspect = vw / h; v.cam.updateProjectionMatrix();
+    v.cam.position.set(o.x + Math.sin(yaw) * d, height * 0.7, o.z + Math.cos(yaw) * d); v.cam.lookAt(o.x, height * 0.5, o.z);
+    R.setViewport(i * vw, 0, vw, h); R.setScissor(i * vw, 0, vw, h); R.render(scene, v.cam);
+  });
+}
+let last = performance.now();
+R.setAnimationLoop((now) => { if (!window.manual) { a.speedScale = +$('speed').value; a.update((now - last) / 1000); } last = now; draw(); });
+window.viewer = { get a() { return a; }, load, play, draw };
+</script>

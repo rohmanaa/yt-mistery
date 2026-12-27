@@ -1,5 +1,6 @@
 // Definisi state: priority, fade, duration (sekali jalan), ownsBody (ekspresi tidak ikut menggerakkan badan).
 import * as THREE from 'three';
+import { backStep, newStep } from './backStep.js';
 import { solveArm } from './JointController.js';
 import { transitionExpression } from './FacialExpression.js';
 import { createSenseState } from './senseState.js';
@@ -28,11 +29,11 @@ const face = (a, name, dur, opts) => transitionExpression(a.ch, name, dur, opts)
  * args.intensity: 1 normal; di bawah 0,6 karakter tidak perlu melangkah.
  */
 function surprise(a, p, t, dt) {
-  const power = a.args.intensity ?? 1, k = a.style.intensity * power, loco = a.loco, o = a.ch.object, m = a.startle;
+  const power = a.args.intensity ?? 1, k = a.style.intensity * power, loco = a.loco, m = a.startle;
   const antic = span(t, 0, 0.18) * (1 - span(t, 0.22, 0.34));
   const hit = overshoot((t - 0.2) / 0.24) * (1 - span(t, 1.35, 2.5)) * k;
   const arms = overshoot((t - 0.26) / 0.29) * (1 - span(t, 1.5, 2.55)) * k;
-  p.add('Neck', -0.08 * antic - 0.1 * hit).add('Head', -0.05 * hit);
+  p.add('Neck', -0.08 * antic - 0.04 * hit).add('Head', -0.02 * hit);
   // dada tertarik sedikit; pinggul turun (lutut menekuk) dan bergeser kecil, tetap di atas tumpuan
   p.add('Spine', -0.04 * antic - 0.09 * hit).add('Chest', -0.05 * hit);
   p.move('Hips', 0, -0.05 * antic - 0.2 * hit, -0.1 * hit);
@@ -46,17 +47,8 @@ function surprise(a, p, t, dt) {
 
   // langkah mundur menunggu karakter benar-benar berhenti (mis. kaget saat berjalan)
   if (power < 0.6) return;
-  if (m.at === null) {
-    if (t < 0.26 || loco.busy) return;
-    m.at = t; loco.hold = true;
-    m.dist = 0.7 * Math.min(power, 1.3) * loco.legScale;
-    loco.stepBack(1, m.dist + 0.22, 0.28);
-  }
-  const since = t - m.at;
-  if (!m.second && since >= 0.3) { m.second = true; loco.stepBack(0, m.dist * (1 - span(since, 0.04, 0.6)) - 0.18, 0.3); }
-  const done = m.dist * span(since, 0.04, 0.6), d = (done - m.done) * loco.S;
-  m.done = done;
-  o.position.x -= Math.sin(o.rotation.y) * d; o.position.z -= Math.cos(o.rotation.y) * d;
+  if (m.at === null && t < 0.26) return;
+  backStep(a, m, t, 0.7 * Math.min(power, 1.3) * loco.legScale);
 }
 
 function fear(a, p, t) {
@@ -91,7 +83,7 @@ export const STATES = {
       p.add('Neck', Math.sin(t * 0.7) * 0.08, yaw * 0.8, 0).add('Chest', 0, yaw * 0.22, 0).add('Spine', 0, yaw * 0.08, 0);
     },
   },
-  Surprise: { ...Base, priority: 4, fade: 0.15, duration: 2.6, ownsBody: true, pose: surprise, exit(a) { a.loco.hold = false; }, enter(a) { a.reacted = false; a.startle = { at: null, second: false, done: 0, dist: 0 }; face(a, 'netral', 0.1); a.tremble.stop(true); } },
+  Surprise: { ...Base, priority: 4, fade: 0.15, duration: 2.6, ownsBody: true, pose: surprise, exit(a) { a.loco.hold = false; }, enter(a) { a.reacted = false; a.startle = newStep(); face(a, 'netral', 0.1); a.tremble.stop(true); } },
   Fear: {
     ...Base, priority: 3, ownsBody: true, pose: fear,
     enter(a) { face(a, 'takut', 0.35); a.tremble.start('sedang'); },
