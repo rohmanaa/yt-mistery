@@ -4,7 +4,7 @@ import { setExpression } from '../characters/shared/CharacterBuilder.js';
 export const OPS = ['shot', 'say', 'walk', 'set', 'look', 'pick', 'tryDoor', 'visible', 'sense', 'otherPresence', 'world', 'sound', 'face', 'mood'];
 
 /** Isian wajah per adegan: look.faceFill = [warna, intensitas]; bawaannya hangat dan halus. */
-const withFill = (stage, shot) => ({ ...shot, fill: stage.world.look?.faceFill ?? [0xffe2c4, 0.3] });
+const withFill = (stage, shot) => ({ ...shot, fill: stage.world.look?.faceFill ?? [0xffe2c4, 0.45] });
 
 /** Shot "follow" naskah membidik kepala tokoh, bukan titik setinggi dada. */
 const headShot = ({ follow, offset: [x, y, z], fov }) => ({ head: follow, offset: [x, y - 0.15, z], fov });

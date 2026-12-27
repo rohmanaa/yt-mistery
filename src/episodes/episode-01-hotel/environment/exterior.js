@@ -81,7 +81,7 @@ export function buildExterior({ quality }) {
   const ari = [-1.4, 0.05, 27], lina = [1.5, 0.05, 27.4];
   return {
     group, update,
-    look: { bg: 0x0d1a33, fog: [0x14264a, 0.0085], hemi: [0x7fa3e8, 0x181420, 2.0], sun: [0x9db8ff, 1.7, [-30, 45, 40]], exposure: 1.1, bloom: 0.5 },
+    look: { faceFill: [0xffe6cc, 0.4], bg: 0x0d1a33, fog: [0x14264a, 0.0085], hemi: [0x7fa3e8, 0x181420, 2.0], sun: [0x9db8ff, 1.7, [-30, 45, 40]], exposure: 1.1, bloom: 0.5 },
     spawn: { ari: [...ari, Math.PI], lina: [...lina, Math.PI], attendant: [0, 0.6, 19, 0] },
     shots: {
       establishing: { from: [-20, 7, 62], to: [-12, 6.5, 57], look: [0, 11, 4], fov: 44 },

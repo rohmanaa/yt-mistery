@@ -60,7 +60,7 @@ export function buildRoom307() {
     group, ceiling, update: () => {}, item: book,
     story: { secondDoor: () => { extra.visible = true; } },
     anomalies: anomalies307,
-    look: { bg: 0x050407, fog: [0x140c0a, 0.008], hemi: [0xffd2a8, 0x181226, 0.75], sun: null, exposure: 1.1, bloom: 0.4 },
+    look: { faceFill: [0xffdcc0, 0.55], bg: 0x050407, fog: [0x140c0a, 0.008], hemi: [0xffd2a8, 0x181226, 0.75], sun: null, exposure: 1.1, bloom: 0.4 },
     spawn: { ari: [1.1, 0, 1.4, 2.2], lina: [-0.8, 0, 2, Math.PI], attendant: [-3.2, 0, 3.1, 2.1] },
     shots: {
       establishing: { from: [0, 3.8, 8.5], to: [0, 3.2, 7.6], look: [0, 1.5, -1], fov: 44 },
@@ -107,7 +107,7 @@ export function buildBasement() {
   return {
     group, ceiling,
     update: (dt, t) => { lights[0].intensity = Math.sin(t * 2.1) > 0.7 && Math.sin(t * 43) > 0.2 ? 1.5 : 10; },
-    look: { bg: 0x03050a, fog: [0x0a1018, 0.03], hemi: [0x9fbbe0, 0x0c0c10, 0.75], sun: null, exposure: 1.15, bloom: 0.35 },
+    look: { faceFill: [0xd6e4ff, 0.35], bg: 0x03050a, fog: [0x0a1018, 0.03], hemi: [0x9fbbe0, 0x0c0c10, 0.75], sun: null, exposure: 1.15, bloom: 0.35 },
     spawn: { ari: [-1, 0, 1, Math.PI], lina: [1, 0, 2.4, Math.PI], attendant: [0, 0, -7.6, 0] },
     shots: {
       establishing: { from: [0, 3.8, 11], to: [0, 3.2, 9], look: [0, 1.8, -6], fov: 52 },
@@ -155,7 +155,7 @@ export function buildRooftop() {
   const update = addRain(group, 700, 36, 22, 28, 0);
   return {
     group, update,
-    look: { bg: 0x0d1a35, fog: [0x14264a, 0.01], hemi: [0x6f93d8, 0x14121c, 1.6], sun: [0x9db8ff, 1.6, [14, 30, -20]], exposure: 1.1, bloom: 0.45 },
+    look: { faceFill: [0xfff0dc, 0.45], bg: 0x0d1a35, fog: [0x14264a, 0.01], hemi: [0x6f93d8, 0x14121c, 1.6], sun: [0x9db8ff, 1.6, [14, 30, -20]], exposure: 1.1, bloom: 0.45 },
     spawn: { ari: [-1, 0, 3, Math.PI], lina: [1.2, 0, 4, Math.PI], attendant: [2, 0, -10, 0] },
     shots: {
       establishing: { from: [28, 14, 30], to: [22, 12, 33], look: [0, 1, -2], fov: 44 },
