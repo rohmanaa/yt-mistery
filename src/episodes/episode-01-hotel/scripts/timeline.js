@@ -1,11 +1,12 @@
 // Timeline Episode 01: data saja. Dijalankan oleh systems/StoryDirector.js di atas Timeline Controller.
 // `at` = detik sejak awal kejadian. Posisi dalam koordinat dunia adegan.
+import { expand } from './expansion.js';
 const say = (at, who, text) => ({ at, say: [who, text] });
 const walk = (at, actor, x, z, gait = 'jalan') => ({ at, actor, walk: [x, z, gait] });
 const act = (at, actor, set) => ({ at, actor, set });
 const cut = (at, shot) => ({ at, shot });
 
-export const timeline = [
+const base = [
   { id: 'EV-01', sc: 'SC-01', scene: 'exterior', title: 'Kedatangan', duration: 14, sound: 'hujan', steps: [
     cut(0, 'establishing'), walk(0.5, 'ari', -0.6, 21), walk(1, 'lina', 0.8, 21.6, 'jalan pelan'),
     cut(6, 'medium'), say(7, 'ari', 'Ini dia, Rivermist Hotel.'), say(10.5, 'lina', 'Lampunya menyala. Katanya sudah lama kosong.') ] },
@@ -49,3 +50,5 @@ export const timeline = [
   { id: 'EV-09', sc: 'SC-05', scene: 'rooftop', title: 'Rooftop', duration: 12, sound: 'hujan deras', steps: [
     cut(0, 'establishing'), cut(5, 'medium'), say(6, 'lina', 'Ari… hotel ini belum selesai dengan kita.') ] },
 ];
+
+export const timeline = base.map(expand);

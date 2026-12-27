@@ -66,3 +66,9 @@ test('307: Ari memegang buku, pintu kedua muncul, reaksi kuat', () => {
   assert.ok(r.stage.world.group.getObjectByName('pintu-307-kedua').visible);
   assert.deepEqual(r.log.filter((x) => x.type === 'detect').map((x) => x.level), ['strong']);
 });
+
+test('stage 10: durasi 8–10 menit dan semua kejadian bisa diputar berurutan', () => {
+  const total = episode.timeline.reduce((s, e) => s + e.duration, 0);
+  assert.ok(total >= 480 && total <= 600, `total ${total}`);
+  for (const e of episode.timeline) play(e.id);
+});
