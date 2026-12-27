@@ -31,6 +31,8 @@ const COMMANDS = {
 };
 const GAIT = { jalan: 'walk', 'jalan pelan': 'slow', lari: 'run' };
 
+const CARRY_LIMIT = [['LeftUpperArm', -0.25], ['LeftForearm', -1.05]];
+
 export class AnimationController {
   constructor(ch) {
     this.ch = ch;
@@ -243,6 +245,10 @@ export class AnimationController {
     if (this.held && !this.task && this.hand.w < 0.01) {
       reachArm(pose, 'Right', new THREE.Vector3(0.25, -1.55, 1.1));
       pose.set('RightHand');
+    }
+    // buku yang sekadar dibawa tidak boleh naik menutupi wajah: batasi tinggi lengan pembawanya
+    if (c.props.book && !this.book && !this.task) {
+      for (const [joint, lowest] of CARRY_LIMIT) { const r = pose.r[joint]; if (r) r[0] = Math.max(r[0], lowest); }
     }
     applyBook(this, pose, dt);
     pose.add('Spine', 0.95 * crouch + lean).add('Neck', -0.35 * crouch).move('Hips', 0, -1.2 * crouch, -0.3 * crouch);
