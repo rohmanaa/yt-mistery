@@ -68,8 +68,10 @@ function followShot(stage, shot) {
 }
 
 /** Shot wajah yang ditentukan sutradara: sudut relatif terhadap arah hadap tokoh, tanpa pencarian otomatis. */
-function faceShot(stage, { face, turn, distance, fov, rise = 0.05 }) {
-  const h = stage.actors[face].heading + turn;
+function faceShot(stage, { face, turn, distance, fov, rise = 0.05, toward }) {
+  // `toward` [x, z]: patok ke arah pandang akhir, untuk tokoh yang masih berputar saat cut
+  const actor = stage.actors[face], p = actor.ch.object.position;
+  const h = (toward ? Math.atan2(toward[0] - p.x, toward[1] - p.z) : actor.heading) + turn;
   return { head: face, offset: [Math.sin(h) * distance, rise, Math.cos(h) * distance], fov };
 }
 

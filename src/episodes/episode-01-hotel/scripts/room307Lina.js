@@ -16,7 +16,7 @@ const beats = [
   // 2-3. menemukan yang aneh, berhenti membaca
   mood(16.6, 'curiga'), book(18.2, 'hold'),
   // 4-6. mengangkat pandangan, merasakan anomali di arah pintu
-  look(19.4, -3.9, 1.6, -1.6), mood(20, 'kaget'), cam(20.4, 2.5, 0.7), book(22.4, 'clutch'), mood(23, 'khawatir'), cam(24, 2.2, 0.4, 36),
+  look(19.4, -3.9, 1.6, -1.6), mood(20, 'kaget'), { at: 20.4, shot: { face: L, turn: 0.45, distance: 2.3, rise: 0.4, fov: 38, toward: [-3.9, -1.6] } }, book(22.4, 'clutch'), mood(23, 'khawatir'), cam(24, 2.2, 0.4, 36),
   // 8. berbicara kepada Ari
   { at: 39.6, face: [L, 'ari'] }, book(40, 'hold'),
   // 5. memeriksa ruangan

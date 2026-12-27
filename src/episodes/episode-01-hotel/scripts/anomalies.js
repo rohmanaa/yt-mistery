@@ -8,5 +8,6 @@ export const anomalies404 = [
 ];
 export const anomalies307 = [
   { id: 'kamar-307', position: [-3.9, 0, -1.6], intensity: 0.9, radius: 8, cooldown: 30, indicator: false, active: false,
+    keepGaze: true, // Lina terus menatap pintu saat berbicara, tidak berpaling ke Ari
     line: 'Ari… pintu itu tadi tidak ada.' },
 ];

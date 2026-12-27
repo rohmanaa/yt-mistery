@@ -42,3 +42,20 @@ test('EV-05: buku Lina tidak menutupi mata atau mulut pada shot wajahnya, dan di
   stage.resetActors();
   assert.equal(book.parent, parent);
 });
+
+test('EV-05: saat indra keenam memperingatkan (21,5-23,8 dtk), pandangan Lina tetap ke pintu', () => {
+  const stage = new Stage({ quality: 'high', scene: new THREE.Scene(), applyLook: () => new THREE.Group() }, SCENES, episode.characters), timeline = new Timeline();
+  stage.load(event.scene);
+  playEvent(event, { stage, timeline, io: { say: () => {}, sound: () => {}, cut: () => {} } });
+  const lina = stage.actors.lina;
+  let worst = 0;
+  for (let t = DT; t < 23.8; t += DT) {
+    timeline.update(DT); stage.update(DT, t);
+    if (t < 21.8) continue;
+    lina.ch.object.updateMatrixWorld(true);
+    const head = lina.ch.head, a = head.localToWorld(new THREE.Vector3(0, 1.3, 0)), f = head.localToWorld(new THREE.Vector3(0, 1.3, 1)).sub(a), p = lina.ch.object.position;
+    const d = Math.atan2(f.x, f.z) - Math.atan2(-3.9 - p.x, -1.6 - p.z);
+    worst = Math.max(worst, Math.abs(Math.atan2(Math.sin(d), Math.cos(d))));
+  }
+  assert.ok(worst < 0.7, 'simpangan ' + worst.toFixed(2) + ' rad');
+});

@@ -113,7 +113,7 @@ export class SixthSenseSystem {
     s.loco.stop(); // melambat bertahap sesuai percepatan gait
     s.action = 'indra keenam';
     const allyPoint = this.ally?.ch.object.visible ? this.ally.ch.object.position : null;
-    s.play('Sensing', { reaction, target: anomaly.point, ally: allyPoint }, { force: true });
+    s.play('Sensing', { reaction, target: anomaly.point, ally: allyPoint, keepGaze: anomaly.keepGaze }, { force: true });
     this.current = { anomaly, level, reaction, token: s.commands, warned: false };
     this.follow = allyPoint ? { anomaly, reaction, t: 0, step: 0, token: this.ally.commands, endAt: null } : null;
   }

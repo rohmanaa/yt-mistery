@@ -28,7 +28,7 @@ export function createSenseState({ reachArm }) {
       const warning = t >= warn[0] && t < warn[1];
       if (t >= 0.45 && t < r.warnAt) a.eyes?.request('sixthSense'); // singkat: pulih saat ia mulai bicara
       // mata mendahului kepala (lookYaw), lalu leher, lalu badan bila sumbernya jauh di samping/belakang
-      a.look(warning && ally ? ally : target);
+      a.look(warning && ally && !a.args.keepGaze ? ally : target);
       const toTarget = Math.atan2(target.x - o.position.x, target.z - o.position.z);
       if (!f.turned && t > 0.45 && !a.loco.busy) { f.turned = true; if (Math.abs(wrap(toTarget - o.rotation.y)) > 0.35) a.heading = toTarget; }
 
