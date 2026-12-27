@@ -1,0 +1,434 @@
+{
+ "events": [
+  [
+   0.6,
+   "Basement",
+   "basement"
+  ],
+  [
+   44.1,
+   "Pintu merah 404",
+   "secret404"
+  ],
+  [
+   166.1,
+   "Pintu akhir",
+   "ending"
+  ],
+  [
+   204.3,
+   "Rooftop",
+   "rooftop"
+  ]
+ ],
+ "captions": [
+  [
+   3.5,
+   "Basement",
+   "Ari: “Panel listriknya masih hidup.”"
+  ],
+  [
+   7.1,
+   "Basement",
+   ""
+  ],
+  [
+   8.6,
+   "Basement",
+   "Lina: “Kita jangan lama-lama di bawah sini.”"
+  ],
+  [
+   12.6,
+   "Basement",
+   ""
+  ],
+  [
+   12.9,
+   "Basement",
+   "Ari: “Kabelnya mengarah ke lantai empat.”"
+  ],
+  [
+   16.8,
+   "Basement",
+   ""
+  ],
+  [
+   18.4,
+   "Basement",
+   "Lina: “Hotel ini cuma punya tiga lantai.”"
+  ],
+  [
+   22.2,
+   "Basement",
+   ""
+  ],
+  [
+   24,
+   "Basement",
+   "Ari: “Di panel ada empat sakelar.”"
+  ],
+  [
+   27.4,
+   "Basement",
+   ""
+  ],
+  [
+   33.5,
+   "Basement",
+   "Ari: “Yang keempat berlabel 404.”"
+  ],
+  [
+   36.8,
+   "Basement",
+   ""
+  ],
+  [
+   38.5,
+   "Basement",
+   "Lina: “Dan dia satu-satunya yang menyala.”"
+  ],
+  [
+   42.3,
+   "Basement",
+   ""
+  ],
+  [
+   53.1,
+   "Pintu merah 404",
+   "Ari: “404. Persis seperti di denah.”"
+  ],
+  [
+   56.7,
+   "Pintu merah 404",
+   ""
+  ],
+  [
+   59.2,
+   "Pintu merah 404",
+   "Lina: “Ari, pelan-pelan. Pintu itu… terasa salah.”"
+  ],
+  [
+   62.2,
+   "Pintu merah 404",
+   "Ari: “Terkunci. Gagangnya dingin sekali.”"
+  ],
+  [
+   65.7,
+   "Pintu merah 404",
+   "Lina: “Lepaskan gagangnya, Ari. Ada sesuatu di balik sana.”"
+  ],
+  [
+   70.4,
+   "Pintu merah 404",
+   ""
+  ],
+  [
+   75.7,
+   "Pintu merah 404",
+   "Ari: “Ada yang mengetuk… dari dalam.”"
+  ],
+  [
+   79.2,
+   "Pintu merah 404",
+   ""
+  ],
+  [
+   85.6,
+   "Pintu merah 404",
+   "Lina: “Ari…? Tadi… aku barusan ngapain?”"
+  ],
+  [
+   89.2,
+   "Pintu merah 404",
+   "Ari: “Lina? Kamu tidak apa-apa?”"
+  ],
+  [
+   92.5,
+   "Pintu merah 404",
+   "Lina: “Aku… merasa ada yang berdiri di balik situ.”"
+  ],
+  [
+   96.7,
+   "Pintu merah 404",
+   ""
+  ],
+  [
+   98.4,
+   "Pintu merah 404",
+   "Ari: “Kamu lihat sesuatu?”"
+  ],
+  [
+   101.6,
+   "Pintu merah 404",
+   ""
+  ],
+  [
+   102.4,
+   "Pintu merah 404",
+   "Lina: “Tidak. Cuma tahu dia di sana.”"
+  ],
+  [
+   106,
+   "Pintu merah 404",
+   ""
+  ],
+  [
+   107.4,
+   "Pintu merah 404",
+   "Ari: “Mundur sedikit. Aku periksa celah bawahnya.”"
+  ],
+  [
+   111.7,
+   "Pintu merah 404",
+   ""
+  ],
+  [
+   113.4,
+   "Pintu merah 404",
+   "Ari: “Tidak ada bayangan. Tidak ada cahaya.”"
+  ],
+  [
+   117.4,
+   "Pintu merah 404",
+   ""
+  ],
+  [
+   118.9,
+   "Pintu merah 404",
+   "Lina: “Dingin ini sampai ke tempatku.”"
+  ],
+  [
+   122.6,
+   "Pintu merah 404",
+   ""
+  ],
+  [
+   128.4,
+   "Pintu merah 404",
+   "Ari: “Lubang kuncinya tersumbat dari dalam.”"
+  ],
+  [
+   132.4,
+   "Pintu merah 404",
+   ""
+  ],
+  [
+   133.9,
+   "Pintu merah 404",
+   "Lina: “Ari, jangan diintip.”"
+  ],
+  [
+   137.1,
+   "Pintu merah 404",
+   ""
+  ],
+  [
+   138.4,
+   "Pintu merah 404",
+   "Ari: “Oke. Aku tidak akan buka.”"
+  ],
+  [
+   141.7,
+   "Pintu merah 404",
+   ""
+  ],
+  [
+   147.4,
+   "Pintu merah 404",
+   "Lina: “Ketukannya tiga kali. Kita bertiga di lobi: kamu, aku, dia.”"
+  ],
+  [
+   152.6,
+   "Pintu merah 404",
+   ""
+  ],
+  [
+   154.4,
+   "Pintu merah 404",
+   "Ari: “Atau dia cuma ingin kita tahu dia bisa mengetuk.”"
+  ],
+  [
+   159,
+   "Pintu merah 404",
+   ""
+  ],
+  [
+   160.9,
+   "Pintu merah 404",
+   "Lina: “Ada cahaya putih di ujung sana.”"
+  ],
+  [
+   164.7,
+   "Pintu merah 404",
+   ""
+  ],
+  [
+   171.2,
+   "Pintu akhir",
+   "Ari: “Pintu ini tidak ada di denah.”"
+  ],
+  [
+   174.7,
+   "Pintu akhir",
+   ""
+  ],
+  [
+   176.5,
+   "Pintu akhir",
+   "Lina: “Rasanya tidak seperti yang di 404.”"
+  ],
+  [
+   180.3,
+   "Pintu akhir",
+   ""
+  ],
+  [
+   181.9,
+   "Pintu akhir",
+   "Ari: “Lebih aman?”"
+  ],
+  [
+   185.1,
+   "Pintu akhir",
+   ""
+  ],
+  [
+   185.4,
+   "Pintu akhir",
+   "Lina: “Lebih… sepi.”"
+  ],
+  [
+   188.6,
+   "Pintu akhir",
+   ""
+  ],
+  [
+   193.4,
+   "Pintu akhir",
+   "Ari: “Tidak ada gagang. Tapi pintunya sudah renggang.”"
+  ],
+  [
+   198,
+   "Pintu akhir",
+   ""
+  ],
+  [
+   200,
+   "Pintu akhir",
+   "Lina: “Kita jalan bersama.”"
+  ],
+  [
+   203.2,
+   "Pintu akhir",
+   ""
+  ],
+  [
+   210.2,
+   "Rooftop",
+   "Lina: “Ari… hotel ini belum selesai dengan kita.”"
+  ],
+  [
+   214.5,
+   "Rooftop",
+   ""
+  ],
+  [
+   221.1,
+   "Rooftop",
+   "Ari: “Kita tadi turun ke basement. Kenapa keluarnya di atap?”"
+  ],
+  [
+   226,
+   "Rooftop",
+   ""
+  ],
+  [
+   228.1,
+   "Rooftop",
+   "Lina: “Lihat lampu kamar di bawah. Menyala satu per satu.”"
+  ],
+  [
+   232.8,
+   "Rooftop",
+   ""
+  ],
+  [
+   234.6,
+   "Rooftop",
+   "Ari: “Tiga kosong tujuh… lalu tiga kosong tujuh lagi.”"
+  ],
+  [
+   239.1,
+   "Rooftop",
+   ""
+  ],
+  [
+   241.1,
+   "Rooftop",
+   "Lina: “Lalu satu yang merah.”"
+  ],
+  [
+   244.3,
+   "Rooftop",
+   ""
+  ],
+  [
+   245.6,
+   "Rooftop",
+   "Ari: “Kita belum tahu apa artinya.”"
+  ],
+  [
+   249.1,
+   "Rooftop",
+   ""
+  ],
+  [
+   250.6,
+   "Rooftop",
+   "Lina: “Tapi dia tahu kita akan kembali mencari tahu.”"
+  ],
+  [
+   255,
+   "Rooftop",
+   ""
+  ]
+ ],
+ "vis": [
+  [
+   44.1,
+   "Pintu merah 404",
+   "secret404",
+   "attendant",
+   false
+  ],
+  [
+   204.3,
+   "Rooftop",
+   "rooftop",
+   "attendant",
+   true
+  ]
+ ],
+ "fps": 42.380320914238744,
+ "done": true,
+ "titles": [
+  "Kedatangan",
+  "Lobi",
+  "Ruang lift",
+  "Lorong berulang",
+  "Kamar 307",
+  "Basement",
+  "Pintu merah 404",
+  "Pintu akhir",
+  "Rooftop"
+ ],
+ "dark": [],
+ "console": [
+  "warning: [.WebGL-0x3da4003b8200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x3da4003b8200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x3da4003b8200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x3da4003b8200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+ ],
+ "network": [],
+ "wall": 140
+}

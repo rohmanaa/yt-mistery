@@ -1,0 +1,529 @@
+{
+ "events": [
+  [
+   0.6,
+   "Kedatangan",
+   "exterior"
+  ],
+  [
+   48.8,
+   "Lobi",
+   "lobby"
+  ],
+  [
+   116.9,
+   "Ruang lift",
+   "lift"
+  ],
+  [
+   148.3,
+   "Lorong berulang",
+   "corridor"
+  ],
+  [
+   200.5,
+   "Kamar 307",
+   "room307"
+  ],
+  [
+   323.5,
+   "Basement",
+   "basement"
+  ]
+ ],
+ "captions": [
+  [
+   7.6,
+   "Kedatangan",
+   "Ari: “Ini dia, Rivermist Hotel.”"
+  ],
+  [
+   10.9,
+   "Kedatangan",
+   ""
+  ],
+  [
+   11.1,
+   "Kedatangan",
+   "Lina: “Lampunya menyala. Katanya sudah lama kosong.”"
+  ],
+  [
+   15.5,
+   "Kedatangan",
+   ""
+  ],
+  [
+   19.4,
+   "Kedatangan",
+   "Ari: “Alamatnya cocok dengan foto di arsip.”"
+  ],
+  [
+   23.4,
+   "Kedatangan",
+   ""
+  ],
+  [
+   24.8,
+   "Kedatangan",
+   "Lina: “Arsip itu bilang hotel ini tutup dua puluh tahun lalu.”"
+  ],
+  [
+   29.8,
+   "Kedatangan",
+   ""
+  ],
+  [
+   31.8,
+   "Kedatangan",
+   "Ari: “Kalau tutup, siapa yang menyalakan lampunya?”"
+  ],
+  [
+   36.2,
+   "Kedatangan",
+   ""
+  ],
+  [
+   37.8,
+   "Kedatangan",
+   "Lina: “Jendela lantai tiga… tadi ada bayangan.”"
+  ],
+  [
+   41.9,
+   "Kedatangan",
+   ""
+  ],
+  [
+   43.3,
+   "Kedatangan",
+   "Ari: “Mungkin tirai. Kita cek dari dalam.”"
+  ],
+  [
+   47.2,
+   "Kedatangan",
+   ""
+  ],
+  [
+   51.8,
+   "Lobi",
+   "Ari: “Halo? Ada orang?”"
+  ],
+  [
+   55,
+   "Lobi",
+   ""
+  ],
+  [
+   57.8,
+   "Lobi",
+   "Lina: “Ari, petugas itu dari tadi memperhatikan kita.”"
+  ],
+  [
+   62.3,
+   "Lobi",
+   ""
+  ],
+  [
+   67.6,
+   "Lobi",
+   "Ari: “Debunya tebal, tapi belnya bersih.”"
+  ],
+  [
+   71.3,
+   "Lobi",
+   ""
+  ],
+  [
+   73,
+   "Lobi",
+   "Lina: “Seperti baru saja dipakai.”"
+  ],
+  [
+   76.6,
+   "Lobi",
+   ""
+  ],
+  [
+   78.1,
+   "Lobi",
+   "Ari: “Permisi. Kami mau tanya soal hotel ini.”"
+  ],
+  [
+   82.2,
+   "Lobi",
+   ""
+  ],
+  [
+   83.6,
+   "Lobi",
+   "Lina: “Dia tersenyum, tapi tidak berkedip.”"
+  ],
+  [
+   87.5,
+   "Lobi",
+   ""
+  ],
+  [
+   89.1,
+   "Lobi",
+   "Ari: “Ada denah di meja. Kita pinjam sebentar.”"
+  ],
+  [
+   93.3,
+   "Lobi",
+   ""
+  ],
+  [
+   95.1,
+   "Lobi",
+   "Ari: “Kamar 307… kamar 307… kenapa nomornya berulang?”"
+  ],
+  [
+   99.6,
+   "Lobi",
+   ""
+  ],
+  [
+   101.6,
+   "Lobi",
+   "Lina: “Kertasnya salah cetak?”"
+  ],
+  [
+   104.8,
+   "Lobi",
+   ""
+  ],
+  [
+   106.2,
+   "Lobi",
+   "Ari: “Pasti salah cetak. Ayo buktikan ke atas.”"
+  ],
+  [
+   110.2,
+   "Lobi",
+   ""
+  ],
+  [
+   118.9,
+   "Ruang lift",
+   "Ari: “Liftnya berhenti di lantai satu.”"
+  ],
+  [
+   122.6,
+   "Ruang lift",
+   ""
+  ],
+  [
+   127.2,
+   "Ruang lift",
+   "Lina: “Kamu tidak menekan tombol apa pun, kan?”"
+  ],
+  [
+   131.3,
+   "Ruang lift",
+   ""
+  ],
+  [
+   132.6,
+   "Ruang lift",
+   "Ari: “Belum. Lampunya menunjuk lantai tiga sendiri.”"
+  ],
+  [
+   136.9,
+   "Ruang lift",
+   ""
+  ],
+  [
+   138.6,
+   "Ruang lift",
+   "Lina: “Seakan kita sudah ditunggu.”"
+  ],
+  [
+   142.1,
+   "Ruang lift",
+   ""
+  ],
+  [
+   158.3,
+   "Lorong berulang",
+   "Ari: “Lukisan itu sudah kita lewati.”"
+  ],
+  [
+   161.9,
+   "Lorong berulang",
+   ""
+  ],
+  [
+   164.6,
+   "Lorong berulang",
+   "Lina: “Tunggu.”"
+  ],
+  [
+   167.8,
+   "Lorong berulang",
+   ""
+  ],
+  [
+   168.1,
+   "Lorong berulang",
+   "Ari: “Ada apa?”"
+  ],
+  [
+   171.3,
+   "Lorong berulang",
+   ""
+  ],
+  [
+   171.6,
+   "Lorong berulang",
+   "Lina: “Udaranya berubah. Seperti ada yang menahan napas.”"
+  ],
+  [
+   176.3,
+   "Lorong berulang",
+   ""
+  ],
+  [
+   178.1,
+   "Lorong berulang",
+   "Ari: “Aku senteri ujungnya.”"
+  ],
+  [
+   181.3,
+   "Lorong berulang",
+   ""
+  ],
+  [
+   182.7,
+   "Lorong berulang",
+   "Ari: “Cuma lorong. Tapi panjangnya tidak cocok dengan denah.”"
+  ],
+  [
+   187.5,
+   "Lorong berulang",
+   ""
+  ],
+  [
+   194.2,
+   "Lorong berulang",
+   "Ari: “Kamar 307 ada di sini. Tetap di belakangku.”"
+  ],
+  [
+   198.6,
+   "Lorong berulang",
+   ""
+  ],
+  [
+   210.5,
+   "Kamar 307",
+   "Ari: “Buku nomor 307. Sama dengan kamar ini.”"
+  ],
+  [
+   213.9,
+   "Kamar 307",
+   "Ari: “Di denah ini kamar 307 digambar berkali-kali.”"
+  ],
+  [
+   218.4,
+   "Kamar 307",
+   ""
+  ],
+  [
+   222,
+   "Kamar 307",
+   "Lina: “Ari… pintu itu tadi tidak ada.”"
+  ],
+  [
+   225.7,
+   "Kamar 307",
+   ""
+  ],
+  [
+   233.5,
+   "Kamar 307",
+   "Ari: “Tadi di situ cuma dinding.”"
+  ],
+  [
+   236.9,
+   "Kamar 307",
+   ""
+  ],
+  [
+   237,
+   "Kamar 307",
+   "Ari: “Di denah, setelah 307 yang terakhir… 404.”"
+  ],
+  [
+   240.8,
+   "Kamar 307",
+   "Lina: “Jangan sentuh dulu pintu yang baru itu.”"
+  ],
+  [
+   244.9,
+   "Kamar 307",
+   ""
+  ],
+  [
+   246.3,
+   "Kamar 307",
+   "Ari: “Engselnya berkarat. Ini bukan pintu baru.”"
+  ],
+  [
+   250.6,
+   "Kamar 307",
+   ""
+  ],
+  [
+   252.3,
+   "Kamar 307",
+   "Lina: “Tapi satu menit lalu tidak ada.”"
+  ],
+  [
+   256.1,
+   "Kamar 307",
+   ""
+  ],
+  [
+   257.3,
+   "Kamar 307",
+   "Ari: “Kalau begitu ukur dulu. Dari jendela ke dinding, empat langkah.”"
+  ],
+  [
+   262.7,
+   "Kamar 307",
+   ""
+  ],
+  [
+   269.3,
+   "Kamar 307",
+   "Lina: “Di dalam buku itu ada tulisan?”"
+  ],
+  [
+   273,
+   "Kamar 307",
+   ""
+  ],
+  [
+   274.3,
+   "Kamar 307",
+   "Ari: “Daftar tamu. Nama yang sama menginap setiap malam.”"
+  ],
+  [
+   279.1,
+   "Kamar 307",
+   ""
+  ],
+  [
+   280.8,
+   "Kamar 307",
+   "Lina: “Nama siapa?”"
+  ],
+  [
+   284,
+   "Kamar 307",
+   ""
+  ],
+  [
+   284.3,
+   "Kamar 307",
+   "Ari: “Tintanya luntur. Tanggal terakhirnya… besok.”"
+  ],
+  [
+   288.7,
+   "Kamar 307",
+   ""
+  ],
+  [
+   294.8,
+   "Kamar 307",
+   "Ari: “Hei. Lihat aku. Kita masih bisa pulang.”"
+  ],
+  [
+   298.9,
+   "Kamar 307",
+   ""
+  ],
+  [
+   300.3,
+   "Kamar 307",
+   "Lina: “Aku tahu. Tapi ada yang belum selesai di sini.”"
+  ],
+  [
+   304.9,
+   "Kamar 307",
+   ""
+  ],
+  [
+   306.8,
+   "Kamar 307",
+   "Ari: “Denahnya punya garis turun dari 307 ke ruang bawah.”"
+  ],
+  [
+   311.5,
+   "Kamar 307",
+   ""
+  ],
+  [
+   313.3,
+   "Kamar 307",
+   "Ari: “Listriknya mungkin menjelaskan semuanya.”"
+  ],
+  [
+   317.5,
+   "Kamar 307",
+   ""
+  ],
+  [
+   319.3,
+   "Kamar 307",
+   "Lina: “Mungkin. Aku ikut.”"
+  ],
+  [
+   322.5,
+   "Kamar 307",
+   ""
+  ],
+  [
+   326.5,
+   "Basement",
+   "Ari: “Panel listriknya masih hidup.”"
+  ]
+ ],
+ "vis": [
+  [
+   148.4,
+   "Lorong berulang",
+   "corridor",
+   "attendant",
+   false
+  ],
+  [
+   323.5,
+   "Basement",
+   "basement",
+   "attendant",
+   true
+  ]
+ ],
+ "fps": 30.5997756211083,
+ "done": false,
+ "titles": [
+  "Kedatangan",
+  "Lobi",
+  "Ruang lift",
+  "Lorong berulang",
+  "Kamar 307",
+  "Basement",
+  "Pintu merah 404",
+  "Pintu akhir",
+  "Rooftop"
+ ],
+ "dark": [],
+ "console": [
+  "warning: [.WebGL-0x8bc00373400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x8bc00373400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x8bc00373400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x8bc00373400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+ ],
+ "network": [],
+ "wall": 240
+}
