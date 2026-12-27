@@ -5,6 +5,7 @@
 // Status per anomali: ready -> sensing -> cooldown -> ready. Pemicuan ulang butuh dua hal: cooldown habis
 // DAN Lina sudah keluar dari jangkauan sejak deteksi terakhir.
 import * as THREE from 'three';
+import { startSenseRun } from '../characters/shared/senseRun.js';
 import { transitionExpression } from '../characters/shared/FacialExpression.js';
 
 const EXIT = 1.15;          // histeresis: keluar jangkauan = radius x 1,15
@@ -28,6 +29,7 @@ export class SixthSenseSystem {
   }
   reset() {
     this.releaseAlly();
+    if (this.sensor?.senseRun) this.sensor.senseRun.release = true;
     this.current = null; this.follow = null; this.strength = 0; this.focus = null; this.state = 'idle';
     for (const a of this.anomalies) Object.assign(a, { status: 'ready', wait: 0, rearmed: true });
   }
@@ -71,26 +73,39 @@ export class SixthSenseSystem {
     const reaction = { ...this.profile.reactions[level] };
     if (anomaly.line) reaction.line = anomaly.line;
     if (anomaly.stepBack === false) reaction.stepBack = 0;
+    anomaly.status = 'sensing'; anomaly.rearmed = false;
+    this.releaseAlly();
+    this.focus = anomaly;
+    if (s.state === 'Running' && s.loco.moving) { // sedang lari: tumpangkan reaksi, jangan ganti state
+      startSenseRun(s, level, reaction.expression, anomaly.point);
+      this.current = { anomaly, level, reaction, token: s.commands, warned: false, overlay: true };
+    } else this.stopAndSense(anomaly, level, reaction);
+    this.onEvent('detect', { id: anomaly.id, level, ability: anomaly.ability });
+  }
+
+  stopAndSense(anomaly, level, reaction) {
+    const s = this.sensor;
     s.commands++;
     s.cancel();
     s.loco.stop(); // melambat bertahap sesuai percepatan gait
     s.action = 'indra keenam';
     const allyPoint = this.ally?.ch.object.visible ? this.ally.ch.object.position : null;
     s.play('Sensing', { reaction, target: anomaly.point, ally: allyPoint }, { force: true });
-    anomaly.status = 'sensing'; anomaly.rearmed = false;
     this.current = { anomaly, level, reaction, token: s.commands, warned: false };
-    this.releaseAlly();
     this.follow = allyPoint ? { anomaly, reaction, t: 0, step: 0, token: this.ally.commands, endAt: null } : null;
-    this.focus = anomaly;
-    this.onEvent('detect', { id: anomaly.id, level, ability: anomaly.ability });
   }
 
   track(dt) {
     const c = this.current, s = this.sensor, a = c.anomaly;
-    if (s.commands !== c.token || s.state !== 'Sensing') return this.finish('interrupted');
+    if (s.commands !== c.token || s.state !== (c.overlay ? 'Running' : 'Sensing')) return this.finish('interrupted');
     if (!a.active || this.distance(a) > a.radius * EXIT) return this.finish('left');
-    if (!c.warned && s.t >= c.reaction.warnAt) { c.warned = true; this.onEvent('warn', { id: a.id, level: c.level, line: c.reaction.line }); }
-    if (s.t >= c.reaction.total) return this.finish('done');
+    const t = c.overlay ? s.senseRun.t : s.t;
+    if (c.overlay && s.senseRun.stopAt && t >= s.senseRun.stopAt) { // kuat: berhenti lalu reaksi penuh
+      s.senseRun.release = true;
+      return this.stopAndSense(a, c.level, c.reaction);
+    }
+    if (!c.warned && t >= c.reaction.warnAt) { c.warned = true; this.onEvent('warn', { id: a.id, level: c.level, line: c.reaction.line }); }
+    if (t >= c.reaction.total) return this.finish('done');
   }
 
   finish(reason) {
@@ -98,6 +113,7 @@ export class SixthSenseSystem {
     if (!c) return;
     this.current = null;
     c.anomaly.status = 'cooldown'; c.anomaly.wait = c.anomaly.cooldown;
+    if (s.senseRun) s.senseRun.release = true;
     if (reason !== 'interrupted' && s.state === 'Sensing') {
       s.action = 'idle';
       s.play(reason === 'done' && c.reaction.fatigue ? 'Recovering' : 'Idle', {}, { force: true });
@@ -161,7 +177,7 @@ export class SixthSenseSystem {
     }
     this.strength = damp(this.strength, want, want > this.strength ? 2.2 : 1.4, dt);
     if (this.strength < 0.004 && want === 0) { this.strength = 0; this.focus = this.current?.anomaly ?? null; }
-    this.state = this.current ? (this.sensor.t >= this.current.reaction.warnAt ? 'warning' : 'detecting')
+    this.state = this.current ? ((this.current.overlay ? this.sensor.senseRun?.t ?? 0 : this.sensor.t) >= this.current.reaction.warnAt ? 'warning' : 'detecting')
       : this.anomalies.some((x) => x.status === 'cooldown') ? 'cooldown' : 'idle';
   }
   dispose() { this.reset(); }

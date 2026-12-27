@@ -18,9 +18,11 @@ export class SecondaryMotion {
     this.accessory = accessory;
     this.pack = new Spring(90, 8); this.head = new Spring(140, 13);
     this.hands = [new Spring(160, 12), new Spring(160, 12)];
+    this.hairYaw = new Spring(70, 9); this.hairBack = new Spring(60, 7);
     this.reset();
   }
-  reset() { this.prev = null; [this.pack, this.head, ...this.hands].forEach((s) => s.reset()); if (this.accessory) this.accessory.rotation.set(0, 0, 0); }
+  reset() { this.prev = null; [this.pack, this.head, this.hairYaw, this.hairBack, ...this.hands].forEach((s) => s.reset());
+    this.hair?.rotation.set(0, 0, 0); if (this.accessory) this.accessory.rotation.set(0, 0, 0); }
   apply(pose, dt, loco) {
     if (dt <= 0) return this.write(pose);
     const hipY = loco.hipY, lean = (pose.r.Spine?.[0] ?? 0) + (pose.r.Chest?.[0] ?? 0);
@@ -33,7 +35,13 @@ export class SecondaryMotion {
     this.out = { head: clamp((this.head.x - lean) * 0.5, 0.12), hands: this.hands.map((s, i) => clamp((s.x - arms[i]) * 0.6, 0.35)) };
     this.prev = { hipY, lean, arms, vy };
     this.write(pose, loco);
-    if (this.hair) this.hair.rotation.x = Math.max(0, this.pack.x * 0.3 + (loco.run ?? 0) * 0.1); // hanya ke belakang
+    if (this.hair) { // ujung rambut tertinggal dari kepala; dibatasi agar tidak menembus bahu
+      const yaw = (pose.r.Neck?.[1] ?? 0) + (pose.r.Head?.[1] ?? 0) + (pose.r.Chest?.[1] ?? 0);
+      const lag = clamp(this.hairYaw.step(yaw, dt) - yaw, 0.22);
+      const back = this.hairBack.step((loco.run ?? 0) * 0.16 + loco.speed * 0.025, dt);
+      const bounce = this.pack.x * 0.3;
+      this.hair.rotation.set(Math.max(-0.02, Math.min(0.42, back + bounce + Math.abs(lag) * 0.25)), lag, lag * 0.45);
+    }
   }
   write(pose, loco) {
     if (!this.out) return;

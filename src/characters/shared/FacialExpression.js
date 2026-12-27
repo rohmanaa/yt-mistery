@@ -4,6 +4,7 @@
 export const BROWS = { // y: naik/turun, tilt: + ujung dalam naik, x: merapat, tip: ujung luar
   neutral: {}, raised: { y: 0.2 }, lowered: { y: -0.1 }, innerRaised: { y: 0.07, tilt: 0.38, tip: -0.06 },
   angledDown: { y: -0.06, tilt: -0.34, tip: 0.05 }, furrowed: { y: -0.11, tilt: -0.2, x: 0.09 }, asymmetric: { y: 0.24, tilt: 0.14 },
+  panicked: { y: 0.17, tilt: 0.34, x: 0.05, tip: -0.05 },
 };
 // nama bentuk, skala lebar, skala tinggi
 export const MOUTH = {
@@ -42,7 +43,7 @@ Object.assign(EMOTIONS, {
   'lari fokus': E('run focus', 'lowered', 'lowered', 'slightlyOpen', { lid: 0.18 }),
   'lari takut': E('run fear', 'innerRaised', 'innerRaised', 'fullyOpen', { open: 1.28 }),
   'lari lelah': E('run tired', 'innerRaised', 'innerRaised', 'slightlyOpen', { lid: 0.48, gaze: [0, -0.4] }),
-  'lari panik': E('run panic', 'raised', 'raised', 'scream', { open: 1.34 }),
+  'lari panik': E('run panic', 'panicked', 'panicked', 'scream', { open: 1.34 }),
   'lari waspada': E('run alert', 'furrowed', 'furrowed', 'tight', { lid: 0.12 }),
 });
 const ALIAS = { tersenyum: 'senang', ramah: 'senyum sopan', menyelidik: 'curiga', waspada: 'curiga' };
@@ -82,6 +83,16 @@ export function transitionExpression(ch, emotion, duration = 0.45, { intensity =
   ch.expression = key; f.hold = hold; f.gaze = null;
   f.mouth = k > 0.25 ? e.mouth : 'neutral'; f.shut = k > 0.6 ? e.shut : null;
   retarget(ch, values(e, k), duration);
+  return true;
+}
+/** Campuran dua preset: weight 0 = base, 1 = over. Dipakai indra keenam agar ekspresi lari tidak hilang. */
+export function blendExpression(ch, base, over, weight, duration = 0.45, intensity = 1) {
+  const a = EMOTIONS[base], b = EMOTIONS[over] ?? EMOTIONS[ALIAS[over]];
+  if (!a || !b) return false;
+  const f = fx(ch), w = Math.max(0, Math.min(1, weight)), va = values(a, intensity), vb = values(b, 1);
+  ch.expression = w > 0.5 ? (EMOTIONS[over] ? over : ALIAS[over]) : base;
+  f.hold = Infinity; f.gaze = null; f.shut = null; f.mouth = (w > 0.5 ? b : a).mouth;
+  retarget(ch, Object.fromEntries(Object.keys(va).map((k) => [k, va[k] + (vb[k] - va[k]) * w])), duration);
   return true;
 }
 export const setExpression = (ch, emotion, intensity = 1) => transitionExpression(ch, emotion, 0.35, { intensity });

@@ -1,5 +1,5 @@
 // Gaya gerak, daftar aksi, dan ekspresi Lina.
-export const style = { intensity: 0.9, armL: 0.3, armR: 0.9, rest: { LeftUpperArm: [-0.2, 0, 0.05], LeftForearm: [-0.95, 0, 0] }, seed: 23, posture: { spine: 0.08, shoulder: 0.09, arms: -0.04, stride: 0.9, glance: 0.22, guard: 1.15 } };
+export const style = { intensity: 0.9, armL: 0.3, armR: 0.9, rest: { LeftUpperArm: [-0.2, 0, 0.05], LeftForearm: [-0.95, 0, 0] }, seed: 23, posture: { spine: 0.08, shoulder: 0.09, arms: -0.04, stride: 0.9, glance: 0.22, guard: 1.15 }, runArm: { forward: -0.5, elbow: -1.3, out: 0.1, twist: 0.3 } };
 export const actions = ['idle', 'jalan', 'lari', 'berhenti', 'kiri', 'kanan', 'melihat sekitar', 'mencatat', 'menunjuk', 'angkat senter', 'buka pintu', 'tutup pintu', 'ambil benda', 'kaget', 'takut', 'gemetar ringan', 'gemetar sedang', 'gemetar kuat', 'berpikir', 'menoleh ke Ari', 'pulih'];
 export const expressions = ['netral', 'senang', 'khawatir', 'kaget', 'curiga', 'berpikir', 'lega', 'tegas'];
 

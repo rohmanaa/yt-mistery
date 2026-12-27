@@ -6,6 +6,8 @@ import { Locomotion } from './Locomotion.js';
 import { Tremble } from './TrembleSystem.js';
 import { SecondaryMotion } from './SecondaryMotion.js';
 import { runMood } from './runMood.js';
+import { runArm } from './runArm.js';
+import { senseRun } from './senseRun.js';
 import { facialLayer } from './facialLayer.js';
 import { STATES } from './states.js';
 import { transitionExpression } from './FacialExpression.js';
@@ -45,7 +47,7 @@ export class AnimationController {
 
   reset() {
     this.commands++;
-    this.senseFlags = null; this.moodState = null;
+    this.senseFlags = null; this.moodState = null; this.senseRun = null;
     this.cancel();
     this.drop();
     this.hand = { point: new THREE.Vector3(), w: 0, grip: 0, twist: 0 };
@@ -198,7 +200,9 @@ export class AnimationController {
     if (x.shake > 0.05 && !this.tremble.params) this.tremble.start('kuat', { fromFace: true });
     else if (x.shake <= 0.05 && this.tremble.params?.fromFace) this.tremble.stop(true);
     runMood(this, pose, dt);
+    senseRun(this, pose, dt);
     this.tremble.apply(pose, dt, k);
+    runArm(pose, this.style.runArm, loco.run);
     this.secondary.apply(pose, dt, loco);
     for (const key of ['crouch', 'lean']) this.cur[key] = damp(this.cur[key], this.body[key], 14, dt);
     const { crouch, lean } = this.cur;
