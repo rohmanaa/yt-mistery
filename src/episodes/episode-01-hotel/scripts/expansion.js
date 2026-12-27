@@ -46,6 +46,8 @@ export function expand(event) {
     if (mood) steps.push({ at: at + 0.4, mood: [who, mood] });
     const len = lengthOf(text);
     if (!wide && text && i % 3 === 1) steps.push({ at: at + len - 1.6, shot: { front: other, distance: 2.2 } });
+    // insert benda petunjuk saat dialognya menyebutnya
+    if (text?.includes('berlabel 404')) steps.push({ at: at + 1.8, shot: 'closeup' });
     at += len;
   });
   return { ...event, duration: at, steps };

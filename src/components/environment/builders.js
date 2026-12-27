@@ -103,3 +103,18 @@ export function createSwingDoor(parent, x, y, z, { w = 1.8, h = 3, material = 'w
   door.apply = (v) => { pivot.rotation.y = -v * 1.7 * door.dir; };
   return door;
 }
+
+/** Dinding satu sisi untuk sisi set yang terbuka: terlihat dari dalam, tembus dari luar (kamera establishing tetap bisa masuk). */
+export function createInnerWall(group, w, h, z, { x = 0, material = 'wallpaper', trim = 'woodDark' } = {}) {
+  for (const [name, height, dz] of [[material, h, 0], [trim, 1, -0.02]]) {
+    if (!name) continue;
+    const g = new THREE.PlaneGeometry(w, height), uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 2, uv.getY(i) * height / 2);
+    const m = new THREE.Mesh(g, mat(name));
+    m.position.set(x, height / 2, z + dz);
+    m.rotation.y = Math.PI;
+    m.receiveShadow = true;
+    m.name = 'dinding-depan';
+    group.add(m);
+  }
+}

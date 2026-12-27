@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Builder } from '../../../core/AssetManager.js';
-import { createVoxelDoor, createVoxelWindow, createVoxelLamp } from '../../../components/environment/builders.js';
+import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createInnerWall } from '../../../components/environment/builders.js';
 
 export const MODULE_LENGTH = 8;
 /** Modul lorong 8 x 4 x 4.5 blok. Nomor pintu berulang 301-320: lorong tidak pernah habis. */
@@ -39,6 +39,7 @@ export function buildCorridor() {
   end.material.userData.owned = true;
   end.position.y = 2.25;
   group.add(end);
+  createInnerWall(group, 4.4, 4.5, 4);
   extend(10);
   return {
     group, ceiling, extend,

@@ -1,7 +1,7 @@
 // Lokasi penting cerita dari Episode Storyboard: lift, pintu merah 404, pintu bercahaya.
 import * as THREE from 'three';
 import { Builder, box, textSign } from '../../../core/AssetManager.js';
-import { createVoxelText, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor, Door } from '../../../components/environment/builders.js';
+import { createVoxelText, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor, createInnerWall, Door } from '../../../components/environment/builders.js';
 import { createVoxelProp as prop, createTrolley } from '../props/hotelProps.js';
 import { corridorModule } from './corridor.js';
 import { anomalies404 } from '../scripts/anomalies.js';
@@ -25,6 +25,7 @@ export function buildLift() {
   top.box('woodDark', 17, 0.3, 12.5, 0, 6.15, 0);
   const group = b.build(), ceiling = top.build();
   group.add(ceiling);
+  createInnerWall(group, 16.4, 6, 5.95);
   const door = new Door();
   const panels = [-1, 1].map((s) => { const m = box(2.1, 4.3, 0.2, 'metal', 0, 2.15, -5.1); m.material = owned(new THREE.MeshStandardMaterial({ color: 0x7d838c, metalness: 0.35, roughness: 0.6 })); m.userData.side = s; group.add(m); return m; });
   door.apply = (v) => panels.forEach((m) => { m.position.x = m.userData.side * (1.05 + v * 1.9); });
@@ -50,6 +51,7 @@ export function buildSecret404() {
   b.box('red', 0.14, 3.2, 0.2, -0.98, 1.6, z + 0.25).box('red', 0.14, 3.2, 0.2, 0.98, 1.6, z + 0.25).box('red', 2.1, 0.14, 0.2, 0, 3.2, z + 0.25);
   b.box('red', 1.8, 3.1, 0.1, 0, 1.55, z - 0.6);
   group.add(b.build());
+  createInnerWall(group, 4.4, 4.5, 4);
   const red = owned(new THREE.MeshStandardMaterial({ color: 0x5a0d0d, emissive: 0x3a0303, roughness: 0.6 }));
   const glow = owned(new THREE.MeshStandardMaterial({ color: 0x200000, emissive: 0xff5a3a, emissiveIntensity: 0.9 }));
   const door = createSwingDoor(group, 0, 0, z + 0.3, { w: 1.8, h: 3.1, material: red, label: '404', labelColor: glow });

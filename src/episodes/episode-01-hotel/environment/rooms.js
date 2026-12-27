@@ -1,7 +1,7 @@
 // Kamar 307, basement, rooftop.
 import * as THREE from 'three';
 import { Builder, textSign, rng, unitBox, mat } from '../../../core/AssetManager.js';
-import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor } from '../../../components/environment/builders.js';
+import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor, createInnerWall } from '../../../components/environment/builders.js';
 import { createVoxelProp as prop, createHotelBook, createAccessCard } from '../props/hotelProps.js';
 import { addRain } from './exterior.js';
 import { anomalies307 } from '../scripts/anomalies.js';
@@ -43,6 +43,7 @@ export function buildRoom307() {
   top.box('woodDark', 8.8, 0.3, 8.8, 0, 4.65, 0);
   const group = b.build(), ceiling = top.build();
   group.add(ceiling);
+  createInnerWall(group, 8.6, 4.5, 4.28);
   const moonlight = new THREE.PointLight(0x5a86ff, 6, 8, 1.3);
   moonlight.position.set(2.6, 2.6, -3.3); group.add(moonlight);
   // Pintu "307" kedua: belum ada saat masuk; muncul saat tidak sedang dilihat kamera
@@ -84,6 +85,10 @@ export function buildBasement() {
   for (const x of [-10.4, -9.9]) top.box('rust', 0.3, 0.3, 17, x, 4.4, 0);
   b.box('metal', 0.3, 4.4, 0.3, 8.8, 2.2, -8.5);
   for (const x of [5.2, 7]) { b.box('metal', 1.5, 2, 0.4, x, 2.2, -8.55).box('black', 1.1, 0.5, 0.1, x, 2.7, -8.32).box('red', 0.14, 0.14, 0.1, x - 0.4, 1.8, -8.32).box('gold', 0.14, 0.14, 0.1, x + 0.1, 1.8, -8.32); }
+  // saklar keempat berlabel 404, satu-satunya yang menyala
+  for (let i = 0; i < 4; i++) b.box('black', 0.2, 0.34, 0.08, 6.55 + i * 0.3, 2.7, -8.24).box(i === 3 ? 'red' : 'metal', 0.1, 0.14, 0.08, 6.55 + i * 0.3, i === 3 ? 2.76 : 2.64, -8.18);
+  const label404 = textSign(['404'], 0.42, 0.24, { glow: false, bg: '#d9cba6', color: '#7a0d0d' });
+  label404.position.set(7.45, 2.33, -8.24); b.add(label404);
   createVoxelDoor(b, 0, 0, -8.7, { w: 1.8, h: 3 });
   createVoxelDoor(b, -10.7, 0, -4, { ry: Math.PI / 2 });
   const s = textSign(['SERVICE · B1'], 2.6, 0.6, { glow: false, bg: '#1d2730', color: '#cfe3f2' });
@@ -98,6 +103,7 @@ export function buildBasement() {
   const group = b.build(), ceiling = top.build();
   group.add(ceiling);
   lights.forEach((l) => group.attach(l)); // lampu tetap menyala saat plafon disembunyikan
+  createInnerWall(group, 22, 5, 8.95, { material: 'concrete', trim: null });
   return {
     group, ceiling,
     update: (dt, t) => { lights[0].intensity = Math.sin(t * 2.1) > 0.7 && Math.sin(t * 43) > 0.2 ? 1.5 : 10; },
@@ -107,7 +113,7 @@ export function buildBasement() {
       establishing: { from: [0, 3.8, 11], to: [0, 3.2, 9], look: [0, 1.8, -6], fov: 52 },
       wide: { from: [-8, 3, 7], look: [2, 1.4, -4], fov: 48 },
       medium: { from: [3, 1.9, -2.4], look: [-0.2, 1.3, 1.5], fov: 40 },
-      closeup: { from: [5, 2.2, -5.5], to: [5.3, 2.2, -6], look: [5.6, 2.2, -8.5], fov: 34, dof: true },
+      closeup: { from: [6.3, 2.6, -5.6], to: [6.7, 2.55, -6.1], look: [7.05, 2.45, -8.5], fov: 34, dof: true },
       ots: { from: [-1.8, 2.3, 3.4], look: [0, 1.6, -8], fov: 34, dof: true },
       tracking: { follow: 'ari', offset: [3, 1, 3], fov: 40 },
       dolly: { from: [0, 2, 8], to: [0, 1.8, -1], look: [0, 1.7, -9], fov: 42 },
