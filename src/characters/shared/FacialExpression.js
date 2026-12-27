@@ -37,6 +37,14 @@ export const EMOTIONS = {
   menatap: E('staring', 'lowered', 'lowered', 'neutral', { open: 1.3, head: [0.14, 0, 0], lean: 0.05 }),
   misterius: E('mysterious', 'angledDown', 'furrowed', 'asymmetric', { lid: 0.45, gaze: [0.7, 0], head: [0.24, -0.2, 0.08], shade: 1 }),
 };
+// ekspresi lari: tanpa lean/back agar mekanika sprint tidak berubah
+Object.assign(EMOTIONS, {
+  'lari fokus': E('run focus', 'lowered', 'lowered', 'slightlyOpen', { lid: 0.18 }),
+  'lari takut': E('run fear', 'innerRaised', 'innerRaised', 'fullyOpen', { open: 1.28 }),
+  'lari lelah': E('run tired', 'innerRaised', 'innerRaised', 'slightlyOpen', { lid: 0.48, gaze: [0, -0.4] }),
+  'lari panik': E('run panic', 'raised', 'raised', 'scream', { open: 1.34 }),
+  'lari waspada': E('run alert', 'furrowed', 'furrowed', 'tight', { lid: 0.12 }),
+});
 const ALIAS = { tersenyum: 'senang', ramah: 'senyum sopan', menyelidik: 'curiga', waspada: 'curiga' };
 for (const [k, v] of Object.entries(EMOTIONS)) ALIAS[v.label] = k; // boleh memakai nama Inggris
 

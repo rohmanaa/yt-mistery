@@ -39,7 +39,9 @@ export function createVoxelHead(parent, c, prof) {
   part(head, 2.5, 2.6 - jawH, 2.4, SKIN, 0, jawH + (2.6 - jawH) / 2, 0);
   part(head, 2.5 * jaw, jawH, 2.4, SKIN, 0, jawH / 2, 0);
   const face = D.createFace(head, c, SKIN, prof);
+  const before = new Set(head.children);
   createVoxelHair(head, c);
+  if (c.hairStyle === 'long') swingHair(head, head.children.filter((o) => !before.has(o)));
   const veil = new THREE.MeshBasicMaterial({ color: 0x05030a, transparent: true, opacity: 0.55, depthWrite: false });
   face.shade = box(2.52, 1.5, 0.02, veil, 0, 1.65, 1.34);
   face.shade.castShadow = face.shade.receiveShadow = false;
@@ -123,3 +125,13 @@ export function createVoxelCharacter(def) {
 
 // Ekspresi: lihat ./expression.js
 export { setExpression } from './FacialExpression.js';
+
+function swingHair(head, hair) {
+  const ys = hair.map((o) => o.position.y), top = Math.max(...ys), mid = (top + Math.min(...ys)) / 2;
+  const tail = hair.filter((o) => o.position.y < mid && o.position.z < 0);
+  if (!tail.length) return;
+  const pivot = new THREE.Group(); pivot.name = 'HairSwing';
+  pivot.position.set(0, mid, tail.reduce((s, o) => s + o.position.z, 0) / tail.length);
+  head.add(pivot);
+  for (const o of tail) { o.position.sub(pivot.position); pivot.add(o); }
+}

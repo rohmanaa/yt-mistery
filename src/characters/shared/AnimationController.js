@@ -5,6 +5,7 @@ import { JointController, Pose } from './JointController.js';
 import { Locomotion } from './Locomotion.js';
 import { Tremble } from './TrembleSystem.js';
 import { SecondaryMotion } from './SecondaryMotion.js';
+import { runMood } from './runMood.js';
 import { facialLayer } from './facialLayer.js';
 import { STATES } from './states.js';
 import { transitionExpression } from './FacialExpression.js';
@@ -32,6 +33,7 @@ export class AnimationController {
     this.loco.strideScale = this.style.posture?.stride ?? 1;
     this.tremble = new Tremble(this.style.seed);
     this.secondary = new SecondaryMotion(ch.accessory);
+    this.secondary.hair = ch.object.getObjectByName('HairSwing');
     this.speedScale = 1; this.paused = false;
     this.commands = 0; // bertambah tiap perintah baru; dipakai untuk mendeteksi interupsi
     this.reset();
@@ -43,7 +45,7 @@ export class AnimationController {
 
   reset() {
     this.commands++;
-    this.senseFlags = null;
+    this.senseFlags = null; this.moodState = null;
     this.cancel();
     this.drop();
     this.hand = { point: new THREE.Vector3(), w: 0, grip: 0, twist: 0 };
@@ -195,6 +197,7 @@ export class AnimationController {
     if (free && x.chin > 0.01) def.chin(this, pose, x.chin);
     if (x.shake > 0.05 && !this.tremble.params) this.tremble.start('kuat', { fromFace: true });
     else if (x.shake <= 0.05 && this.tremble.params?.fromFace) this.tremble.stop(true);
+    runMood(this, pose, dt);
     this.tremble.apply(pose, dt, k);
     this.secondary.apply(pose, dt, loco);
     for (const key of ['crouch', 'lean']) this.cur[key] = damp(this.cur[key], this.body[key], 14, dt);

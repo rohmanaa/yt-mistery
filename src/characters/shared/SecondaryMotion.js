@@ -33,6 +33,7 @@ export class SecondaryMotion {
     this.out = { head: clamp((this.head.x - lean) * 0.5, 0.12), hands: this.hands.map((s, i) => clamp((s.x - arms[i]) * 0.6, 0.35)) };
     this.prev = { hipY, lean, arms, vy };
     this.write(pose, loco);
+    if (this.hair) this.hair.rotation.x = Math.max(0, this.pack.x * 0.3 + (loco.run ?? 0) * 0.1); // hanya ke belakang
   }
   write(pose, loco) {
     if (!this.out) return;
