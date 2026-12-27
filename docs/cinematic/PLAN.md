@@ -53,6 +53,38 @@ Aturan:
 
 Contoh vertikal disarankan setelah Fase 2: EV-04 Watcher melewati Fase 3-6 lebih dulu, supaya rasa sinematiknya bisa dinilai sebelum diterapkan ke semua event.
 
+## Audio per episode: voice, musik, efek
+Setiap episode menyimpan audionya di foldernya sendiri, jadi episode bisa ditambah atau dipindah tanpa mencampur file.
+
+```
+src/episodes/episode-01-hotel/audio/
+  manifest.js        daftar id -> file, volume, loop
+  voice/             satu file per baris dialog
+  music/             satu file atau stem per state musik
+  ambience/          suara ruang per lokasi (loop)
+  sfx/               foley dan efek khusus episode ini
+  CREDITS.md         sumber dan lisensi tiap file
+src/episodes/episode-02-village/audio/    (struktur sama)
+src/episodes/episode-03-train/audio/      (struktur sama)
+public/assets/audio/shared/               hanya yang benar-benar dipakai lintas episode
+```
+
+| Jenis | Pola nama | Contoh |
+|---|---|---|
+| Voice | `<event>_<nomor>_<tokoh>.mp3` | `ev02_01_ari.mp3` |
+| Musik | `<state>[_<stem>].mp3` | `suspense_low_cello.mp3` |
+| Ambience | `<lokasi>.mp3` | `corridor.mp3` |
+| SFX | `<benda>_<aksi>[_<nomor>].mp3` | `door404_knock_01.mp3` |
+
+Aturan:
+- `episode.config.js` mengisi `audio` dari `audio/manifest.js`; `AudioManager` hanya memuat manifest episode yang diputar.
+- Urutan cari: file episode, lalu `shared/`, lalu suara sintetis (bila ada). Voice tanpa file tetap tampil sebagai subtitle, dan kekurangannya dicatat.
+- Bila voice tersedia, durasi baris dan lip-sync mengikuti panjang audio; cue sesudahnya tidak boleh menimpa dialog.
+- Musik diredam otomatis saat ada voice.
+- Format MP3 atau OGG agar repo tidak membengkak; WAV mentah disimpan di luar repo.
+
+Pengerjaan (bagian Fase 5): buat struktur folder dan manifest, pindahkan pengisian `audio` ke manifest, tambahkan loader, lalu tes bahwa setiap id di manifest menunjuk file yang ada.
+
 ## Risiko
 - **Performa HP:** SpotLight berbayang dan pass tambahan mahal; FPS harus diukur di perangkat asli, bukan di render perangkat lunak.
 - **Shader:** menambah atau menghapus lampu saat berjalan memicu kompilasi ulang; lampu disiapkan sejak adegan dimuat.
@@ -65,4 +97,4 @@ Dasar sangat gelap; satu sumber cahaya yang jelas asalnya; siluet backlit; kontr
 ## Asumsi (mohon dikoreksi)
 1. Rekonstruksi Stage 11 beserta perubahan Stage 12 dianggap naskah resmi; EV-00 dipertahankan.
 2. Pintu 404 tetap tertutup (keputusan Stage 12).
-3. Musik dan suara sintetis dulu; file asli bisa menggantikan lewat `episode.config.js`.
+3. Musik dan suara sintetis dulu; file asli bisa menggantikan lewat `audio/manifest.js` tiap episode.
