@@ -1,7 +1,7 @@
 // Definisi Ari: identitas, tampilan, dan gabungan modul karakternya.
-import { anatomy } from './ari.anatomy.js';
-import { style, actions, expressions } from './ari.animation.js';
-import { addGear } from './ari.gear.js';
+import { anatomy } from './rig/AriRig.js';
+import { style, actions, expressions } from './animation/AriAnimation.js';
+import { addGear } from './model/AriGear.js';
 
 export const profile = {
   id: 'ari',

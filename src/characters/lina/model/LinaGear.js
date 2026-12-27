@@ -1,7 +1,7 @@
 // Tas selempang, buku catatan, dan pena Lina. Dipanggil sebelum penskalaan proporsi dan rig.
-import { mat } from '../../core/AssetManager.js';
-import * as D from '../shared/details.js';
-import { part, joint } from '../shared/parts.js';
+import { mat } from '../../../core/AssetManager.js';
+import * as D from '../../shared/details.js';
+import { part, joint } from '../../shared/parts.js';
 
 export function addGear({ torso, armR, armL }) {
   const props = {};

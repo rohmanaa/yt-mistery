@@ -1,7 +1,7 @@
 // Detail karakter V2. Hanya menambah voxel tipis di permukaan; ukuran dan pivot dasar tidak berubah.
 import * as THREE from 'three';
 import { box, flat, mat } from '../../core/AssetManager.js';
-import { anatomy as ariAnatomy } from '../ari/ari.anatomy.js';
+import { anatomy as ariAnatomy } from '../ari/rig/AriRig.js';
 
 const material = (c) => (typeof c === 'number' ? flat(c) : c);
 export function add(parent, w, h, d, c, x, y, z) { const m = box(w, h, d, material(c), x, y, z); parent.add(m); return m; }

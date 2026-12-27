@@ -1,8 +1,8 @@
 // Definisi Lina: identitas, tampilan, dan gabungan modul karakternya.
-import { anatomy } from './lina.anatomy.js';
-import { style, actions, expressions } from './lina.animation.js';
-import { addGear } from './lina.gear.js';
-import { sense } from './lina.sense.js';
+import { anatomy } from './rig/LinaRig.js';
+import { style, actions, expressions } from './animation/LinaAnimation.js';
+import { addGear } from './model/LinaGear.js';
+import { sense } from './behavior/SixthSenseBehavior.js';
 
 export const profile = {
   id: 'lina',

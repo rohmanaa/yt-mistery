@@ -3,7 +3,7 @@ import { buildStudio } from './studio.js';
 import { buildLab } from './lab.js';
 import { buildGallery } from './gallery.js';
 import { buildSense } from './sense.js';
-import { getEpisode } from '../episodes/index.js';
+import { getEpisode } from '../episodes/EpisodeRegistry.js';
 
 export const episode = getEpisode('episode-01-hotel');
 

@@ -1,7 +1,7 @@
 // Ransel, tali, senter, dan tudung Ari. Dipanggil sebelum penskalaan proporsi dan rig.
-import { mat } from '../../core/AssetManager.js';
-import * as D from '../shared/details.js';
-import { part, joint, buildTorch } from '../shared/parts.js';
+import { mat } from '../../../core/AssetManager.js';
+import * as D from '../../shared/details.js';
+import { part, joint, buildTorch } from '../../shared/parts.js';
 
 export function addGear({ torso, armR, design: c }) {
   const props = {};

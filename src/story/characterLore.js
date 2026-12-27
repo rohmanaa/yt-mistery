@@ -1,10 +1,10 @@
 // Pintu masuk tunggal untuk semua episode. Impor dari sini, jangan menyalin profil ke naskah episode.
 import { profile as ariProfile } from '../characters/ari/ari.config.js';
-import { abilities as ariAbilities } from '../characters/ari/ari.abilities.js';
-import { acting as ariAnimation } from '../characters/ari/ari.animation.js';
+import { abilities as ariAbilities } from '../characters/ari/behavior/AriAbilities.js';
+import { acting as ariAnimation } from '../characters/ari/animation/AriAnimation.js';
 import { profile as linaProfile } from '../characters/lina/lina.config.js';
-import { abilities as linaAbilities } from '../characters/lina/lina.abilities.js';
-import { acting as linaAnimation } from '../characters/lina/lina.animation.js';
+import { abilities as linaAbilities } from '../characters/lina/behavior/LinaAbilities.js';
+import { acting as linaAnimation } from '../characters/lina/animation/LinaAnimation.js';
 export { abilityRules } from './abilityRules.js';
 export { relationshipRules } from './relationshipRules.js';
 

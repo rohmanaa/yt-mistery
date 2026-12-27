@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { box, flat } from '../../core/AssetManager.js';
 import { metricsFor } from './anatomy.js';
-import { anatomy as ariAnatomy } from '../ari/ari.anatomy.js';
+import { anatomy as ariAnatomy } from '../ari/rig/AriRig.js';
 
 export const JOINTS = ['CharacterRoot', 'Hips', 'Spine', 'Chest', 'Neck', 'Head',
   ...['Left', 'Right'].flatMap((s) => ['Shoulder', 'UpperArm', 'Forearm', 'Hand', 'UpperLeg', 'LowerLeg', 'Foot'].map((j) => s + j))];

@@ -2,7 +2,7 @@ import '../setup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { EPISODES } = await import('../../src/episodes/index.js');
+const { EPISODES } = await import('../../src/episodes/EpisodeRegistry.js');
 const { SCENES } = await import('../../src/preview/scenes.js');
 const { Scene } = await import('../../src/core/Scene.js');
 
