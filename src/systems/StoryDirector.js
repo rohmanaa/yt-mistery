@@ -36,6 +36,13 @@ function frontShot(stage, { front, distance }) {
     const h = yaw + turn, offset = new Vector3(Math.sin(h) * distance * zoom, rise, Math.cos(h) * distance * zoom);
     let score = -Math.abs(turn) * 3 - Math.max(0, Math.abs(turn) - 0.85) * 12 - (rise - 0.15) * 2 - (1 - zoom) * 4;
     const eye = head.clone().add(offset);
+    // tokoh lain tidak boleh berdiri di antara kamera dan wajah (kamera di dalam badannya tidak terbaca oleh raycast)
+    for (const other of Object.values(stage.actors)) {
+      if (other === actor || !other.ch.object.visible) continue;
+      const p = other.ch.object.position, k = Math.max(0, Math.min(1, ((p.x - head.x) * offset.x + (p.z - head.z) * offset.z) / (offset.x * offset.x + offset.z * offset.z)));
+      const gap = Math.hypot(p.x - head.x - offset.x * k, p.z - head.z - offset.z * k);
+      if (k > 0.2) score -= Math.max(0, 1.3 - gap) * 14;
+    }
     // wajah, bahu, dan dada harus terlihat: tidak tertutup dinding, meja, tangan, atau tokoh lain
     for (const [drop, penalty] of [[0.1, 14], [-0.15, 14], [-0.55, 5]]) {
       for (const shift of [-0.22, 0, 0.22]) {
