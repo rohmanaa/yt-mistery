@@ -1,8 +1,15 @@
 import * as THREE from 'three';
-import { Builder } from '../../../core/AssetManager.js';
+import { Builder, flat } from '../../../core/AssetManager.js';
 import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createInnerWall } from '../../../components/environment/builders.js';
+import { createHallwayWatcher, WATCHER_POSITION } from '../entities/hallwayWatcher.js';
 
 export const MODULE_LENGTH = 8;
+
+/** Lukisan yang sama di setiap modul: tanda bahwa lorong ini berulang. */
+function painting(b, z) {
+  b.box('gold', 0.08, 1.1, 1.3, 1.96, 2.4, z).box(flat(0x3a4766, 1), 0.05, 0.94, 1.14, 1.92, 2.4, z)
+    .box('stoneDark', 0.02, 0.34, 1.14, 1.89, 2.1, z).box('grass', 0.02, 0.2, 0.6, 1.88, 2.31, z + 0.2).box('linen', 0.02, 0.18, 0.18, 1.88, 2.66, z - 0.3);
+}
 /** Modul lorong 8 x 4 x 4.5 blok. Nomor pintu berulang 301-320: lorong tidak pernah habis. */
 export function corridorModule(index, { lamps = true } = {}) {
   const b = new Builder(), top = new Builder(), z = -index * MODULE_LENGTH;
@@ -14,6 +21,7 @@ export function corridorModule(index, { lamps = true } = {}) {
   const n = 301 + ((index * 2) % 20);
   createVoxelDoor(b, -2, 0, z + 1, { ry: Math.PI / 2, number: n });
   createVoxelDoor(b, 2, 0, z + 1, { ry: -Math.PI / 2, number: n + 1 });
+  painting(b, z - 3);
   if (index % 3 === 2) createVoxelWindow(b, -1.95, 2.5, z - 2.2, { w: 1.2, h: 1.6, lit: false, ry: Math.PI / 2 });
   let light = null;
   for (const s of [-1, 1]) { const l = createVoxelLamp(b, 'wall', s * 1.8, 2.7, z - 1.4, { light: lamps && s === (index % 2 ? 1 : -1) && index < 6, intensity: 4.5, distance: 8 }); light ||= l; }
@@ -41,9 +49,18 @@ export function buildCorridor() {
   group.add(end);
   createInnerWall(group, 4.4, 4.5, 4);
   extend(10);
+  const watcher = createHallwayWatcher();
+  group.add(watcher.group);
+  // kabut amber tipis di belakang titik penampakan: siluet terbaca tanpa menerangi sosoknya.
+  // Menetap, sehingga hilangnya sosok tidak ditandai perubahan cahaya.
+  const haze = new THREE.Mesh(new THREE.PlaneGeometry(4, 4.5), new THREE.MeshBasicMaterial({ color: 0x2e1b0f, transparent: true, opacity: 0.55, depthWrite: false, fog: false }));
+  haze.material.userData.owned = true;
+  haze.position.set(0, 2.25, WATCHER_POSITION[2] - 1.2);
+  group.add(haze);
   return {
-    group, ceiling, extend,
-    update: (dt, t) => { if (lights[2]) lights[2].intensity = Math.sin(t * 1.3) > 0.8 && Math.sin(t * 31) > 0 ? 0.6 : 4.5; },
+    group, ceiling, extend, watcher,
+    story: { watcherShow: () => { watcher.group.visible = true; }, watcherHide: () => { watcher.group.visible = false; } },
+    update: (dt, t) => { watcher.update(t); if (lights[2]) lights[2].intensity = Math.sin(t * 1.3) > 0.8 && Math.sin(t * 31) > 0 ? 0.6 : 4.5; },
     look: { faceFill: [0xffead6, 0.45], bg: 0x040304, fog: [0x140a07, 0.028], hemi: [0xffd2a0, 0x140d14, 0.8], sun: null, exposure: 1.1, bloom: 0.28 },
     spawn: { ari: [-0.5, 0, -3, Math.PI], lina: [0.6, 0, -1.8, Math.PI], attendant: [0, 0, -22, 0] },
     shots: {
