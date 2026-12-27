@@ -76,10 +76,11 @@ function faceShot(stage, { face, turn, distance, fov, rise = 0.05, toward }) {
 }
 
 /** stage: panggung yang adegannya sudah dimuat · io: { cut(shot), say(who, text), sound(name), page(data, seconds) } */
-export function runStep(step, stage, io) {
+export function runStep(step, stage, io, hold) {
   const a = step.actor ? stage.actors[step.actor] : null;
   const shot = step.shot;
-  if (shot) io.cut(shot.face ? withFill(stage, faceShot(stage, shot)) : shot.front ? withFill(stage, frontShot(stage, shot)) : shot.follow ? withFill(stage, followShot(stage, shot)) : shot);
+  // hold = lama shot ini bertahan, supaya gerak from -> to selesai tepat saat cut berikutnya
+  if (shot) io.cut(shot.face ? withFill(stage, faceShot(stage, shot)) : shot.front ? withFill(stage, frontShot(stage, shot)) : shot.follow ? withFill(stage, followShot(stage, shot)) : shot, hold);
   if (step.face) {
     const [from, to] = step.face.map((n) => stage.actors[n]), p = from.ch.object.position, q = to.ch.object.position;
     from.look(q.clone().setY(q.y + 1.6)); from.heading = Math.atan2(q.x - p.x, q.z - p.z);
@@ -104,6 +105,12 @@ export function runStep(step, stage, io) {
   if (step.sound) io.sound(step.sound);
 }
 
+/** Lama tiap shot: sampai cut berikutnya, atau sampai event selesai. */
+export function shotLength(event, step) {
+  const next = event.steps.filter((s) => s.shot && s.at > step.at).map((s) => s.at);
+  return Math.min(event.duration, ...next) - step.at;
+}
+
 export function playEvent(event, { stage, timeline, io, onEnd }) {
-  timeline.play(event.steps.map((s) => ({ at: s.at, run: () => runStep(s, stage, io) })), event.duration, onEnd);
+  timeline.play(event.steps.map((s) => ({ at: s.at, run: () => runStep(s, stage, io, s.shot ? shotLength(event, s) : undefined) })), event.duration, onEnd);
 }

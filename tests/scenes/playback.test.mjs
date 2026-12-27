@@ -69,3 +69,17 @@ test('seek tidak membunyikan efek; pindah antar event; timeline.stop menghentika
   s.timeline.stop();
   assert.equal(s.player.playing, false);
 });
+
+test('gerak kamera selesai tepat saat shot berakhir', async () => {
+  const { shotLength } = await import('../../src/systems/StoryDirector.js');
+  for (const e of episode.timeline) {
+    const cuts = e.steps.filter((s) => s.shot);
+    for (const s of cuts) assert.ok(shotLength(e, s) >= 0, e.id);
+    const last = cuts.reduce((a, b) => (b.at > a.at ? b : a));
+    assert.equal(shotLength(e, last), e.duration - last.at, e.id);
+  }
+  const s = setup(); s.player.play(ev('EV-00')); // dolly 0 -> 1,8 dtk
+  run(s, 1.7);
+  const shot = s.stage.world.shots.dolly;
+  assert.ok(Math.abs(s.engine.camera.position.z - shot.to[2]) < 0.2, String(s.engine.camera.position.z));
+});

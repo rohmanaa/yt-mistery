@@ -14,11 +14,11 @@ export function createApp({ engine, stage: manager, director, timeline, audio })
   let who = CONFIG.startCharacter, shotName = '';
   const sensePanel = setupSensePanel(manager, timeline);
   const io = {
-    cut: (shot) => {
-      if (typeof shot === 'string') return cut(shot);
+    cut: (shot, hold = 6) => {
+      if (typeof shot === 'string') return cut(shot, hold);
       shotName = 'cerita';
       manager.setCeiling(true);
-      director.cut(shot, manager.actors, 6);
+      director.cut(shot, manager.actors, hold);
     },
     say: (name, text) => sensePanel.say(CHARS.get(name).label, text),
     sound: (name) => audio[name]?.(engine.camera),
