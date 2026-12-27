@@ -19,4 +19,4 @@ Pratinjau saat ini dipatok ke Episode 01 (`src/preview/scenes.js`); pemilih epis
 Tombol aksi dan `spawn` mengikuti id karakter, jadi karakter pendukung baru perlu posisi `spawn` di adegannya.
 
 ## Episode 01
-Peran: `scripts/characterRoles.js`. Alur SC-01 sampai SC-05: `scripts/storyEvents.js`. `timeline` masih kosong.
+Peran: `scripts/characterRoles.js`. Alur SC-01 sampai SC-05: `scripts/storyEvents.js`. Timeline: `scripts/timeline.js` (EV-01 sampai EV-09), tabelnya di [TIMELINE.md](TIMELINE.md).

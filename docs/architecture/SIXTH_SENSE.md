@@ -49,6 +49,6 @@ Uji di `rig.html` (baris "Mata Lina"). Bukti: `qc/stage-08/`.
 
 ## Belum ada
 - Perilaku khusus untuk Anomaly Detection, Presence Detection, Echo Perception, Memory Echo, dan Danger Intuition: `ability` masih berupa label (semuanya memakai reaksi dan mata cyan yang sama). Hanya `otherPresence` yang punya perilaku sendiri.
-- Anomali di adegan Episode 01.
+- Anomali di adegan selain Kamar 307 dan Pintu 404 (lihat `episodes/episode-01-hotel/scripts/anomalies.js`).
 - Pemeriksaan garis pandang atau dinding.
 - `manager` memakai `lina` sebagai sensor dan `ari` sebagai rekan.
