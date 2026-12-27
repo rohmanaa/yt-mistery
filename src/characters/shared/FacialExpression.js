@@ -77,14 +77,22 @@ function retarget(ch, patch, duration = 0.25, stagger = null) {
 }
 
 /** opts.duration: lama transisi · opts.hold: lama ekspresi sebelum kembali netral */
+const GUARDED = /takut|panik|kaget|khawatir|lega|konsentrasi|lari/;
 export function transitionExpression(ch, emotion, duration = 0.45, { intensity = 1, hold = Infinity, stagger = null } = {}) {
   const key = EMOTIONS[emotion] ? emotion : ALIAS[emotion], e = EMOTIONS[key];
   if (!e) return false;
   const f = fx(ch), k = Math.max(0, Math.min(1, intensity));
   ch.expression = key; f.hold = hold; f.gaze = null;
   const prev = f.mouth;
+  stagger ??= ch.acting?.face ?? null; // urutan mata > alis > mulut berlaku untuk semua ekspresi
   f.mouth = k > 0.25 ? e.mouth : 'neutral'; f.shut = k > 0.6 ? e.shut : null;
-  retarget(ch, values(e, k), duration, stagger);
+  const v = values(e, k), mask = ch.acting?.mask;
+  if (mask && GUARDED.test(key)) { // wajah sulit dibaca: alis nyaris diam, mulut tetap
+    for (const n in v) if (/^[lr][ytxp]$/.test(n)) v[n] *= mask.brow;
+    Object.assign(v, { open: 1 + (v.open - 1) * mask.eyes, mw: 1, mh: 1, shake: 0, lean: 0, back: 0 });
+    f.mouth = 'neutral'; f.shut = null;
+  }
+  retarget(ch, v, duration, stagger);
   // mulut tidak bertukar seketika: tetap, lewat bentuk perantara, baru bentuk akhir
   if (stagger && duration > 0 && prev !== f.mouth) { f.nextMouth = f.mouth; f.mouth = f.prevMouth = prev; }
   return true;
@@ -95,8 +103,10 @@ export function blendExpression(ch, base, over, weight, duration = 0.45, intensi
   if (!a || !b) return false;
   const f = fx(ch), w = Math.max(0, Math.min(1, weight)), va = values(a, intensity), vb = values(b, 1);
   ch.expression = w > 0.5 ? (EMOTIONS[over] ? over : ALIAS[over]) : base;
-  f.hold = Infinity; f.gaze = null; f.shut = null; f.mouth = (w > 0.5 ? b : a).mouth;
-  retarget(ch, Object.fromEntries(Object.keys(va).map((k) => [k, va[k] + (vb[k] - va[k]) * w])), duration);
+  f.hold = Infinity; f.gaze = null; f.shut = null; const prev = f.mouth;
+  f.mouth = ch.acting?.mask ? 'neutral' : (w > 0.5 ? b : a).mouth;
+  retarget(ch, Object.fromEntries(Object.keys(va).map((k) => [k, va[k] + (vb[k] - va[k]) * w * (ch.acting?.mask?.eyes ?? 1)])), duration, ch.acting?.face ?? null);
+  if (ch.acting?.face && prev !== f.mouth) { f.nextMouth = f.mouth; f.mouth = prev; }
   return true;
 }
 export const setExpression = (ch, emotion, intensity = 1) => transitionExpression(ch, emotion, 0.35, { intensity });
@@ -131,9 +141,10 @@ export function updateExpression(ch, dt, lookYaw = null) {
   }
   // kedip alami dan lirikan kecil saat diam
   f.blinkIn -= dt;
-  if (f.blinkIn <= 0) { f.blink = 0.16; f.blinkIn = 2 + Math.random() * 3.5; }
+  const bl = ch.acting?.blink ?? { time: 0.16, min: 2, range: 3.5 };
+  if (f.blinkIn <= 0) { f.blink = bl.time; f.blinkIn = bl.min + Math.random() * bl.range; }
   f.blink = Math.max(0, f.blink - dt);
-  const blink = f.blink > 0 ? Math.sin((1 - f.blink / 0.16) * Math.PI) : 0;
+  const blink = f.blink > 0 ? Math.sin((1 - f.blink / bl.time) * Math.PI) : 0;
   f.glanceIn -= dt;
   if (f.glanceIn <= 0) { f.glanceIn = 0.9 + Math.random() * 2; f.glance = [(Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.3]; }
   const calmEyes = ['menatap', 'misterius'].includes(ch.expression) ? 0 : 1;

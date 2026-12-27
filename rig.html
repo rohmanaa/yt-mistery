@@ -82,5 +82,14 @@ function shot(yaw, c, d) {
 function ghostDoor(door) { // daun pintu tembus pandang, gagang tetap jelas
   door.handle.parent.traverse((o) => { let h = o; while (h && h !== door.handle) h = h.parent; if (o.isMesh && !h) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.18; o.material.depthWrite = false; } });
 }
-window.viewer = { get a() { return a; }, get lab() { return lab; }, load, play, draw, shot, door, ghostDoor, scene, THREE, CAST, SixthSenseSystem };
+/** Uji siluet: satu warna, tanpa wajah, pakaian, ransel, dan perlengkapan. */
+function silhouette() {
+  const black = new THREE.MeshBasicMaterial({ color: 0x14141a });
+  if (a.ch.accessory) a.ch.accessory.visible = false;
+  for (const p of Object.values(a.ch.props)) if (p) p.visible = false;
+  a.ch.object.traverse((o) => { if (o.isMesh) o.material = black; });
+  scene.background = new THREE.Color(0xe8e8e4);
+  scene.children.forEach((o) => { if (o.type === 'GridHelper') o.visible = false; });
+}
+window.viewer = { silhouette, get a() { return a; }, get lab() { return lab; }, load, play, draw, shot, door, ghostDoor, scene, THREE, CAST, SixthSenseSystem };
 </script>

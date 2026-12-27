@@ -7,6 +7,7 @@ import { Tremble } from './TrembleSystem.js';
 import { SecondaryMotion } from './SecondaryMotion.js';
 import { runMood } from './runMood.js';
 import { runArm } from './runArm.js';
+import { bodyLanguage } from './bodyLanguage.js';
 import { senseRun } from './senseRun.js';
 import { facialLayer } from './facialLayer.js';
 import { STATES } from './states.js';
@@ -38,6 +39,8 @@ export class AnimationController {
     this.secondary.hair = ch.object.getObjectByName('HairSwing');
     this.speedScale = 1; this.paused = false;
     this.commands = 0; // bertambah tiap perintah baru; dipakai untuk mendeteksi interupsi
+    const acting = this.style.acting ?? {};
+    ch.acting = { face: acting.face ?? 0.06, mask: this.style.body?.mask, blink: this.style.body?.blink };
     this.reset();
   }
   get heading() { return this.loco.heading; }
@@ -47,7 +50,7 @@ export class AnimationController {
 
   reset() {
     this.commands++;
-    this.senseFlags = null; this.moodState = null; this.senseRun = null;
+    this.senseFlags = null; this.moodState = null; this.bodyState = null; this.senseRun = null;
     this.cancel();
     this.drop();
     this.hand = { point: new THREE.Vector3(), w: 0, grip: 0, twist: 0 };
@@ -166,14 +169,17 @@ export class AnimationController {
     pose.add('LeftUpperArm', 0, 0, 0.05 + Math.sin(t * 1.8) * 0.012).add('RightUpperArm', 0, 0, -0.05 - Math.sin(t * 1.8) * 0.012);
     pose.add('Chest', Math.sin(t * 1.8) * 0.012 * k); // napas
     for (const s of ['Left', 'Right']) pose.move(s + 'Shoulder', 0, Math.sin(t * 1.8) * 0.025, 0);
-    pose.add('Head', Math.sin(t * 0.9) * 0.012, 0, Math.sin(t * 0.6) * 0.014);
+    if ((this.style.body?.amp ?? 1) === 1) pose.add('Head', Math.sin(t * 0.9) * 0.012, 0, Math.sin(t * 0.6) * 0.014);
     // postur khas: tegak/menunduk, bahu, jarak lengan, dan lirikan waspada saat diam
     const P = this.style.posture ?? {};
     pose.add('Spine', P.spine ?? 0).add('Neck', -(P.spine ?? 0) * 0.7);
     for (const [s, sign] of [['Left', 1], ['Right', -1]]) pose.move(s + 'Shoulder', 0, P.shoulder ?? 0, 0).add(s + 'UpperArm', 0, 0, sign * (P.arms ?? 0));
     if (!loco.busy && this.state === 'Idle') pose.add('Neck', 0, (P.glance ?? 0) * Math.sin(t * 1.3) ** 5);
     if (!loco.busy) pose.move('Hips', Math.sin(t * 0.55) * 0.05 * k, -0.02, 0); // pindah tumpuan
+    const before = pose.clone(), amp = this.style.body?.amp ?? 1;
     if (!this.task) def.pose?.(this, pose, this.t, dt);
+    // karakter tertutup: gerak reaksi dari state diperkecil, bukan dihapus
+    if (amp < 1 && ['Surprise', 'Fear', 'Trembling', 'Sensing', 'Recovering'].includes(this.state)) pose.blendFrom(before, amp);
     if (this.held) pose.add('RightForearm', -0.5);
     if (this.from && this.fadeTime < this.fade) {
       this.fadeTime += dt;
@@ -195,13 +201,14 @@ export class AnimationController {
     const free = this.state === 'Idle' && !loco.busy;
     this.bodyW = damp(this.bodyW, def.ownsBody ? 0 : (loco.busy ? 0.4 : 1), 8, dt); // bobot dilandaikan agar tidak melompat
     this.armsW = damp(this.armsW, free ? 1 : 0, 6, dt);
-    const x = facialLayer(c, pose, dt, lookYaw, { body: this.bodyW, arms: this.armsW });
+    const x = facialLayer(c, pose, dt, lookYaw, { body: this.bodyW * amp, arms: this.armsW * amp });
     if (free && x.chin > 0.01) def.chin(this, pose, x.chin);
     if (x.shake > 0.05 && !this.tremble.params) this.tremble.start('kuat', { fromFace: true });
     else if (x.shake <= 0.05 && this.tremble.params?.fromFace) this.tremble.stop(true);
     runMood(this, pose, dt);
     senseRun(this, pose, dt);
-    this.tremble.apply(pose, dt, k);
+    bodyLanguage(this, pose, dt);
+    this.tremble.apply(pose, dt, k * amp);
     runArm(pose, this.style.runArm, loco.run);
     this.secondary.apply(pose, dt, loco);
     for (const key of ['crouch', 'lean']) this.cur[key] = damp(this.cur[key], this.body[key], 14, dt);
