@@ -5,7 +5,8 @@
 | `core/Engine.js` | satu renderer, scene, kamera, post-processing |
 | `core/Camera.js` | Camera Director dan jenis shot |
 | `core/Lighting.js` | menerapkan preset `look` |
-| `core/SceneManager.js` | membuat pemain sekali, berpindah adegan |
+| `core/SceneManager.js` | berpindah dan memperbarui adegan |
+| `app/Stage.js` | pemain, indra keenam, efek di atas SceneManager |
 | `core/Scene.js` | siklus hidup adegan |
 | `core/AssetManager.js` | material, geometri balok, `Builder`, pembersihan |
 | `systems/` | audio, timeline, indra keenam, efek |
@@ -18,10 +19,34 @@
 Mengembalikan `{ group, look, spawn, shots, update }`, ditambah opsional `anomalies`, `doors`, `ceiling`, `item`, `target`, `extend`.
 `spawn` memakai id karakter (`ari`, `lina`, `attendant`); `null` berarti tidak tampil.
 
-## Arah dependensi
-`core` dan `systems` tidak mengimpor folder episode.
+## Folder dan arah dependensi
+| Folder | Tanggung jawab | Boleh mengimpor |
+|---|---|---|
+| `core/` | engine, render, adegan, kamera, lampu, aset | `core` |
+| `systems/` | audio, timeline, indra keenam, efek | `core` (saat ini juga `characters`, lihat sisa) |
+| `characters/` | model, rig, animasi, factory | `core`, `systems` |
+| `episodes/` | adegan, lokasi, properti, shot | `characters`, `components`, `core` |
+| `app/` | `Stage`: merangkai pemain, adegan, sistem | semua kecuali UI |
+| `preview/`, `ui/`, `main.js` | pratinjau dan kontrol | antarmuka aplikasi |
 
-Pengecualian yang masih ada: `characters/index.js` mengekspor ulang Petugas dari Episode 01, dan `characters/shared/` masih memuat detail seragam Petugas serta memakai proporsi Ari sebagai acuan kalibrasi.
+## Komunikasi dan siklus
+`main.js` membuat `Engine` lalu `Stage`; tiap frame: `timeline` → `Stage.update` (adegan, indra keenam, pemain, efek) → kamera → `engine.render`. Sistem melapor ke UI lewat callback (`onSense`).
+
+## Memuat karakter dan episode
+Karakter: definisi (`characters/<nama>/<nama>.config.js`) → `createCharacter(def)` → `AnimationController`.
+Episode: `episodes/index.js` → `{ id, characters, scenes }` → `new Stage(engine, scenes, characters)` → `stage.load(id)`.
+
+## Menambah episode
+1. Buat `src/episodes/<id>/episode.config.js` (ikuti Episode 01) dan adegannya.
+2. Daftarkan di `src/episodes/index.js`. `core/` tidak disentuh.
+3. Pratinjau masih memilih Episode 01 secara tetap di `preview/scenes.js`.
+
+## Sisa dan keputusan
+- `systems/SixthSenseSystem` masih mengimpor helper ekspresi dari `characters/`, dan memakai pemain `lina` serta `ari`.
+- `characters/shared/` tetap di tempatnya: memindahkannya ke `systems/animation` mengubah banyak path tanpa mengubah perilaku.
+- Detail seragam Petugas di `shared/details.js` dan acuan proporsi Ari dibiarkan agar geometri tidak berubah.
+- `TimeManager`, `EventBus`, `ResourceManager` tidak dibuat: belum ada pemakai, hanya akan jadi pembungkus.
+- `Engine` belum punya `start/stop`; loop masih di `main.js`.
 
 ## Belum ada
 InputManager, InteractionSystem tingkat engine, TimelineUI, dan DebugPanel belum dibuat karena belum ada fungsinya. Interaksi karakter ada di `characters/shared/Interaction.js`.
