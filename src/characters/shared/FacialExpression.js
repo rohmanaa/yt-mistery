@@ -2,6 +2,9 @@
 // Kiri/kanan = sisi milik karakter. brows/eyes: indeks 0 = kanan karakter (-x), 1 = kiri (+x).
 
 import { viseme } from './speech.js';
+import { rng } from '../../core/AssetManager.js';
+
+const seeded = (ch) => rng([...(ch.def?.name ?? 'x')].reduce((h, c) => h * 31 + c.charCodeAt(0), 7) % 2147483646 + 1);
 
 export const BROWS = { // y: naik/turun, tilt: + ujung dalam naik, x: merapat, tip: ujung luar
   neutral: {}, raised: { y: 0.2 }, lowered: { y: -0.1 }, innerRaised: { y: 0.07, tilt: 0.38, tip: -0.06 },
@@ -71,7 +74,8 @@ function values(e, k) {
 function fx(ch) {
   if (!ch.fx) {
     const v = values(EMOTIONS.netral, 1);
-    ch.fx = { from: { ...v }, to: v, cur: { ...v }, t: 1, dur: 0, hold: Infinity, mouth: 'neutral', shut: null, gaze: null, clock: 0, blinkIn: 1 + Math.random() * 3, blink: 0, glance: [0, 0], glanceIn: 1 };
+    const rand = seeded(ch); // acak berbiji per tokoh, agar ulang dan seek menghasilkan gerak yang sama
+    ch.fx = { rand, from: { ...v }, to: v, cur: { ...v }, t: 1, dur: 0, hold: Infinity, mouth: 'neutral', shut: null, gaze: null, clock: 0, blinkIn: 1 + rand() * 3, blink: 0, glance: [0, 0], glanceIn: 1 };
   }
   return ch.fx;
 }
@@ -150,11 +154,11 @@ export function updateExpression(ch, dt, lookYaw = null) {
   f.blinkIn -= dt;
   if (ch.expression === 'asing') f.blinkIn = Math.max(f.blinkIn, 0.4); // tidak berkedip selama dipengaruhi
   const bl = ch.acting?.blink ?? { time: 0.16, min: 2, range: 3.5 };
-  if (f.blinkIn <= 0) { f.blink = bl.time; f.blinkIn = bl.min + Math.random() * bl.range; }
+  if (f.blinkIn <= 0) { f.blink = bl.time; f.blinkIn = bl.min + f.rand() * bl.range; }
   f.blink = Math.max(0, f.blink - dt);
   const blink = f.blink > 0 ? Math.sin((1 - f.blink / bl.time) * Math.PI) : 0;
   f.glanceIn -= dt;
-  if (f.glanceIn <= 0) { f.glanceIn = 0.9 + Math.random() * 2; f.glance = [(Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.3]; }
+  if (f.glanceIn <= 0) { f.glanceIn = 0.9 + f.rand() * 2; f.glance = [(f.rand() - 0.5) * 0.5, (f.rand() - 0.5) * 0.3]; }
   const calmEyes = ['menatap', 'misterius', 'asing'].includes(ch.expression) ? 0 : 1;
   let [gx, gy] = f.gaze ?? [v.gx + f.glance[0] * calmEyes, v.gy + f.glance[1] * calmEyes];
   if (lookYaw !== null) gx = Math.max(-1, Math.min(1, lookYaw * 1.6));

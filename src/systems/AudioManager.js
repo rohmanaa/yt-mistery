@@ -33,6 +33,17 @@ export class AudioManager {
     this.scene(this.current);
     return this.on;
   }
+  /** Jeda: seluruh konteks audio dan file yang berputar berhenti di tempat. */
+  pause(on) {
+    if (!this.ctx) return;
+    if (on) { this.ctx.suspend(); this.held = Object.values(this.players).filter((p) => !p.paused); this.held.forEach((p) => p.pause()); }
+    else { this.ctx.resume(); if (this.on) this.held?.forEach((p) => p.play().catch(() => {})); this.held = null; }
+  }
+  /** Batalkan bunyi sekali yang sudah dijadwalkan (ketukan) saat ulang, seek, atau berhenti. */
+  cancel() {
+    this.shots?.forEach((n) => n.disconnect());
+    this.shots = [];
+  }
   play(name, loop = false) {
     if (!this.on || !this.files[name]) return false;
     const p = (this.players[name] ||= new Audio(this.files[name]));
@@ -79,6 +90,7 @@ export class AudioManager {
     const c = this.ctx, { gain: near, pan } = placeSound(listener, from);
     // pintu kayu tebal meredam nada tinggi; gema lorong menyatukan ketukan dengan ruangnya
     const bus = c.createGain(), door = c.createBiquadFilter(), side = c.createStereoPanner(), wet = c.createGain();
+    (this.shots ||= []).push(bus, wet);
     bus.gain.value = near; door.type = 'lowpass'; door.frequency.value = 1100; door.Q.value = 0.5; side.pan.value = pan; wet.gain.value = 0.55;
     bus.connect(door).connect(side).connect(c.destination);
     door.connect(this.corridor()).connect(wet).connect(c.destination);

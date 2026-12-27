@@ -46,7 +46,7 @@ export function setupSensePanel(manager, timeline) {
       // hanya pembicara yang menggerakkan mulut
       for (const [name, a] of Object.entries(manager.actors)) { a.ch.speech = null; if (name === (who === 'Petugas' ? 'attendant' : who.toLowerCase())) speak(a.ch, text); }
     },
-    sceneLoaded() { sheet.hidden = true; row.hidden = !manager.sense.get('pintu-tua'); caption.textContent = ''; apply(); },
+    sceneLoaded() { left = 0; pageLeft = 0; sheet.hidden = true; row.hidden = !manager.sense.get('pintu-tua'); caption.textContent = ''; apply(); },
     update(dt) {
       if (!sheet.hidden && (pageLeft -= dt) <= 0) sheet.hidden = true;
       if (left > 0 && (left -= dt) <= 0) caption.textContent = '';
