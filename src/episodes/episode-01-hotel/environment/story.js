@@ -53,6 +53,10 @@ export function buildSecret404() {
   const red = owned(new THREE.MeshStandardMaterial({ color: 0x5a0d0d, emissive: 0x3a0303, roughness: 0.6 }));
   const glow = owned(new THREE.MeshStandardMaterial({ color: 0x200000, emissive: 0xff5a3a, emissiveIntensity: 0.9 }));
   const door = createSwingDoor(group, 0, 0, z + 0.3, { w: 1.8, h: 3.1, material: red, label: '404', labelColor: glow });
+  // isian biru dingin agar wajah terbaca di lorong merah, plus cahaya hangat tipis seperti lampu dinding
+  for (const [x, y, lz, color, i] of [[1.5, 2.3, -17.2, 0x7f9cff, 5], [-1.5, 2.4, -14, 0x7f9cff, 2.5], [1.7, 2.6, -11, 0xffa04a, 3]]) {
+    const fill = new THREE.PointLight(color, i, 6, 1.4); fill.position.set(x, y, lz); group.add(fill);
+  }
   const lights = [[-2, 4.5], [-8, 6], [-18.6, 16]].map(([lz, i]) => { const l = new THREE.PointLight(0xff2418, i, 11, 1.3); l.position.set(0, 3.4, lz); group.add(l); return l; });
   // tanda halus: cahaya dingin di celah bawah pintu, padahal di balik dinding tidak ada jendela
   const seepMat = owned(new THREE.MeshStandardMaterial({ color: 0x0a1014, emissive: 0x9fd4ff, emissiveIntensity: 0.18 }));

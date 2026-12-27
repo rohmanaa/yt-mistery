@@ -17,7 +17,13 @@ export class CameraDirector {
     const s = this.shot, cam = this.engine.camera;
     if (!s) return;
     this.t += dt;
-    if (s.follow) {
+    if (s.head) { // mengikuti kepala, jadi tokoh tidak turun dari frame saat membungkuk
+      this.actors[s.head].ch.head.localToWorld(this.b.set(0, 1.3, 0));
+      this.a.set(this.b.x + s.offset[0], this.b.y + s.offset[1], this.b.z + s.offset[2]);
+      this.b.y -= 0.14;
+      cam.position.lerp(this.a, this.fresh ? 1 : 1 - Math.exp(-5 * dt));
+      this.look.lerp(this.b, this.fresh ? 1 : 1 - Math.exp(-7 * dt));
+    } else if (s.follow) {
       const p = this.actors[s.follow].ch.object.position;
       this.a.set(p.x + s.offset[0], p.y + 1.3 + s.offset[1], p.z + s.offset[2]);
       cam.position.lerp(this.a, this.fresh ? 1 : 1 - Math.exp(-4 * dt));

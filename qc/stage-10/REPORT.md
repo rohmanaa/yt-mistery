@@ -5,7 +5,10 @@ Durasi (detik): EV-01 48 · EV-02 67,5 · EV-03 31 · EV-04 51,5 · EV-05 122,5 
 - Beat baru: `scripts/expansion.js`. Sembilan kejadian lama tidak diubah. Operasi naskah baru: `face`, `mood`, shot `front`.
 - Test: 82/82 lulus. Frame pratinjau: `preview.png` (render harness, bukan perekaman aplikasi).
 
+## Perbaikan framing & lighting (prioritas 1–3)
+- Kamera close-up mengikuti kepala; sudut dipilih dengan raycast agar tidak terhalang dan latarnya berisi set.
+- Lorong 404: cahaya isian biru dingin dan hangat tipis; wajah terbaca, pintu tetap merah.
+- Sisa: EV-01 20s, EV-03 12s, EV-06 34s masih ada objek menutupi; EV-08 tetap siluet (pintu sangat terang).
+
 ## Belum dikerjakan
-- Penyempurnaan acting/animasi; gerak masih memakai aksi yang sudah ada.
-- Lighting mata maroon Lina (404) dan latar gelap Room 307 / lift; beberapa kepala Lina berada rendah di frame.
-- QC audio tiga ketukan, uji "Putar semua" di browser, console aplikasi, GIF.
+- Acting dan gesture, QC audio tiga ketukan, uji visual "Putar semua" dan console, GIF, laporan akhir.

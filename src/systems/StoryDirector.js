@@ -1,12 +1,37 @@
+import { Raycaster, Vector3 } from 'three';
 // Penerjemah data kejadian menjadi cue untuk Timeline Controller. Tidak mengenal episode tertentu.
 import { setExpression } from '../characters/shared/CharacterBuilder.js';
 export const OPS = ['shot', 'say', 'walk', 'set', 'look', 'pick', 'tryDoor', 'visible', 'sense', 'otherPresence', 'world', 'sound', 'face', 'mood'];
 
-/** Kamera di depan wajah tokoh, agak serong, mengikuti arah hadapnya saat potongan. */
+/** Kamera di depan wajah. Sudut dipilih agar pandangan tidak terhalang dan latarnya berisi set, bukan ruang hitam. */
 function frontShot(stage, { front, distance }) {
-  const h = stage.actors[front].heading + 0.4;
-  const p = stage.actors[front].ch.object.position, look = [p.x, p.y + 1.6, p.z]; // bidik kepala
-  return { from: [p.x + Math.sin(h) * distance, p.y + 1.85, p.z + Math.cos(h) * distance], look, fov: 40 };
+  const actor = stage.actors[front];
+  stage.world.group.updateMatrixWorld(true);
+  const solid = [];
+  const collect = (o) => { if (!o.visible) return; if (o.isMesh) solid.push(o); o.children.forEach(collect); };
+  collect(stage.world.group);
+  for (const a of Object.values(stage.actors)) { a.ch.object.updateMatrixWorld(true); if (a !== actor) collect(a.ch.object); }
+  const head = actor.ch.head.localToWorld(new Vector3(0, 1.3, 0));
+  const ray = new Raycaster(), hits = (from, dir, far) => { ray.set(from, dir.normalize()); ray.far = far; return ray.intersectObjects(solid, false).length > 0; };
+  let best = null;
+  for (const turn of [0.4, -0.4, 0.75, -0.75, 0, 1.15, -1.15, 1.5, -1.5]) {
+    const h = actor.heading + turn, offset = new Vector3(Math.sin(h) * distance, 0.2, Math.cos(h) * distance);
+    let score = -Math.abs(turn) * 1.5;
+    const eyePos = head.clone().add(offset);
+    // wajah, bahu, dan dada harus terlihat: tidak tertutup dinding, meja, atau tokoh lain
+    for (const [drop, penalty] of [[0, 20], [-0.35, 10], [-0.6, 6]]) {
+      const point = head.clone(); point.y += drop;
+      const dir = point.clone().sub(eyePos), far = dir.length() - 0.3;
+      if (hits(eyePos, dir, far)) score -= penalty;
+    }
+    const eye = eyePos;
+    for (const side of [-0.55, -0.3, 0, 0.3, 0.55]) for (const up of [-0.05, 0.14]) {
+      const dir = offset.clone().negate().applyAxisAngle(new Vector3(0, 1, 0), side); dir.y = up * distance;
+      if (hits(eye.clone().addScaledVector(dir.clone().normalize(), distance + 0.6), dir, 30)) score += 0.8;
+    }
+    if (!best || score > best.score) best = { score, offset: offset.toArray() };
+  }
+  return { head: front, offset: best.offset, fov: 40 };
 }
 
 /** stage: panggung yang adegannya sudah dimuat · io: { cut(shot), say(who, text), sound(name) } */
