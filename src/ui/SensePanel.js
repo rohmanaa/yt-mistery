@@ -32,7 +32,7 @@ export function setupSensePanel(manager, timeline) {
     say(who, text) {
       show(`${who}: “${text}”`);
       // hanya pembicara yang menggerakkan mulut
-      for (const [name, a] of Object.entries(manager.actors)) { a.ch.speech = null; if (name === who.toLowerCase()) speak(a.ch, text); }
+      for (const [name, a] of Object.entries(manager.actors)) { a.ch.speech = null; if (name === (who === 'Petugas' ? 'attendant' : who.toLowerCase())) speak(a.ch, text); }
     },
     sceneLoaded() { row.hidden = !manager.sense.get('pintu-tua'); caption.textContent = ''; apply(); },
     update(dt) {
