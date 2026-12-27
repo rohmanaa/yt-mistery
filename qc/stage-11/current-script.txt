@@ -1,0 +1,99 @@
+## EV-01 exterior 48s "Kedatangan" sc=SC-01 trig=
+7 a: Ini dia, Rivermist Hotel.
+10.5 l: Lampunya menyala. Katanya sudah lama kosong.
+18.8 a: Alamatnya cocok dengan foto di arsip.
+24.3 l: Arsip itu bilang hotel ini tutup dua puluh tahun lalu.
+31.3 a: Kalau tutup, siapa yang menyalakan lampunya?
+37.3 l: Jendela lantai tiga… tadi ada bayangan.
+42.8 a: Mungkin tirai. Kita cek dari dalam.
+  0.5:walk a>-0.6,21 1:walk l>0.8,21.6
+## EV-02 lobby 67.5s "Lobi" sc=SC-02 trig=
+3 a: Halo? Ada orang?
+9 l: Ari, petugas itu dari tadi memperhatikan kita.
+18.8 a: Debunya tebal, tapi belnya bersih.
+24.3 l: Seperti baru saja dipakai.
+29.3 a: Permisi. Kami mau tanya soal hotel ini.
+34.8 l: Dia tersenyum, tapi tidak berkedip.
+40.3 a: Ada denah di meja. Kita pinjam sebentar.
+46.3 a: Kamar 307… kamar 307… kenapa nomornya berulang?
+52.8 l: Kertasnya salah cetak?
+57.3 a: Pasti salah cetak. Ayo buktikan ke atas.
+  
+## EV-03 lift 31s "Ruang lift" sc=SC-02 trig=
+2 a: Liftnya berhenti di lantai satu.
+10.3 l: Kamu tidak menekan tombol apa pun, kan?
+15.8 a: Belum. Lampunya menunjuk lantai tiga sendiri.
+21.8 l: Seakan kita sudah ditunggu.
+  
+## EV-04 corridor 51.5s "Lorong berulang" sc=SC-03 trig=
+10 a: Lukisan itu sudah kita lewati.
+16.3 l: Tunggu.
+19.8 a: Ada apa?
+23.3 l: Udaranya berubah. Seperti ada yang menahan napas.
+29.8 a: Aku senteri ujungnya.
+34.3 a: Cuma lorong. Tapi panjangnya tidak cocok dengan denah.
+45.8 a: Kamar 307 ada di sini. Tetap di belakangku.
+  0:visible=attendant/false 0:world=watcherHide 0.5:walk a>-0.5,-16 1:walk l>0.6,-14.5 12.8:world=watcherShow 17.5:world=watcherHide
+## EV-05 room307 122.5s "Kamar 307" sc=SC-04 trig=kamar-307
+10 a: Buku nomor 307. Sama dengan kamar ini.
+13.5 a: Di denah ini kamar 307 digambar berkali-kali.
+33 a: Tadi di situ cuma dinding.
+36.5 a: Di denah, setelah 307 yang terakhir… 404.
+40.3 l: Jangan sentuh dulu pintu yang baru itu.
+45.8 a: Engselnya berkarat. Ini bukan pintu baru.
+51.8 l: Tapi satu menit lalu tidak ada.
+56.8 a: Kalau begitu ukur dulu. Dari jendela ke dinding, empat langkah.
+68.8 l: Di dalam buku itu ada tulisan?
+73.8 a: Daftar tamu. Nama yang sama menginap setiap malam.
+80.3 l: Nama siapa?
+83.8 a: Tintanya luntur. Tanggal terakhirnya… besok.
+94.3 a: Hei. Lihat aku. Kita masih bisa pulang.
+99.8 l: Aku tahu. Tapi ada yang belum selesai di sini.
+106.3 a: Denahnya punya garis turun dari 307 ke ruang bawah.
+112.8 a: Listriknya mungkin menjelaskan semuanya.
+118.8 l: Mungkin. Aku ikut.
+  0:visible=attendant/false 2:pick=true(a) 3:walk l>0.85,-0.1 6.4:book=lina/read 16.5:world=secondDoor 17.5:sense=kamar-307 18.2:book=lina/hold 22.4:book=lina/clutch 29:walk a>0.6,0.8 31.6:walk a>-2.3,0.75 40:book=lina/hold 64.2:book=lina/hold 74:book=lina/read 79.8:book=lina/hold 89.8:book=lina/clutch 99.7:book=lina/hold
+## EV-06 basement 43s "Basement" sc=SC-04 trig=
+3 a: Panel listriknya masih hidup.
+8 l: Kita jangan lama-lama di bawah sini.
+12.3 a: Kabelnya mengarah ke lantai empat.
+17.8 l: Hotel ini cuma punya tiga lantai.
+23.3 a: Di panel ada empat sakelar.
+32.8 a: Yang keempat berlabel 404.
+37.8 l: Dan dia satu-satunya yang menyala.
+  
+## EV-07 secret404 121.5s "Pintu merah 404" sc=SC-04 trig=pintu-404
+9 a: 404. Persis seperti di denah.
+18 a: Terkunci. Gagangnya dingin sekali.
+31.5 a: Ada yang mengetuk… dari dalam.
+45 a: Lina? Kamu tidak apa-apa?
+48.3 l: Aku… merasa ada yang berdiri di balik situ.
+54.3 a: Kamu lihat sesuatu?
+58.3 l: Tidak. Cuma tahu dia di sana.
+63.3 a: Mundur sedikit. Aku periksa celah bawahnya.
+69.3 a: Tidak ada bayangan. Tidak ada cahaya.
+74.8 l: Dingin ini sampai ke tempatku.
+84.3 a: Lubang kuncinya tersumbat dari dalam.
+89.8 l: Ari, jangan diintip.
+94.3 a: Oke. Aku tidak akan buka.
+103.3 l: Ketukannya tiga kali. Kita bertiga di lobi: kamu, aku, dia.
+110.3 a: Atau dia cuma ingin kita tahu dia bisa mengetuk.
+116.8 l: Ada cahaya putih di ujung sana.
+  0.5:walk a>-0.3,-17.4 0.8:walk l>0.8,-13.2 11.5:walk l>0.9,-15.6 13:tryDoor=true(a) 19:sense=pintu-404-sentuh 29:world=knock 29:sound=knock 34.2:otherPresence=[object Object]
+## EV-08 ending 37.5s "Pintu akhir" sc=SC-05 trig=
+5 a: Pintu ini tidak ada di denah.
+10.3 l: Rasanya tidak seperti yang di 404.
+15.8 a: Lebih aman?
+19.3 l: Lebih… sepi.
+27.3 a: Tidak ada gagang. Tapi pintunya sudah renggang.
+33.8 l: Kita jalan bersama.
+  
+## EV-09 rooftop 56.5s "Rooftop" sc=SC-05 trig=
+6 l: Ari… hotel ini belum selesai dengan kita.
+16.8 a: Kita tadi turun ke basement. Kenapa keluarnya di atap?
+23.8 l: Lihat lampu kamar di bawah. Menyala satu per satu.
+30.3 a: Tiga kosong tujuh… lalu tiga kosong tujuh lagi.
+36.8 l: Lalu satu yang merah.
+41.3 a: Kita belum tahu apa artinya.
+46.3 l: Tapi dia tahu kita akan kembali mencari tahu.
+  
