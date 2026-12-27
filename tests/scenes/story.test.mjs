@@ -1,0 +1,68 @@
+import '../setup.mjs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+
+const { Stage } = await import('../../src/app/Stage.js');
+const { SCENES, episode } = await import('../../src/preview/scenes.js');
+const { Timeline } = await import('../../src/systems/TimelineController.js');
+const { playEvent, OPS } = await import('../../src/systems/StoryDirector.js');
+
+const DT = 1 / 30;
+function play(id) {
+  const event = episode.timeline.find((e) => e.id === id);
+  const engine = { quality: 'high', scene: new THREE.Scene(), applyLook: () => new THREE.Group() };
+  const stage = new Stage(engine, SCENES, episode.characters), timeline = new Timeline();
+  const log = [], modes = [];
+  let t = 0;
+  stage.load(event.scene);
+  stage.onSense = (type, d) => log.push({ t, type, ...d });
+  const io = { cut: (s) => { if (typeof s === 'string') assert.ok(stage.world.shots[s], `${id}: shot ${s}`); }, say: () => {}, sound: () => {} };
+  playEvent(event, { stage, timeline, io });
+  for (; t < event.duration; t += DT) {
+    timeline.update(DT);
+    stage.update(DT, t);
+    modes.push([t, stage.actors.lina.eyes.mode]);
+    for (const a of Object.values(stage.actors)) assert.ok(a.ch.object.position.toArray().every(Number.isFinite), id);
+  }
+  return { event, stage, log, modes };
+}
+
+test('jumlah shot per adegan tidak berubah', () => {
+  const counts = Object.fromEntries(Object.entries(SCENES).map(([id, d]) => [id, Object.keys(d.build({ quality: 'high' }).shots).length]));
+  assert.deepEqual(counts, { studio: 7, lab: 5, exterior: 9, lobby: 9, corridor: 9, lift: 5, secret404: 4, ending: 3, room307: 9, basement: 9, rooftop: 9, sense: 4, assets: 10 });
+});
+
+test('timeline memakai adegan, langkah, dan urutan yang sah', () => {
+  for (const e of episode.timeline) {
+    assert.ok(episode.storyEvents.find((s) => s.id === e.sc).scenes.includes(e.scene), e.id);
+    for (const s of e.steps) {
+      assert.ok(s.at < e.duration, e.id);
+      assert.ok(Object.keys(s).some((k) => OPS.includes(k)), e.id);
+    }
+  }
+});
+
+test('kejadian tanpa otherPresence tidak pernah membuat mata merah', () => {
+  for (const e of episode.timeline.filter((x) => !x.steps.some((s) => s.otherPresence))) {
+    assert.ok(!play(e.id).modes.some(([, m]) => m === 'otherPresence'), e.id);
+  }
+});
+
+test('404: deteksi lemah, sedang, lalu Other Presence hanya setelah langkahnya', () => {
+  const r = play('EV-07');
+  const got = r.log.filter((x) => x.type === 'detect').map((x) => [x.id, x.level]);
+  assert.deepEqual(got, [['pintu-404-dekat', 'weak'], ['pintu-404-sentuh', 'medium'], ['story:otherPresence', 'strong']]);
+  assert.ok(r.log[0].t < 13, 'Lina merasakan sebelum Ari menyentuh pintu');
+  const red = r.modes.filter(([, m]) => m === 'otherPresence');
+  assert.ok(red.length && red[0][0] >= 34);
+  assert.equal(r.modes.at(-1)[1], 'normal');
+  assert.equal(r.stage.world.doors[0].value, 0, 'pintu tetap tertutup');
+});
+
+test('307: Ari memegang buku, pintu kedua muncul, reaksi kuat', () => {
+  const r = play('EV-05');
+  assert.ok(r.stage.actors.ari.held, 'buku diambil');
+  assert.ok(r.stage.world.group.getObjectByName('pintu-307-kedua').visible);
+  assert.deepEqual(r.log.filter((x) => x.type === 'detect').map((x) => x.level), ['strong']);
+});
