@@ -12,6 +12,7 @@ JS='''([name,yawOff]) => {
  let ev=[], end=4, z0=0, z1=0, isDoor=name==='lina-door-interaction';
  if (name.endsWith('walking')) { ev=[[0,()=>a.walkTo(0,5,'jalan')]]; end=4.5; z1=5; }
  if (name==='ari-walking-running') { ev=[[0,()=>a.walkTo(0,30,'jalan')],[2,()=>a.walkTo(0,30,'lari')],[4.5,()=>a.set('berhenti')]]; end=6; z1=11; }
+ if (name==='ari-shock-reaction') { ev=[[0.7,()=>a.set('kaget')]]; end=4.2; z1=-1.2; }
  if (name==='lina-backward-step') { ev=[[0.7,()=>a.set('kaget')]]; end=4; z1=-1; }
  if (name==='lina-shock-reaction') { const r={...V.CAST.lina.sense.reactions.strong};
    ev=[[0,()=>a.walkTo(0,8,'jalan')],[1.8,()=>a.play('Sensing',{reaction:r,target:new T.Vector3(2,1.5,o.position.z+3),ally:null},{force:true})],[1.8+r.total,()=>a.set('idle')]]; end=3+r.total; z1=2.5; }
@@ -30,7 +31,7 @@ JS='''([name,yawOff]) => {
  }
  return {frames, gap: gap.length?[Math.min(...gap),Math.max(...gap),gap.length]:null, H};
 }'''
-NAMES=['lina-shock-reaction','lina-backward-step','ari-walking-running','lina-walking','attendant-walking','lina-door-interaction']
+NAMES=['ari-shock-reaction','lina-shock-reaction','lina-backward-step','ari-walking-running','lina-walking','attendant-walking','lina-door-interaction']
 log=[];stats={};walk={}
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader']);pg=b.new_page(viewport={'width':640,'height':360})
