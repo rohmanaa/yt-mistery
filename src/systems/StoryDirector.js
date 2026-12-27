@@ -3,6 +3,9 @@ import { Raycaster, Vector3 } from 'three';
 import { setExpression } from '../characters/shared/CharacterBuilder.js';
 export const OPS = ['shot', 'say', 'walk', 'set', 'look', 'pick', 'tryDoor', 'visible', 'sense', 'otherPresence', 'world', 'sound', 'face', 'mood'];
 
+/** Shot "follow" naskah membidik kepala tokoh, bukan titik setinggi dada. */
+const headShot = ({ follow, offset: [x, y, z], fov }) => ({ head: follow, offset: [x, y - 0.15, z], fov });
+
 /** Kamera di depan wajah. Sudut dipilih agar pandangan tidak terhalang dan latarnya berisi set, bukan ruang hitam. */
 function frontShot(stage, { front, distance }) {
   const actor = stage.actors[front];
@@ -40,7 +43,8 @@ function frontShot(stage, { front, distance }) {
 /** stage: panggung yang adegannya sudah dimuat · io: { cut(shot), say(who, text), sound(name) } */
 export function runStep(step, stage, io) {
   const a = step.actor ? stage.actors[step.actor] : null;
-  if (step.shot) io.cut(step.shot.front ? frontShot(stage, step.shot) : step.shot);
+  const shot = step.shot;
+  if (shot) io.cut(shot.front ? frontShot(stage, shot) : shot.follow ? headShot(shot) : shot);
   if (step.face) {
     const [from, to] = step.face.map((n) => stage.actors[n]), p = from.ch.object.position, q = to.ch.object.position;
     from.look(q.clone().setY(q.y + 1.6)); from.heading = Math.atan2(q.x - p.x, q.z - p.z);
