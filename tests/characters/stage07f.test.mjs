@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createVoxelCharacter } from '../../src/characters/shared/CharacterBuilder.js';
 import * as CAST from '../../src/characters/index.js';
-import { attendant } from '../../src/episodes/episode-01-hotel/characters/attendant/attendant.config.js';
+import { attendant } from '../../src/characters/attendant/attendant.config.js';
 import { AnimationController } from '../../src/characters/shared/AnimationController.js';
 
 const make = (def) => {
