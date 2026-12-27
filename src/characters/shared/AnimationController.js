@@ -29,6 +29,7 @@ export class AnimationController {
     this.style = ch.def.style;
     this.joints = new JointController(ch.rig);
     this.loco = new Locomotion(ch.object, ch.metrics);
+    this.loco.strideScale = this.style.posture?.stride ?? 1;
     this.tremble = new Tremble(this.style.seed);
     this.secondary = new SecondaryMotion(ch.accessory);
     this.speedScale = 1; this.paused = false;
@@ -162,6 +163,11 @@ export class AnimationController {
     pose.add('Chest', Math.sin(t * 1.8) * 0.012 * k); // napas
     for (const s of ['Left', 'Right']) pose.move(s + 'Shoulder', 0, Math.sin(t * 1.8) * 0.025, 0);
     pose.add('Head', Math.sin(t * 0.9) * 0.012, 0, Math.sin(t * 0.6) * 0.014);
+    // postur khas: tegak/menunduk, bahu, jarak lengan, dan lirikan waspada saat diam
+    const P = this.style.posture ?? {};
+    pose.add('Spine', P.spine ?? 0).add('Neck', -(P.spine ?? 0) * 0.7);
+    for (const [s, sign] of [['Left', 1], ['Right', -1]]) pose.move(s + 'Shoulder', 0, P.shoulder ?? 0, 0).add(s + 'UpperArm', 0, 0, sign * (P.arms ?? 0));
+    if (!loco.busy && this.state === 'Idle') pose.add('Neck', 0, (P.glance ?? 0) * Math.sin(t * 1.3) ** 5);
     if (!loco.busy) pose.move('Hips', Math.sin(t * 0.55) * 0.05 * k, -0.02, 0); // pindah tumpuan
     if (!this.task) def.pose?.(this, pose, this.t, dt);
     if (this.held) pose.add('RightForearm', -0.5);

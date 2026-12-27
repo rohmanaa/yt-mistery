@@ -1,14 +1,15 @@
 <!doctype html><meta charset="utf-8"><title>Rig Debug Viewer</title><link rel="icon" href="data:,">
-<style>body{margin:0;background:#1b1e27;color:#eee;font:13px system-ui}#bar{position:fixed;top:0;left:0;right:0;padding:6px;display:flex;gap:8px;flex-wrap:wrap;background:#000a}canvas{display:block}pre{position:fixed;bottom:0;left:0;margin:6px;font-size:10px}</style>
+<style>body{margin:0;background:#1b1e27;color:#eee;font:13px system-ui}#bar{position:fixed;top:0;left:0;right:0;padding:6px;display:flex;gap:8px;flex-wrap:wrap;background:#000a}canvas{display:block}pre{margin:6px;font-size:10px}</style>
 <div id="bar"><select id="who"><option>lina</option><option>ari</option><option>attendant</option></select><select id="act"></select><button id="pause">Play/Pause</button>
 <label>Kecepatan <input id="speed" type="range" min="0.1" max="2" step="0.1" value="1"></label><label>Intensitas <input id="power" type="range" min="0.2" max="1.3" step="0.1" value="1"></label>
-<label><input id="debug" type="checkbox" checked>Sendi</label><span>Depan | Samping | Belakang | 3/4</span></div><pre id="tree"></pre>
+<label><input id="debug" type="checkbox" checked>Sendi</label><span>Depan | Samping | Belakang | 3/4</span></div><details style="position:fixed;bottom:0;left:0"><summary>Hierarki</summary><pre id="tree"></pre></details>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { createVoxelCharacter } from './src/characters/shared/CharacterBuilder.js';
 import * as CAST from './src/characters/index.js';
 import { AnimationController } from './src/characters/shared/AnimationController.js';
+import { buildLab } from './src/preview/lab.js';
 import { JOINTS } from './src/characters/shared/CharacterRig.js';
 const $ = (id) => document.getElementById(id);
 const R = new THREE.WebGLRenderer({ antialias: true }); document.body.append(R.domElement);
@@ -20,7 +21,16 @@ const mat = (color) => new THREE.MeshBasicMaterial({ color, depthTest: false });
 const dot = (color, r) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), mat(color)); m.renderOrder = 9; overlay.add(m); return m; };
 const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x55ffee, depthTest: false })); lines.renderOrder = 8; overlay.add(lines);
 const pivots = JOINTS.map(() => dot(0xffcc00, 0.025)), ground = [dot(0x33ff66, 0.06), dot(0x33ff66, 0.06)];
-let a;
+let a, lab;
+function door(name) {
+  if (lab) scene.remove(lab.group);
+  lab = null;
+  if (!name.includes('pintu')) return false;
+  load(); $('act').value = name; lab = buildLab(); scene.add(lab.group);
+  a.ch.object.position.set(...lab.spawn[$('who').value].slice(0, 3)); a.loco.reset();
+  if (name === 'tutup pintu') { const d = lab.doors[0]; d.value = d.target = 1; d.apply(1); a.closeDoor(d); } else a.openDoor(lab.doors[0]);
+  return true;
+}
 function load() {
   if (a) scene.remove(a.ch.object);
   const def = CAST[$('who').value]; a = new AnimationController(createVoxelCharacter(def)); scene.add(a.ch.object);
@@ -28,8 +38,8 @@ function load() {
   const depth = (o) => (o.parent && JOINTS.includes(o.parent.name) ? 1 + depth(o.parent) : 0);
   $('tree').textContent = JOINTS.map((n) => '  '.repeat(depth(a.ch.rig[n])) + n).join('\n');
 }
-const play = () => { a.set($('act').value); if ($('act').value === 'kaget') a.args.intensity = +$('power').value; };
-$('who').onchange = load; $('act').onchange = play; $('pause').onclick = () => { a.paused = !a.paused; }; load();
+const play = () => { if (door($('act').value)) return; a.set($('act').value); if ($('act').value === 'kaget') a.args.intensity = +$('power').value; };
+$('who').onchange = () => { door(''); load(); }; $('act').onchange = play; $('pause').onclick = () => { a.paused = !a.paused; }; load();
 const views = [0, Math.PI / 2, Math.PI, Math.PI / 4].map((yaw) => ({ yaw, cam: new THREE.PerspectiveCamera(30, 1, 0.1, 100) }));
 const p = new THREE.Vector3(), q = new THREE.Vector3(), box = new THREE.Box3();
 function draw() {

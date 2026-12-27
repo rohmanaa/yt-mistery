@@ -6,7 +6,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8765), functools.partial(Q, directory='.')); threading.Thread(target=srv.serve_forever, daemon=True).start()
 log = []
-CASES = [('lina','kaget',[0.35,0.55,0.9]), ('lina','gemetar kuat',[1.0,1.3]), ('ari','jalan',[1.2,1.5]), ('ari','lari',[1.5,1.7]), ('lina','buka pintu',[0.8,1.8])]
+CASES = [('lina','kaget',[0.35,0.55,0.9]), ('lina','gemetar kuat',[1.0,1.3]), ('ari','jalan',[1.5]), ('lina','jalan',[1.5]), ('attendant','jalan',[1.5]), ('ari','lari',[1.5,1.7]), ('lina','buka pintu',[2.5,4,5.5])]
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader']); pg = b.new_page(viewport={'width':1200,'height':420})
     pg.on('console', lambda m: log.append(f'{m.type}: {m.text}')); pg.on('pageerror', lambda e: log.append(f'pageerror: {e}'))

@@ -80,7 +80,7 @@ export class Locomotion {
     // jalan -> lari dicampur menurut kecepatan, bukan loncat
     this.run = smoothstep(this.speed, GAITS.walk.speed, GAITS.run.speed);
     const base = this.gait === 'slow' ? GAITS.slow : GAITS.walk;
-    this.params = { stride: lerp(base.stride, GAITS.run.stride, this.run) * this.legScale, duty: lerp(base.duty, GAITS.run.duty, this.run), lift: lerp(base.lift, GAITS.run.lift, this.run) * this.legScale };
+    this.params = { stride: lerp(base.stride, GAITS.run.stride, this.run) * this.legScale * (this.strideScale ?? 1), duty: lerp(base.duty, GAITS.run.duty, this.run), lift: lerp(base.lift, GAITS.run.lift, this.run) * this.legScale };
     this.feet.forEach((f) => { f.pos ??= this.rest(f.side); });
     if (this.speed > 0.12) this.walkFeet(step); else this.standFeet(dt);
     return this;

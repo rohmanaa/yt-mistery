@@ -32,7 +32,7 @@ function surprise(a, p, t, dt) {
   const power = a.args.intensity ?? 1, k = a.style.intensity * power, loco = a.loco, m = a.startle;
   const antic = span(t, 0, 0.18) * (1 - span(t, 0.22, 0.34));
   const hit = overshoot((t - 0.2) / 0.24) * (1 - span(t, 1.35, 2.5)) * k;
-  const arms = overshoot((t - 0.26) / 0.29) * (1 - span(t, 1.5, 2.55)) * k;
+  const arms = overshoot((t - 0.26) / 0.29) * (1 - span(t, 1.5, 2.55)) * k * (a.style.posture?.guard ?? 1);
   p.add('Neck', -0.08 * antic - 0.04 * hit).add('Head', -0.02 * hit);
   // dada tertarik sedikit; pinggul turun (lutut menekuk) dan bergeser kecil, tetap di atas tumpuan
   p.add('Spine', -0.04 * antic - 0.09 * hit).add('Chest', -0.05 * hit);
