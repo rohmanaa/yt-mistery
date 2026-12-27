@@ -11,7 +11,7 @@ const frac = (x) => x - Math.floor(x);
 export const GAITS = {
   walk: { speed: 1.3, stride: 2.3, duty: 0.6, lift: 0.62, accel: 2.6 },
   slow: { speed: 0.75, stride: 2.0, duty: 0.66, lift: 0.42, accel: 1.6 },
-  run: { speed: 3.2, stride: 2.5, duty: 0.36, lift: 0.95, accel: 2.8 },
+  run: { speed: 3.2, stride: 2.9, duty: 0.32, lift: 1.45, accel: 2.8 },
 };
 const STANCE_X = 0.56, ANTICIPATION = 0.2, TURN_RATE = 6;
 
@@ -100,12 +100,14 @@ export class Locomotion {
         // titik mendarat: setengah langkah di depan posisi badan saat kaki menyentuh lantai
         this.rest(f.side, 0, landing).addScaledVector(fwd, (cycle * (1 - u) + stride / 2) * this.S);
         f.pos.lerpVectors(f.from, landing, e);
-        f.y = Math.sin(Math.PI * p) * lift;
+        f.y = Math.sin(Math.PI * p ** (1 - 0.3 * this.run)) * lift;
         f.yaw = f.fromYaw + wrap(o.rotation.y - f.fromYaw) * e;
         f.pitch = Math.sin(Math.PI * 2 * p) * (0.25 + 0.35 * this.run);
       } else {
         if (f.swing) { f.swing = false; f.y = 0; }
-        f.pitch = f.y = 0;
+        f.y = 0;
+        // dorongan: di akhir tumpuan lari, tumit naik dan ujung kaki mendorong
+        f.pitch = 0.5 * this.run * smoothstep(u / duty, 0.6, 1);
       }
     }
   }
@@ -159,7 +161,7 @@ export class Locomotion {
       const flat = (t.x - move[0] - hip.x) ** 2 + (t.z - move[2] - hip.z) ** 2;
       max = Math.min(max, t.y - hip.y + Math.sqrt(Math.max(1, L * L - flat)));
     }
-    this.hipY = damp(this.hipY, max, max < this.hipY ? (this.speed > 2 ? 60 : 30) : 14, dt); // turun cepat, naik halus
+    this.hipY = this.speed > 2.4 && max < this.hipY ? max : damp(this.hipY, max, max < this.hipY ? (this.speed > 2 ? 60 : 30) : 14, dt); // turun cepat, naik halus
     pose.p.Hips = [move[0], this.hipY - this.M.HIP, move[2]];
     for (const { f, t, hip } of feet) {
       // kaki yang mengayun dibatasi lajunya agar lutut tidak menyentak saat arah/gaya berubah mendadak
@@ -190,7 +192,7 @@ export class Locomotion {
     pose.add('Spine', clamp(this.accel * 0.05, -0.16, 0.12)); // condong saat mempercepat/mengerem
     if (w <= 0) return;
     const [l, r] = this.feet.map((f) => this.local(f).z), diff = (r - l) * w; // + = kaki kanan di depan
-    const amp = lerp(0.26, 0.42, run);
+    const amp = lerp(0.26, 0.55, run);
     for (const [side, sign, swing] of [['Left', 1, style.armL], ['Right', -1, style.armR]]) {
       const x = -sign * diff * amp * swing;
       pose.add(side + 'UpperArm', x - 0.15 * run * w, 0, sign * 0.08 * run * w);
@@ -199,10 +201,10 @@ export class Locomotion {
     }
     const bounce = Math.abs(Math.sin(this.phase * Math.PI * 2)) * w;
     pose.add('Spine', 0.05 * w + 0.26 * run * w);
-    pose.add('Hips', 0, -diff * 0.05, Math.sin(this.phase * Math.PI * 2) * 0.035 * w);
-    pose.add('Chest', 0, diff * 0.065, -Math.sin(this.phase * Math.PI * 2) * 0.025 * w);
+    pose.add('Hips', 0, -diff * (0.05 + 0.05 * run), Math.sin(this.phase * Math.PI * 2) * 0.035 * w);
+    pose.add('Chest', 0, diff * (0.065 + 0.05 * run), -Math.sin(this.phase * Math.PI * 2) * 0.025 * w);
     pose.add('Neck', -0.2 * run * w, -diff * 0.04, 0); // kepala distabilkan
     pose.add('Head', (bounce - 0.6 * w) * 0.035);
-    pose.move('Hips', Math.sin(this.phase * Math.PI * 2) * 0.09 * w * (1 - run), bounce * 0.3 * run - 0.04 * w - 0.12 * run, 0);
+    pose.move('Hips', Math.sin(this.phase * Math.PI * 2) * 0.09 * w * (1 - run), (0.5 - 0.5 * Math.cos(4 * Math.PI * (this.phase - this.params.duty / 2))) * 0.42 * run * w - 0.04 * w - 0.4 * run, 0);
   }
 }

@@ -27,7 +27,7 @@ export class SecondaryMotion {
     const arms = ['Left', 'Right'].map((s) => pose.r[s + 'UpperArm']?.[0] ?? 0);
     const p = this.prev ?? { hipY, lean, arms, vy: 0 };
     const vy = (hipY - p.hipY) / dt;
-    this.pack.step(clamp(-(vy - p.vy) * 0.004 + loco.speed * 0.045, 0.22), dt);
+    this.pack.step(clamp(-(vy - p.vy) * 0.004 + loco.speed * 0.045 + loco.run * 0.1 * Math.sin(loco.phase * Math.PI * 4), 0.32), dt);
     this.head.step(lean, dt);
     this.hands.forEach((s, i) => s.step(arms[i], dt));
     this.out = { head: clamp((this.head.x - lean) * 0.5, 0.12), hands: this.hands.map((s, i) => clamp((s.x - arms[i]) * 0.6, 0.35)) };
