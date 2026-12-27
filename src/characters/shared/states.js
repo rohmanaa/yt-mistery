@@ -23,22 +23,40 @@ const chin = (a, pose, w) => reachArm(pose, 'Right', new THREE.Vector3(1.25, 0.1
 const Base = { priority: 0, chin };
 const face = (a, name, dur, opts) => transitionExpression(a.ch, name, dur, opts);
 
-/** Kejutan: antisipasi 0–0,2 · reaksi 0,2–0,42 · susulan 0,42–1,1 · pulih 1,1–2,3 */
-function surprise(a, p, t) {
-  const k = a.style.intensity;
-  const antic = span(t, 0, 0.12) * (1 - span(t, 0.2, 0.3));
-  const hit = overshoot((t - 0.2) / 0.22) * (1 - span(t, 1.1, 2.25)) * k;
-  const late = overshoot((t - 0.27) / 0.24) * (1 - span(t, 1.15, 2.3)) * k; // kepala & tangan menyusul
-  const ring = t > 0.42 ? Math.sin((t - 0.42) * 14) * Math.exp(-(t - 0.42) * 5) * k : 0;
-  p.add('Spine', 0.07 * antic - 0.16 * hit).add('Neck', 0.1 * antic - 0.16 * late).add('Head', -0.08 * late + ring * 0.06);
-  p.move('Hips', 0, -0.06 * antic - 0.14 * hit, -0.34 * hit);
+/**
+ * Kejutan: antisipasi (kepala dulu) -> reaksi -> berat ke belakang + dua langkah penopang -> pulih.
+ * args.intensity: 1 normal; di bawah 0,6 karakter tidak perlu melangkah.
+ */
+function surprise(a, p, t, dt) {
+  const power = a.args.intensity ?? 1, k = a.style.intensity * power, loco = a.loco, o = a.ch.object, m = a.startle;
+  const antic = span(t, 0, 0.18) * (1 - span(t, 0.22, 0.34));
+  const hit = overshoot((t - 0.2) / 0.24) * (1 - span(t, 1.35, 2.5)) * k;
+  const arms = overshoot((t - 0.26) / 0.29) * (1 - span(t, 1.5, 2.55)) * k;
+  p.add('Neck', -0.08 * antic - 0.1 * hit).add('Head', -0.05 * hit);
+  // dada tertarik sedikit; pinggul turun (lutut menekuk) dan bergeser kecil, tetap di atas tumpuan
+  p.add('Spine', -0.04 * antic - 0.09 * hit).add('Chest', -0.05 * hit);
+  p.move('Hips', 0, -0.05 * antic - 0.2 * hit, -0.1 * hit);
   for (const [s, sign] of SIDES) {
-    p.move(s + 'Shoulder', 0, 0.24 * hit - ring * 0.05, 0);
-    p.add(s + 'UpperArm', -0.55 * hit + ring * 0.12, 0, sign * (0.5 * hit + ring * 0.08));
-    p.add(s + 'Forearm', -1.25 * late - ring * 0.25);
-    p.add(s + 'Hand', -0.45 * late + ring * 0.3);
+    p.move(s + 'Shoulder', 0, 0.08 * antic + 0.2 * hit, 0);
+    p.add(s + 'UpperArm', -0.65 * arms, 0, sign * 0.32 * arms);
+    p.add(s + 'Forearm', -1.3 * arms);
+    p.add(s + 'Hand', -0.35 * arms);
   }
   if (t >= 0.2 && !a.reacted) { a.reacted = true; face(a, 'kaget', 0.16, { hold: 1.4 }); }
+
+  // langkah mundur menunggu karakter benar-benar berhenti (mis. kaget saat berjalan)
+  if (power < 0.6) return;
+  if (m.at === null) {
+    if (t < 0.26 || loco.busy) return;
+    m.at = t; loco.hold = true;
+    m.dist = 0.7 * Math.min(power, 1.3) * loco.legScale;
+    loco.stepBack(1, m.dist + 0.22, 0.28);
+  }
+  const since = t - m.at;
+  if (!m.second && since >= 0.3) { m.second = true; loco.stepBack(0, m.dist * (1 - span(since, 0.04, 0.6)) - 0.18, 0.3); }
+  const done = m.dist * span(since, 0.04, 0.6), d = (done - m.done) * loco.S;
+  m.done = done;
+  o.position.x -= Math.sin(o.rotation.y) * d; o.position.z -= Math.cos(o.rotation.y) * d;
 }
 
 function fear(a, p, t) {
@@ -73,7 +91,7 @@ export const STATES = {
       p.add('Neck', Math.sin(t * 0.7) * 0.08, yaw * 0.8, 0).add('Chest', 0, yaw * 0.22, 0).add('Spine', 0, yaw * 0.08, 0);
     },
   },
-  Surprise: { ...Base, priority: 4, fade: 0.15, duration: 2.35, ownsBody: true, pose: surprise, enter(a) { a.reacted = false; face(a, 'netral', 0.1); a.tremble.stop(true); } },
+  Surprise: { ...Base, priority: 4, fade: 0.15, duration: 2.6, ownsBody: true, pose: surprise, exit(a) { a.loco.hold = false; }, enter(a) { a.reacted = false; a.startle = { at: null, second: false, done: 0, dist: 0 }; face(a, 'netral', 0.1); a.tremble.stop(true); } },
   Fear: {
     ...Base, priority: 3, ownsBody: true, pose: fear,
     enter(a) { face(a, 'takut', 0.35); a.tremble.start('sedang'); },

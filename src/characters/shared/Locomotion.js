@@ -26,7 +26,7 @@ export class Locomotion {
     this.reset();
   }
   reset() {
-    Object.assign(this, { speed: 0, accel: 0, gait: 'walk', target: null, inPlace: false, wait: 0, phase: 0, moving: false, run: 0, hipY: this.M.HIP, turnRate: 0 });
+    Object.assign(this, { speed: 0, accel: 0, gait: 'walk', target: null, inPlace: false, wait: 0, hold: false, phase: 0, moving: false, run: 0, hipY: this.M.HIP, turnRate: 0 });
     this.treadmill = new THREE.Vector3();
     this.last = this.object.position.clone();
     this.feet = [1, -1].map((side) => ({ side, offset: side > 0 ? 0 : 0.5, pos: null, from: new THREE.Vector3(), yaw: 0, fromYaw: 0, y: 0, swing: false, k0: 0, step: 0, pitch: 0 }));
@@ -88,7 +88,7 @@ export class Locomotion {
 
   walkFeet(dist) {
     const { stride, duty, lift } = this.params, cycle = stride / duty, o = this.object;
-    if (!this.walking) { this.walking = true; this.phase = duty; this.feet.forEach((f) => { f.swing = false; f.step = 0; }); }
+    if (!this.walking) { this.walking = true; this.phase = duty; this.feet.forEach((f) => { f.lag = true; f.swing = false; f.step = 0; f.goal = f.dur = null; }); }
     this.phase += dist / (cycle * this.S);
     const fwd = { x: Math.sin(o.rotation.y), y: 0, z: Math.cos(o.rotation.y) }, landing = new THREE.Vector3();
     for (const f of this.feet) {
@@ -117,12 +117,14 @@ export class Locomotion {
     for (const f of this.feet) {
       this.rest(f.side, 0, rest);
       if (f.step > 0) {
-        f.step = Math.min(1, f.step + dt / 0.28);
+        if (f.goal) rest.copy(f.goal);
+        f.step = Math.min(1, f.step + dt / (f.dur ?? 0.28));
         const e = f.step * f.step * (3 - 2 * f.step);
         f.pos.lerpVectors(f.from, rest, e);
         f.y = f.startY * (1 - e) + Math.sin(Math.PI * f.step) * 0.2;
         f.yaw = f.fromYaw + wrap(o.rotation.y - f.fromYaw) * e;
-        if (f.step >= 1) { f.step = 0; f.y = 0; }
+        if (f.step >= 1) { f.step = 0; f.y = 0; f.goal = f.dur = null; }
+      } else if (this.hold) { // koreografi memegang pijakan: tidak ada langkah otomatis
       } else if (f.pos.distanceTo(rest) > 1 * this.S) this.beginStep(f); // tertinggal jauh: jangan tunggu kaki satunya
       else if (!this.feet.some((other) => other.step > 0 && other.step < 0.7)) {
         if (f.pos.distanceTo(rest) > 0.4 * this.S || Math.abs(wrap(o.rotation.y - f.yaw)) > 0.5) this.beginStep(f);
@@ -130,7 +132,14 @@ export class Locomotion {
       f.pitch = 0;
     }
   }
-  beginStep(f) { f.step = 1e-3; f.startY = f.y; f.from.copy(f.pos); f.fromYaw = f.yaw; }
+  /** Langkah terarah (mis. menopang tubuh saat mundur). back/out dalam satuan karakter. */
+  stepBack(i, back, dur) {
+    const f = this.feet[i], y = this.object.rotation.y, d = back * this.S;
+    f.pos ??= this.rest(f.side);
+    this.beginStep(f); f.dur = dur; f.soft = true;
+    f.goal = this.rest(f.side).add({ x: -Math.sin(y) * d, y: 0, z: -Math.cos(y) * d });
+  }
+  beginStep(f) { f.goal = f.dur = null; f.step = 1e-3; f.startY = f.y; f.from.copy(f.pos); f.fromYaw = f.yaw; }
 
   /** Posisi pergelangan kaki dalam ruang karakter. */
   local(f, v = this.virtual()) {
@@ -156,13 +165,16 @@ export class Locomotion {
       // kaki yang mengayun dibatasi lajunya agar lutut tidak menyentak saat arah/gaya berubah mendadak
       if (f.swing || f.step > 0) f.lag = true;
       if (f.lag && f.ankle) {
-        const d = t.clone().sub(f.ankle), limit = (11 + this.speed * 6) * dt;
+        const d = t.clone().sub(f.ankle), limit = (f.soft ? 8 : 11 + this.speed * 6) * dt;
         if (d.length() > limit) t.copy(f.ankle).addScaledVector(d.normalize(), limit);
-        else if (!f.swing && !f.step) f.lag = false;
+        else if (!f.swing && !f.step) f.lag = f.soft = false;
       }
       f.ankle = t.clone();
       const d = t.sub(hip).sub(new THREE.Vector3(move[0], this.hipY, move[2])).applyQuaternion(inv);
       const s = solveLeg(d.x, d.y, d.z, this.M.LEG), side = f.side > 0 ? 'Left' : 'Right';
+      // dekat lutut lurus, IK sangat peka: batasi laju tekuk pada kaki yang tidak menapak
+      if (f.lag && f.knee !== undefined) s.knee = f.knee + clamp(s.knee - f.knee, -24 * dt, 24 * dt);
+      f.knee = s.knee;
       const yaw = clamp(wrap(f.yaw - this.object.rotation.y), -0.8, 0.8) - rot[1];
       pose.set(side + 'UpperLeg', s.hip, 0, s.roll).set(side + 'LowerLeg', s.knee).set(side + 'Foot', -(s.hip + s.knee) - rot[0] + f.pitch, yaw, -s.roll - rot[2]);
     }
