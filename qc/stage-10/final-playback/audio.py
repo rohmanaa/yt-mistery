@@ -22,4 +22,4 @@ JS='''async()=>{
 with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page();pg.on('console',lambda m:print(m.text,flush=True));pg.goto('http://127.0.0.1:8770/package.json')
     r=pg.evaluate(JS);b.close()
-json.dump(r,open('audio.json','w'),indent=1);print(json.dumps(r))
+json.dump(r,open('qc/stage-10/final-playback/audio.json','w'),indent=1);print(json.dumps(r))

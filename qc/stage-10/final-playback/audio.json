@@ -1,0 +1,24 @@
+{
+ "rainLevel": 0,
+ "dekat": {
+  "peakDb": -5.7,
+  "onsets": [
+   0.004,
+   0.805,
+   1.601
+  ],
+  "rms150ms": -20.8,
+  "speakerHP300": -11.3
+ },
+ "jauh": {
+  "peakDb": -12.7,
+  "onsets": [
+   0.004,
+   0.805,
+   1.601
+  ],
+  "rms150ms": -27.7,
+  "speakerHP300": -18.3
+ },
+ "catatan": "secret404 tanpa hujan; skrip tidak mengukur ambience"
+}
