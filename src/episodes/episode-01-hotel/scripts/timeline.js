@@ -1,6 +1,7 @@
 // Timeline Episode 01: data saja. Dijalankan oleh systems/StoryDirector.js di atas Timeline Controller.
 // `at` = detik sejak awal kejadian. Posisi dalam koordinat dunia adegan.
 import { guestBookPage } from './guestBook.js';
+import { directEnding, windowShot } from './silhouette.js';
 import { expand } from './expansion.js';
 import { directRoom307 } from './room307Lina.js';
 import { directHallway } from './hallwayWatcher.js';
@@ -16,7 +17,7 @@ const base = [
     say(5, 'lina', 'Ari… nama kita di buku itu. Tanggalnya besok.'), { at: 5.4, page: guestBookPage, for: 4.4 } ] },
   { id: 'EV-01', sc: 'SC-01', scene: 'exterior', title: 'Kedatangan', duration: 14, sound: 'hujan', steps: [
     cut(0, 'establishing'), walk(0.5, 'ari', -0.6, 21), walk(1, 'lina', 0.8, 21.6, 'jalan pelan'),
-    cut(6, 'medium'), say(7, 'ari', 'Ini dia, Rivermist Hotel.'), say(10.5, 'lina', 'Lampunya menyala. Katanya sudah lama kosong.') ] },
+    { at: 3, world: 'silhouetteShow' }, cut(3, windowShot), cut(6, 'medium'), { at: 6, world: 'silhouetteHide' }, say(7, 'ari', 'Ini dia, Rivermist Hotel.'), say(10.5, 'lina', 'Lampunya menyala. Katanya sudah lama kosong.') ] },
   { id: 'EV-02', sc: 'SC-02', scene: 'lobby', title: 'Lobi', duration: 14, sound: 'hujan pelan', steps: [
     cut(0, 'establishing'), act(1, 'ari', 'melihat sekitar'), say(3, 'ari', 'Halo? Ada orang?'),
     cut(7, 'medium'), act(8, 'lina', 'menoleh ke Ari'), say(9, 'lina', 'Ari, petugas itu dari tadi memperhatikan kita.') ] },
@@ -58,4 +59,6 @@ const base = [
     cut(0, 'establishing'), cut(5, 'medium') ] },
 ];
 
-export const timeline = base.map(expand).map((e) => (e.id === 'EV-04' ? directHallway(e) : e.id === 'EV-05' ? directRoom307(e) : e));
+const directed = base.map(expand).map((e) => (e.id === 'EV-04' ? directHallway(e) : e.id === 'EV-05' ? directRoom307(e) : e.id === 'EV-09' ? directEnding(e) : e));
+// Petugas hanya hadir di lobi.
+export const timeline = directed.map((e) => (e.scene === 'lobby' ? e : { ...e, steps: [{ at: 0, visible: ['attendant', false] }, ...e.steps] }));

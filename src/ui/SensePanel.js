@@ -11,7 +11,9 @@ export function setupSensePanel(manager, timeline) {
   const sheet = document.createElement('div');
   sheet.id = 'page'; sheet.hidden = true; caption.parentElement.appendChild(sheet);
   let pageLeft = 0;
-  const page = ({ title, today, rows }, seconds) => {
+  const page = ({ title, today, rows, black }, seconds) => {
+    sheet.className = black ? 'black' : '';
+    if (black) { sheet.replaceChildren(); sheet.hidden = false; pageLeft = seconds; return; }
     const line = (text, tag = 'div') => Object.assign(document.createElement(tag), { textContent: text });
     sheet.replaceChildren(line(title, 'b'), line(today, 'small'), ...rows.map(([d, n]) => line(`${d}   ${n}`)));
     sheet.hidden = false; pageLeft = seconds;

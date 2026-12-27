@@ -1,6 +1,7 @@
 // Stage 10: beat tambahan per kejadian. Timeline lama tidak diubah; beat disambung setelah durasinya.
 // [pembicara, dialog, aksi, ekspresi] · dialog kosong = beat akting/investigasi tanpa suara.
 import { guestBookPage } from './guestBook.js';
+import { windowShot } from './silhouette.js';
 const A = 'ari', L = 'lina', P = 'attendant';
 export const expansion = {
   'EV-01': [
@@ -47,6 +48,7 @@ export function expand(event) {
     const len = lengthOf(text);
     if (!wide && text && i % 3 === 1) steps.push({ at: at + len - 1.6, shot: { front: other, distance: 2.2 } });
     // insert benda petunjuk saat dialognya menyebutnya
+    if (text?.startsWith('Jendela lantai tiga')) steps.push({ at: at + 1.8, shot: windowShot });
     if (text?.startsWith('Nama kita')) steps.push({ at: at + 1, page: guestBookPage, for: len - 1.2 });
     if (text?.includes('berlabel 404')) steps.push({ at: at + 1.8, shot: 'closeup' });
     at += len;
