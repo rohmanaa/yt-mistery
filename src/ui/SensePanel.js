@@ -4,9 +4,10 @@ import { SENSE_PRESETS, SENSE_PATH } from '../preview/sense.js';
 
 export function setupSensePanel(manager, timeline) {
   const caption = $('#caption'), row = $('#sense'), select = $('#anomaly');
-  let hide = 0;
+  let left = 0; // sisa waktu tampil, dalam waktu cerita: ikut Jeda, Kecepatan, dan frame rate
+  const show = (text) => { caption.textContent = text; left = Math.max(3.2, 1.6 + text.length * 0.055); };
   manager.onSense = (type, data) => {
-    if (type === 'warn') { caption.textContent = `Lina: “${data.line}”`; hide = performance.now() + 3500; }
+    if (type === 'warn') show(`Lina: “${data.line}”`);
     if (type === 'end' && data.reason !== 'done') caption.textContent = '';
   };
   const apply = () => {
@@ -27,10 +28,10 @@ export function setupSensePanel(manager, timeline) {
     };
   });
   return {
-    say(who, text) { caption.textContent = `${who}: “${text}”`; hide = performance.now() + 3200; },
+    say(who, text) { show(`${who}: “${text}”`); },
     sceneLoaded() { row.hidden = !manager.sense.get('pintu-tua'); caption.textContent = ''; apply(); },
-    update() {
-      if (hide && performance.now() > hide) { hide = 0; caption.textContent = ''; }
+    update(dt) {
+      if (left > 0 && (left -= dt) <= 0) caption.textContent = '';
       if (row.hidden) return;
       const s = manager.sense;
       $('#sense-state').textContent = `status: ${s.state} · kekuatan ${s.strength.toFixed(2)}`;

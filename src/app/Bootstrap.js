@@ -27,11 +27,12 @@ function frame(now) {
   last = now; clock += dt;
   if (!stage.world) return;
   const lead = stage.actors.lina; // Jeda dan Kecepatan juga berlaku untuk cue cerita
-  timeline.update(lead.paused ? 0 : dt * lead.speedScale);
+  const story = lead.paused ? 0 : dt * lead.speedScale;
+  timeline.update(story);
   stage.update(dt, clock);
   director.update(dt);
   audio.sense(stage.sense.strength);
-  app.update();
+  app.update(story);
   audio.footsteps(dt, Object.values(stage.actors).some((a) => a.loco.speed > 0.2));
   engine.render();
   $('#status').textContent = `${SCENES[stage.id].label} · ${SHOT_LABELS[app.shotName] ?? app.shotName}`;
