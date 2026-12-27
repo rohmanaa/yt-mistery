@@ -4,6 +4,7 @@ import { Builder, box, textSign } from '../../../core/AssetManager.js';
 import { createVoxelText, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor, Door } from '../../../components/environment/builders.js';
 import { createVoxelProp as prop, createTrolley } from '../props/hotelProps.js';
 import { corridorModule } from './corridor.js';
+import { anomalies404 } from '../scripts/anomalies.js';
 
 const owned = (m) => { m.userData.owned = true; return m; };
 
@@ -50,12 +51,29 @@ export function buildSecret404() {
   b.box('red', 1.8, 3.1, 0.1, 0, 1.55, z - 0.6);
   group.add(b.build());
   const red = owned(new THREE.MeshStandardMaterial({ color: 0x5a0d0d, emissive: 0x3a0303, roughness: 0.6 }));
-  const glow = owned(new THREE.MeshStandardMaterial({ color: 0x200000, emissive: 0xff5a3a, emissiveIntensity: 2.4 }));
+  const glow = owned(new THREE.MeshStandardMaterial({ color: 0x200000, emissive: 0xff5a3a, emissiveIntensity: 0.9 }));
   const door = createSwingDoor(group, 0, 0, z + 0.3, { w: 1.8, h: 3.1, material: red, label: '404', labelColor: glow });
   const lights = [[-2, 4.5], [-8, 6], [-18.6, 16]].map(([lz, i]) => { const l = new THREE.PointLight(0xff2418, i, 11, 1.3); l.position.set(0, 3.4, lz); group.add(l); return l; });
+  // tanda halus: cahaya dingin di celah bawah pintu, padahal di balik dinding tidak ada jendela
+  const seepMat = owned(new THREE.MeshStandardMaterial({ color: 0x0a1014, emissive: 0x9fd4ff, emissiveIntensity: 0.18 }));
+  const seep = box(1.6, 0.03, 0.05, seepMat, 0, 0.02, z + 0.42);
+  seep.castShadow = false;
+  group.add(seep);
+  const restZ = door.pivot.position.z;
+  let knock = 0;
   return {
     group, ceiling, doors: [door],
-    update: (dt, t) => { lights[1].intensity = Math.sin(t * 1.7) > 0.85 && Math.sin(t * 37) > 0 ? 1 : 6; },
+    story: { knock: () => { knock = 2.4; } },
+    anomalies: anomalies404,
+    update: (dt, t) => {
+      lights[1].intensity = Math.sin(t * 1.7) > 0.85 && Math.sin(t * 37) > 0 ? 1 : 6;
+      if (knock <= 0) return;
+      knock = Math.max(0, knock - dt);
+      const hit = knock > 0 && (2.4 - knock) % 0.8 < 0.18; // tiga ketukan dari dalam
+      door.pivot.position.z = restZ + (hit ? 0.035 : 0);
+      door.handle.rotation.z = -0.8 * Math.sin((Math.PI * (2.4 - knock)) / 2.4);
+      seepMat.emissiveIntensity = hit ? 0.7 : 0.18;
+    },
     look: { bg: 0x050000, fog: [0x1c0303, 0.04], hemi: [0xff6a58, 0x0c0306, 0.55], sun: null, exposure: 1.1, bloom: 0.55 },
     spawn: { ari: [-0.5, 0, -12, Math.PI], lina: [0.7, 0, -10.6, Math.PI], attendant: null },
     shots: {

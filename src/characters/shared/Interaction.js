@@ -104,6 +104,16 @@ export function* closeDoor(a, door) {
   a.look(null);
 }
 
+/** Mencoba gagang pintu terkunci: daun pintu tidak bergerak. */
+export function* tryDoor(a, door) {
+  a.handsFree = true;
+  yield* approachDoor(a, door);
+  yield* takeHandle(a, door);
+  yield* during(0.9, (k) => { door.handle.rotation.z = -0.9 + 0.35 * Math.sin(k * Math.PI * 4); });
+  yield* releaseHandle(a, door);
+  a.look(null);
+}
+
 // ---------- Ambil benda ----------
 /** Seberapa jauh harus jongkok/membungkuk agar telapak mencapai target (ruang karakter). */
 export function crouchFor(target, M = DEFAULT_METRICS) {

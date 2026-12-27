@@ -4,6 +4,7 @@ import { Builder, textSign, rng, unitBox, mat } from '../../../core/AssetManager
 import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor } from '../../../components/environment/builders.js';
 import { createVoxelProp as prop, createHotelBook, createAccessCard } from '../props/hotelProps.js';
 import { addRain } from './exterior.js';
+import { anomalies307 } from '../scripts/anomalies.js';
 
 export function buildRoom307() {
   const b = new Builder(), top = new Builder();
@@ -23,7 +24,16 @@ export function buildRoom307() {
   prop(b, 'key', 3.0, 1.13, 0.6); // kunci misterius di meja
   const tag = textSign(['307'], 0.4, 0.22, { glow: false, bg: '#c99a32', color: '#241208' });
   tag.position.set(3.2, 1.12, 0.95); tag.rotation.set(-Math.PI / 2, 0, -0.4); b.add(tag);
-  createHotelBook(b, 3.4, 1.09, 0.0);
+  // Buku 307: benda terpisah agar bisa diambil
+  const bookParts = new Builder();
+  createHotelBook(bookParts, 0, 0, 0);
+  const book = bookParts.build();
+  book.position.set(3.4, 1.09, 0);
+  book.userData.approach = Math.PI / 2;
+  b.add(book);
+  // Petunjuk: denah lantai yang menggambar 307 berulang, lalu 404
+  const plan = textSign(['DENAH LANTAI 3', '305  306  307', '307  307  307', '        >> 404'], 1.5, 1, { glow: false, bg: '#d9cba6', color: '#2b1a10' });
+  plan.position.set(3.94, 2.2, 0.3); plan.rotation.y = -Math.PI / 2; b.add(plan);
   createAccessCard(b, 1.25, 0.9, -3.15);
   createVoxelDoor(b, -3.98, 0, 3, { ry: Math.PI / 2 });
   furn(b, 'nightstand', -3.35, -3.4);
@@ -35,8 +45,20 @@ export function buildRoom307() {
   group.add(ceiling);
   const moonlight = new THREE.PointLight(0x5a86ff, 6, 8, 1.3);
   moonlight.position.set(2.6, 2.6, -3.3); group.add(moonlight);
+  // Pintu "307" kedua: belum ada saat masuk; muncul saat tidak sedang dilihat kamera
+  const extra = new THREE.Group();
+  const eb = new Builder();
+  createVoxelDoor(eb, -3.95, 0, -1.6, { ry: Math.PI / 2, w: 1.4, h: 2.45 });
+  const plate = textSign(['307'], 0.5, 0.26, { glow: false, bg: '#c99a32', color: '#241208' });
+  plate.position.set(-3.76, 1.9, -1.6); plate.rotation.y = Math.PI / 2;
+  extra.add(eb.build(), plate);
+  extra.name = 'pintu-307-kedua';
+  extra.visible = false;
+  group.add(extra);
   return {
-    group, ceiling, update: () => {},
+    group, ceiling, update: () => {}, item: book,
+    story: { secondDoor: () => { extra.visible = true; } },
+    anomalies: anomalies307,
     look: { bg: 0x050407, fog: [0x140c0a, 0.008], hemi: [0xffd2a8, 0x181226, 0.75], sun: null, exposure: 1.1, bloom: 0.4 },
     spawn: { ari: [1.1, 0, 1.4, 2.2], lina: [-0.8, 0, 2, Math.PI], attendant: [-3.2, 0, 3.1, 2.1] },
     shots: {

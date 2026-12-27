@@ -1,5 +1,6 @@
 // Menyambungkan panel kontrol HTML dengan panggung.
 import { $, buttons, press } from '../ui/PlayerControls.js';
+import { playEvent } from '../systems/StoryDirector.js';
 import { setupSensePanel } from '../ui/SensePanel.js';
 import { SCENES, episode } from '../preview/scenes.js';
 import { SHOT_LABELS } from '../core/Camera.js';
@@ -12,6 +13,20 @@ export function createApp({ engine, stage: manager, director, timeline, audio })
   const CHARS = new Map(episode.characters.map((c) => [c.name, c]));
   let who = CONFIG.startCharacter, shotName = '';
   const sensePanel = setupSensePanel(manager, timeline);
+  const io = {
+    cut: (shot) => {
+      if (typeof shot === 'string') return cut(shot);
+      shotName = 'cerita';
+      manager.setCeiling(true);
+      director.cut(shot, manager.actors, 6);
+    },
+    say: (name, text) => sensePanel.say(CHARS.get(name).label, text),
+    sound: (name) => audio[name]?.(),
+  };
+  function story(event, then) {
+    load(event.scene, () => { press($('#story'), event.id); playEvent(event, { stage: manager, timeline, io, onEnd: then }); });
+  }
+  const chain = (i) => episode.timeline[i] && story(episode.timeline[i], () => chain(i + 1));
 
   function cut(name, dur) {
     shotName = name;
@@ -27,7 +42,7 @@ export function createApp({ engine, stage: manager, director, timeline, audio })
     press($('#shots'), name);
   }
 
-  function load(id) {
+  function load(id, then) {
     timeline.stop();
     $('#fade').style.opacity = 1;
     setTimeout(() => {
@@ -40,6 +55,7 @@ export function createApp({ engine, stage: manager, director, timeline, audio })
       $('#extend').hidden = !manager.world.extend;
       $('#door').hidden = !manager.world.doors;
       $('#fade').style.opacity = 0;
+      then?.();
     }, 250);
     press($('#scenes'), id);
   }
@@ -98,8 +114,13 @@ export function createApp({ engine, stage: manager, director, timeline, audio })
   $('#clean').onclick = () => { document.body.classList.add('clean'); $('#stage').requestFullscreen?.().catch(() => {}); };
   $('#stage').onclick = () => { if (document.body.classList.contains('clean')) { document.body.classList.remove('clean'); if (document.fullscreenElement) document.exitFullscreen(); } };
 
+  buttons($('#story'), [['all', 'Putar semua'], ...episode.timeline.map((e) => [e.id, e.title])], (id) => {
+    if (id === 'all') chain(0);
+    else story(episode.timeline.find((e) => e.id === id));
+  });
+
   return {
-    load, cut,
+    load, cut, story,
     get shotName() { return shotName; },
     update: () => sensePanel.update(),
   };

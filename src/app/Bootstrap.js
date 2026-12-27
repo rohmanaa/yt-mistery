@@ -26,7 +26,8 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now; clock += dt;
   if (!stage.world) return;
-  timeline.update(dt);
+  const lead = stage.actors.lina; // Jeda dan Kecepatan juga berlaku untuk cue cerita
+  timeline.update(lead.paused ? 0 : dt * lead.speedScale);
   stage.update(dt, clock);
   director.update(dt);
   audio.sense(stage.sense.strength);
@@ -37,4 +38,4 @@ function frame(now) {
 }
 app.load(CONFIG.startScene);
 requestAnimationFrame(frame);
-window.studio = { load: app.load, cut: app.cut, manager: stage };
+window.studio = { load: app.load, story: app.story, cut: app.cut, manager: stage };

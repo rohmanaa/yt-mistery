@@ -15,7 +15,7 @@ import { transitionExpression } from './FacialExpression.js';
 import { EyeController } from './EyeController.js';
 import { solveArm } from './JointController.js';
 import { otherPresenceArgs, beginReturn } from './otherPresenceState.js';
-import { openDoor, closeDoor, pickUp, aimTorch } from './Interaction.js';
+import { openDoor, closeDoor, tryDoor, pickUp, aimTorch } from './Interaction.js';
 
 const { clamp, damp } = THREE.MathUtils;
 /** Gaya per karakter: intensitas gerak, porsi ayunan lengan, pose lengan saat diam. */
@@ -78,6 +78,7 @@ export class AnimationController {
   }
   openDoor(door, opts) { this.action = 'buka pintu'; this.perform('OpeningDoor', openDoor(this, door, opts)); }
   closeDoor(door) { this.action = 'tutup pintu'; this.perform('ClosingDoor', closeDoor(this, door)); }
+  tryDoor(door) { this.action = 'buka pintu'; this.perform('OpeningDoor', tryDoor(this, door)); }
   pickUp(item) { this.action = 'ambil benda'; this.perform('Reaching', pickUp(this, item)); }
   aimTorch(target) { this.action = 'angkat senter'; this.perform('Reaching', aimTorch(this, target)); }
   /** Interupsi: tangan dan badan dilepas dengan halus. */

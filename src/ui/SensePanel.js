@@ -27,7 +27,8 @@ export function setupSensePanel(manager, timeline) {
     };
   });
   return {
-    sceneLoaded() { row.hidden = !manager.world.anomalies; caption.textContent = ''; apply(); },
+    say(who, text) { caption.textContent = `${who}: “${text}”`; hide = performance.now() + 3200; },
+    sceneLoaded() { row.hidden = !manager.sense.get('pintu-tua'); caption.textContent = ''; apply(); },
     update() {
       if (hide && performance.now() > hide) { hide = 0; caption.textContent = ''; }
       if (row.hidden) return;

@@ -62,6 +62,16 @@ export class AudioManager {
     }
     this.layers.filter.frequency.setTargetAtTime(1500 + 600 * Math.sin(t * 2.3), t, 0.1);
   }
+  /** Tiga ketukan rendah. */
+  knock() {
+    if (!this.on || !this.ctx) return;
+    for (let i = 0; i < 3; i++) {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = this.ctx.currentTime + i * 0.8;
+      o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.15);
+      g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + 0.25);
+    }
+  }
   footsteps(dt, walking) {
     if (!this.on || !walking) return;
     if ((this.step -= dt) > 0) return;

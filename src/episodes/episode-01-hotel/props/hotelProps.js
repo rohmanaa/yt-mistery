@@ -25,7 +25,7 @@ export function createAccessCard(b, x, y, z) {
 export function createHotelBook(b, x, y, z) {
   b.box('fabricBrown', 0.7, 0.18, 0.9, x, y + 0.09, z).box('linen', 0.64, 0.12, 0.84, x + 0.05, y + 0.09, z);
   b.box('fabricBrown', 0.7, 0.03, 0.9, x, y + 0.19, z);
-  createVoxelText(b, '307', x, y + 0.21, z, 0.045, 'gold');
+  createVoxelText(b, '307', x, y + 0.31, z, 0.045, 'gold');
 }
 export function createBackpack(b, x, y, z) {
   b.box('rust', 0.8, 0.9, 0.42, x, y + 0.45, z).box('wood', 0.62, 0.34, 0.14, x, y + 0.3, z + 0.27);
