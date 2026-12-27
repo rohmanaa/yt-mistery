@@ -41,10 +41,11 @@ export function buildRig(object, root, torso, head, arms, legs, colors, M = DEFA
     if (o === head || arms.includes(o)) continue;
     if (o.isMesh && o.position.y < 0.05) hips.add(o); else o.position.y -= 0.5; // sabuk ikut pinggul
   }
-  const neck = joint(chest, 'Neck', 0, M.NECK_Y, 0); neck.add(head); head.name = 'Head'; head.position.set(0, 0, 0);
+  const neck = joint(chest, 'Neck', 0, M.NECK_Y, 0); neck.add(head); head.name = 'Head'; head.position.set(0, M.NECK?.lift ?? 0, 0);
   head.rotation.order = neck.rotation.order = 'YXZ';
   filler(hips, 2.12, 0.5, 1.16, colors.top, 0.08);
-  filler(neck, 1.3, 0.5, 1.1, colors.skin);
+  if (M.NECK) filler(neck, M.NECK.w, M.NECK.lift + 0.5, M.NECK.w, colors.skin, M.NECK.lift / 2);
+  else filler(neck, 1.3, 0.5, 1.1, colors.skin);
   const rig = { CharacterRoot: root, Hips: hips, Spine: spine, Chest: chest, Neck: neck, Head: head };
   [['Right', arms[0], legs[0]], ['Left', arms[1], legs[1]]].forEach(([side, arm, leg]) => {
     const shoulder = joint(chest, side + 'Shoulder', arm.position.x, M.SHOULDER_Y, 0);

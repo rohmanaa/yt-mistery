@@ -1,6 +1,8 @@
 // Expression System V3: preset -> nilai numerik -> diinterpolasi per frame. Geometri wajah tidak pernah dibangun ulang.
 // Kiri/kanan = sisi milik karakter. brows/eyes: indeks 0 = kanan karakter (-x), 1 = kiri (+x).
 
+import { viseme } from './speech.js';
+
 export const BROWS = { // y: naik/turun, tilt: + ujung dalam naik, x: merapat, tip: ujung luar
   neutral: {}, raised: { y: 0.2 }, lowered: { y: -0.1 }, innerRaised: { y: 0.07, tilt: 0.38, tip: -0.06 },
   angledDown: { y: -0.06, tilt: -0.34, tip: 0.05 }, furrowed: { y: -0.11, tilt: -0.2, x: 0.09 }, asymmetric: { y: 0.24, tilt: 0.14 },
@@ -178,8 +180,9 @@ export function updateExpression(ch, dt, lookYaw = null) {
     pupil.position.set(f.ex * 0.11 + side * 0.09 * Math.abs(f.ex), f.ey * 0.07, 0);
     pupil.scale.y = 1 - 0.28 * Math.abs(f.ey);
   });
-  const shape = MOUTH[f.mouth][0];
-  for (const [name, m] of Object.entries(face.mouths)) { m.visible = name === shape; if (m.visible) m.scale.set(v.mw, v.mh, 1); }
+  const talk = viseme(ch, dt);
+  const shape = talk ? talk[0] : MOUTH[f.mouth][0];
+  for (const [name, m] of Object.entries(face.mouths)) { m.visible = name === shape; if (m.visible) m.scale.set(talk ? talk[1] : v.mw, talk ? talk[2] : v.mh, 1); }
   face.shade.visible = v.shade > 0.05; face.shade.material.opacity = 0.55 * v.shade;
   return v;
 }

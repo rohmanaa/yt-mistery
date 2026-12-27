@@ -1,3 +1,4 @@
+import { speak } from '../characters/shared/speech.js';
 // Kontrol adegan uji indra keenam dan teks peringatan Lina di atas gambar.
 import { $ } from './PlayerControls.js';
 import { SENSE_PRESETS, SENSE_PATH } from '../preview/sense.js';
@@ -28,7 +29,11 @@ export function setupSensePanel(manager, timeline) {
     };
   });
   return {
-    say(who, text) { show(`${who}: “${text}”`); },
+    say(who, text) {
+      show(`${who}: “${text}”`);
+      // hanya pembicara yang menggerakkan mulut
+      for (const [name, a] of Object.entries(manager.actors)) { a.ch.speech = null; if (name === who.toLowerCase()) speak(a.ch, text); }
+    },
     sceneLoaded() { row.hidden = !manager.sense.get('pintu-tua'); caption.textContent = ''; apply(); },
     update(dt) {
       if (left > 0 && (left -= dt) <= 0) caption.textContent = '';

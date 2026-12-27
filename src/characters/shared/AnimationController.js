@@ -238,6 +238,7 @@ export class AnimationController {
     this.eyes?.update(dt);
     this.tremble.apply(pose, dt, k * amp);
     runArm(pose, this.style.runArm, loco.run);
+    limitHead(pose, c.metrics.NECK?.limit);
     this.secondary.apply(pose, dt, loco);
     for (const key of ['crouch', 'lean']) this.cur[key] = damp(this.cur[key], this.body[key], 14, dt);
     const { crouch, lean } = this.cur;
@@ -267,4 +268,14 @@ export class AnimationController {
     if (torch && !torch.userData.borrowed) torch.visible = !thinking && !this.handsFree && !this.held;
     if (torch?.visible) this.orientTorch(torch);
   }
+}
+
+/** Batasi total rotasi leher+kepala agar kepala tidak masuk ke bahu/torso. */
+function limitHead(pose, limit) {
+  if (!limit) return;
+  const head = (pose.r.Head ??= [0, 0, 0]), neck = pose.r.Neck ?? [0, 0, 0];
+  [[-limit.up, limit.down], [-limit.yaw, limit.yaw], [-limit.roll, limit.roll]].forEach(([lo, hi], i) => {
+    const sum = head[i] + neck[i];
+    head[i] += Math.max(lo, Math.min(hi, sum)) - sum;
+  });
 }

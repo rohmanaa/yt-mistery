@@ -14,6 +14,7 @@ export function metricsFor(p) {
   const ARM = { upper: BASE.upperArm * A, fore: BASE.fore * A, grip: BASE.grip * A };
   const HIP = BASE.hip * L;
   return {
+    NECK: p.neck,
     HIP,                                   // tinggi pinggul (ruang root)
     ANKLE: HIP - LEG.thigh - LEG.shin,     // tinggi pergelangan kaki
     LEG, ARM,
