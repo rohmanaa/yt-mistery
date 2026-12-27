@@ -13,7 +13,7 @@ Preset kamera (`shots`) dan cahaya (`look`) didefinisikan di modul environment t
 ## Menambah episode
 1. Isi `scenes/`, `environment/`, `props/`, `scripts/` di folder episode.
 2. Karakter pendukung baru: `characters/<nama>/`, lalu masukkan ke `characters` di config.
-3. Daftarkan di `src/episodes/index.js`.
+3. Daftarkan di `src/episodes/EpisodeRegistry.js`.
 
 Pratinjau saat ini dipatok ke Episode 01 (`src/preview/scenes.js`); pemilih episode di UI belum ada.
 Tombol aksi dan `spawn` mengikuti id karakter, jadi karakter pendukung baru perlu posisi `spawn` di adegannya.

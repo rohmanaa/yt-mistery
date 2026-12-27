@@ -1,0 +1,12 @@
+/* Panel kontrol sutradara. */
+.row{margin-top:12px}.row h2{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:9px 12px;font:inherit;cursor:pointer;border-radius:2px}
+button[aria-pressed="true"]{background:var(--red);border-color:var(--red)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+select{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:9px;font:inherit}
+body.clean #app>:not(#stage){display:none}
+body.clean #app{max-width:none;padding:0;min-height:100vh;display:flex;align-items:center}
+body.clean #status{display:none}
+#caption{position:absolute;left:0;right:0;bottom:2.4em;text-align:center;padding:0 12px;color:#f1ede4;text-shadow:0 1px 3px #000;font-size:.9rem;pointer-events:none;z-index:2}
+#sense-state{font-size:.8rem;opacity:.75;align-self:center}

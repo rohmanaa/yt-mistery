@@ -17,7 +17,7 @@ ES Modules tidak bisa dibuka langsung dari file. Di browser, Three.js dimuat dar
 ```
 index.html
 src/
-  main.js          merangkai engine, episode aktif, dan UI pratinjau
+  app/             Bootstrap, App, konfigurasi, Stage
   core/            Engine (renderer), Camera, Lighting, SceneManager, Scene, AssetManager
   systems/         AudioManager, TimelineController, SixthSenseSystem, EffectsManager
   components/      environment/ : pembangun dinding, pintu, jendela, lampu, furnitur
