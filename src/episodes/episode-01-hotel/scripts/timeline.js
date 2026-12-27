@@ -9,6 +9,10 @@ const act = (at, actor, set) => ({ at, actor, set });
 const cut = (at, shot) => ({ at, shot });
 
 const base = [
+  { id: 'EV-00', sc: 'SC-01', scene: 'secret404', title: 'Cold open', duration: 9, sound: 'ketukan', steps: [
+    cut(0, 'dolly'), { at: 0.4, visible: ['attendant', false] },
+    cut(1.8, 'closeup'), { at: 2, world: 'knock', sound: 'knock' },
+    say(5, 'lina', 'Ari… nama kita di buku itu. Tanggalnya besok.') ] },
   { id: 'EV-01', sc: 'SC-01', scene: 'exterior', title: 'Kedatangan', duration: 14, sound: 'hujan', steps: [
     cut(0, 'establishing'), walk(0.5, 'ari', -0.6, 21), walk(1, 'lina', 0.8, 21.6, 'jalan pelan'),
     cut(6, 'medium'), say(7, 'ari', 'Ini dia, Rivermist Hotel.'), say(10.5, 'lina', 'Lampunya menyala. Katanya sudah lama kosong.') ] },
@@ -50,7 +54,7 @@ const base = [
   { id: 'EV-08', sc: 'SC-05', scene: 'ending', title: 'Pintu akhir', duration: 10, sound: 'sunyi', steps: [
     cut(0, 'dolly'), say(5, 'ari', 'Pintu ini tidak ada di denah.') ] },
   { id: 'EV-09', sc: 'SC-05', scene: 'rooftop', title: 'Rooftop', duration: 12, sound: 'hujan deras', steps: [
-    cut(0, 'establishing'), cut(5, 'medium'), say(6, 'lina', 'Ari… hotel ini belum selesai dengan kita.') ] },
+    cut(0, 'establishing'), cut(5, 'medium') ] },
 ];
 
 export const timeline = base.map(expand).map((e) => (e.id === 'EV-04' ? directHallway(e) : e.id === 'EV-05' ? directRoom307(e) : e));
