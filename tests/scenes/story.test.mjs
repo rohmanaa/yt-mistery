@@ -6,7 +6,7 @@ import * as THREE from 'three';
 const { Stage } = await import('../../src/app/Stage.js');
 const { SCENES, episode } = await import('../../src/preview/scenes.js');
 const { Timeline } = await import('../../src/systems/TimelineController.js');
-const { playEvent, OPS } = await import('../../src/systems/StoryDirector.js');
+const { playEvent, OPS, faceYaw } = await import('../../src/systems/StoryDirector.js');
 
 const DT = 1 / 30;
 function play(id) {
@@ -71,4 +71,22 @@ test('stage 10: durasi 8–10 menit dan semua kejadian bisa diputar berurutan', 
   const total = episode.timeline.reduce((s, e) => s + e.duration, 0);
   assert.ok(total >= 480 && total <= 600, `total ${total}`);
   for (const e of episode.timeline) play(e.id);
+});
+
+test('stage 10: close-up cerita berada di depan wajah, bukan di belakang kepala', () => {
+  for (const e of episode.timeline.filter((x) => x.id !== 'EV-08')) {
+    const engine = { quality: 'high', scene: new THREE.Scene(), applyLook: () => new THREE.Group() };
+    const stage = new Stage(engine, SCENES, episode.characters), timeline = new Timeline();
+    stage.load(e.scene);
+    const bad = [];
+    let t = 0;
+    const io = { say: () => {}, sound: () => {}, cut: (s) => {
+      if (typeof s === 'string' || !s.head) return;
+      const yaw = faceYaw(stage.actors[s.head]), [x, , z] = s.offset;
+      if ((x * Math.sin(yaw) + z * Math.cos(yaw)) / Math.hypot(x, z) < 0.4) bad.push([t.toFixed(1), s.head]);
+    } };
+    playEvent(e, { stage, timeline, io });
+    for (; t < e.duration; t += DT) { timeline.update(DT); stage.update(DT, t); }
+    assert.deepEqual(bad, [], e.id);
+  }
 });

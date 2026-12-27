@@ -80,7 +80,7 @@ export function buildSecret404() {
       establishing: { from: [0, 2.6, 3], look: [0, 1.6, -20], fov: 40 },
       dolly: { from: [0, 2, -2], to: [0, 2, -14], look: [0, 1.9, -20], fov: 46 },
       ots: { from: [-1.2, 2.4, -9.4], look: [0, 1.8, -20], fov: 36, dof: true },
-      closeup: { from: [0.3, 2.3, -15.8], to: [0, 2.3, -16.6], look: [0, 2.3, -20], fov: 36, dof: true },
+      closeup: { from: [0.3, 3.3, -15.8], to: [0, 3.2, -16.4], look: [0, 2.55, -20], fov: 36, dof: true },
     },
   };
 }

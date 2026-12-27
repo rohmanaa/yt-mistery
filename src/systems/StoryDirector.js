@@ -9,45 +9,62 @@ const withFill = (stage, shot) => ({ ...shot, fill: stage.world.look?.faceFill ?
 /** Shot "follow" naskah membidik kepala tokoh, bukan titik setinggi dada. */
 const headShot = ({ follow, offset: [x, y, z], fov }) => ({ head: follow, offset: [x, y - 0.15, z], fov });
 
-/** Kamera di depan wajah. Sudut dipilih agar pandangan tidak terhalang dan latarnya berisi set, bukan ruang hitam. */
+/** Arah hadap wajah saat ini (yaw), mengikuti kepala, bukan hanya badan. */
+export function faceYaw(actor) {
+  const h = actor.ch.head;
+  h.updateWorldMatrix(true, false);
+  const d = h.localToWorld(new Vector3(0, 1.3, 1)).sub(h.localToWorld(new Vector3(0, 1.3, 0)));
+  // setengah arah badan (tujuan) dan setengah arah kepala, supaya gerak menoleh tidak membawa kamera ke samping
+  return Math.atan2(Math.sin(actor.heading) + Math.sin(Math.atan2(d.x, d.z)), Math.cos(actor.heading) + Math.cos(Math.atan2(d.x, d.z)));
+}
+
+/** Kamera di depan wajah: sudut kecil didahulukan, sudut lebar hanya bila wajah terhalang. */
 function frontShot(stage, { front, distance }) {
   const actor = stage.actors[front];
   stage.world.group.updateMatrixWorld(true);
   const solid = [];
-  const collect = (o) => { if (!o.visible) return; if (o.isMesh) solid.push(o); o.children.forEach(collect); };
+  const collect = (o, skip) => { if (!o.visible || o === skip) return; if (o.isMesh) solid.push(o); o.children.forEach((c) => collect(c, skip)); };
   collect(stage.world.group);
-  for (const a of Object.values(stage.actors)) { a.ch.object.updateMatrixWorld(true); if (a !== actor) collect(a.ch.object); }
+  // tangan dan benda milik tokoh sendiri juga bisa menutupi wajahnya, jadi hanya kepala yang dikecualikan
+  for (const a of Object.values(stage.actors)) { a.ch.object.updateMatrixWorld(true); collect(a.ch.object, a === actor ? actor.ch.head : null); }
   const head = actor.ch.head.localToWorld(new Vector3(0, 1.3, 0));
   const ray = new Raycaster(), hits = (from, dir, far) => { ray.set(from, dir.normalize()); ray.far = far; return ray.intersectObjects(solid, false).length > 0; };
+  const yaw = faceYaw(actor);
   let best = null;
   // lebih tinggi atau lebih dekat hanya dipakai kalau sudut normal terhalang
-  for (const [rise, zoom] of [[0.2, 1], [0.75, 1], [0.2, 0.7], [0.75, 0.7]]) for (const turn of [0.4, -0.4, 0.75, -0.75, 0, 1.15, -1.15, 1.5, -1.5]) {
-    const h = actor.heading + turn, offset = new Vector3(Math.sin(h) * distance * zoom, rise, Math.cos(h) * distance * zoom);
-    let score = -Math.abs(turn) * 1.5 - (rise - 0.2) * 2 - (1 - zoom) * 4;
-    const eyePos = head.clone().add(offset);
-    // wajah, bahu, dan dada harus terlihat: tidak tertutup dinding, meja, atau tokoh lain
-    for (const [drop, penalty] of [[0, 20], [-0.35, 10], [-0.6, 6]]) {
-      for (const shift of [-0.22, 0, 0.22]) { // tengah dan kedua bahu
+  for (const [rise, zoom] of [[0.15, 1], [0.6, 1], [0.15, 0.75], [0.6, 0.75]]) for (const turn of [0.3, -0.3, 0.55, -0.55, 0, 0.8, -0.8, 1.1, -1.1]) {
+    const h = yaw + turn, offset = new Vector3(Math.sin(h) * distance * zoom, rise, Math.cos(h) * distance * zoom);
+    let score = -Math.abs(turn) * 3 - Math.max(0, Math.abs(turn) - 0.85) * 12 - (rise - 0.15) * 2 - (1 - zoom) * 4;
+    const eye = head.clone().add(offset);
+    // wajah, bahu, dan dada harus terlihat: tidak tertutup dinding, meja, tangan, atau tokoh lain
+    for (const [drop, penalty] of [[0.1, 14], [-0.15, 14], [-0.55, 5]]) {
+      for (const shift of [-0.22, 0, 0.22]) {
         const point = head.clone().add(new Vector3(offset.z, 0, -offset.x).setLength(shift)); point.y += drop;
-        const dir = point.clone().sub(eyePos), far = dir.length() - 0.3;
-        if (hits(eyePos, dir, far)) score -= penalty / 2;
+        const dir = point.clone().sub(eye), far = dir.length() - 0.3;
+        if (hits(eye, dir, far)) score -= penalty / 3;
       }
     }
-    const eye = eyePos;
     for (const side of [-0.55, -0.3, 0, 0.3, 0.55]) for (const up of [-0.05, 0.14]) {
       const dir = offset.clone().negate().applyAxisAngle(new Vector3(0, 1, 0), side); dir.y = up * distance;
-      if (hits(eye.clone().addScaledVector(dir.clone().normalize(), distance + 0.6), dir, 30)) score += 0.8;
+      if (hits(eye.clone().addScaledVector(dir.clone().normalize(), distance + 0.6), dir, 30)) score += 0.3;
     }
     if (!best || score > best.score) best = { score, offset: offset.toArray() };
   }
   return { head: front, offset: best.offset, fov: 40 };
 }
 
+/** Shot "follow" naskah yang jatuh di samping/belakang tokoh diganti shot depan. */
+function followShot(stage, shot) {
+  const [x, , z] = shot.offset, yaw = faceYaw(stage.actors[shot.follow]);
+  const facing = (x * Math.sin(yaw) + z * Math.cos(yaw)) / Math.hypot(x, z);
+  return facing > 0.5 ? headShot(shot) : frontShot(stage, { front: shot.follow, distance: Math.hypot(x, z) });
+}
+
 /** stage: panggung yang adegannya sudah dimuat · io: { cut(shot), say(who, text), sound(name) } */
 export function runStep(step, stage, io) {
   const a = step.actor ? stage.actors[step.actor] : null;
   const shot = step.shot;
-  if (shot) io.cut(shot.front ? withFill(stage, frontShot(stage, shot)) : shot.follow ? withFill(stage, headShot(shot)) : shot);
+  if (shot) io.cut(shot.front ? withFill(stage, frontShot(stage, shot)) : shot.follow ? withFill(stage, followShot(stage, shot)) : shot);
   if (step.face) {
     const [from, to] = step.face.map((n) => stage.actors[n]), p = from.ch.object.position, q = to.ch.object.position;
     from.look(q.clone().setY(q.y + 1.6)); from.heading = Math.atan2(q.x - p.x, q.z - p.z);
