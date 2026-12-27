@@ -15,6 +15,7 @@ import { STATES } from './states.js';
 import { transitionExpression } from './FacialExpression.js';
 import { EyeController } from './EyeController.js';
 import { solveArm } from './JointController.js';
+import { setBook, releaseBook, applyBook } from './bookHold.js';
 import { otherPresenceArgs, beginReturn } from './otherPresenceState.js';
 import { openDoor, closeDoor, tryDoor, pickUp, aimTorch } from './Interaction.js';
 
@@ -57,6 +58,7 @@ export class AnimationController {
     this.senseFlags = null; this.moodState = null; this.bodyState = null; this.senseRun = null;
     this.cancel();
     this.drop();
+    releaseBook(this);
     this.eyes?.reset();
     this.hand = { point: new THREE.Vector3(), w: 0, grip: 0, twist: 0 };
     this.body = { crouch: 0, lean: 0 };
@@ -89,6 +91,8 @@ export class AnimationController {
     const torch = this.ch.props.torch;
     if (torch?.userData.borrowed) torch.visible = false;
   }
+  /** Pegang buku catatan dengan dua tangan: 'read' | 'hold' | 'clutch'. */
+  holdBook(mode) { return setBook(this, mode); }
   look(point) { this.lookTarget = point ? (this.lookTarget ?? new THREE.Vector3()).copy(point) : null; }
   attach(item) {
     this.held = item; this.heldFrom = { parent: item.parent, position: item.position.clone(), quaternion: item.quaternion.clone(), scale: item.scale.clone() };
@@ -240,6 +244,7 @@ export class AnimationController {
       reachArm(pose, 'Right', new THREE.Vector3(0.25, -1.55, 1.1));
       pose.set('RightHand');
     }
+    applyBook(this, pose, dt);
     pose.add('Spine', 0.95 * crouch + lean).add('Neck', -0.35 * crouch).move('Hips', 0, -1.2 * crouch, -0.3 * crouch);
     loco.solveFeet(pose, dt);
     this.joints.apply(pose);
@@ -251,7 +256,7 @@ export class AnimationController {
     }
 
     const thinking = this.state === 'Thinking' || (free && x.chin > 0.5);
-    if (c.props.pen) c.props.pen.visible = !thinking && !this.handsFree && !this.torchRaised && !this.held;
+    if (c.props.pen) c.props.pen.visible = !this.book && !thinking && !this.handsFree && !this.torchRaised && !this.held;
     const torch = c.props.torch;
     if (torch && !torch.userData.borrowed) torch.visible = !thinking && !this.handsFree && !this.held;
     if (torch?.visible) this.orientTorch(torch);

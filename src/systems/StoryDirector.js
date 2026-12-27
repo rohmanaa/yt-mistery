@@ -1,7 +1,7 @@
 import { Raycaster, Vector3 } from 'three';
 // Penerjemah data kejadian menjadi cue untuk Timeline Controller. Tidak mengenal episode tertentu.
 import { setExpression } from '../characters/shared/CharacterBuilder.js';
-export const OPS = ['shot', 'say', 'walk', 'set', 'look', 'pick', 'tryDoor', 'visible', 'sense', 'otherPresence', 'world', 'sound', 'face', 'mood'];
+export const OPS = ['shot', 'say', 'walk', 'set', 'look', 'pick', 'tryDoor', 'visible', 'sense', 'otherPresence', 'world', 'sound', 'face', 'mood', 'book'];
 
 /** Isian wajah per adegan: look.faceFill = [warna, intensitas]; bawaannya hangat dan halus. */
 const withFill = (stage, shot) => ({ ...shot, fill: stage.world.look?.faceFill ?? [0xffe2c4, 0.45] });
@@ -67,15 +67,22 @@ function followShot(stage, shot) {
   return facing > 0.5 ? headShot(shot) : frontShot(stage, { front: shot.follow, distance: Math.hypot(x, z) });
 }
 
+/** Shot wajah yang ditentukan sutradara: sudut relatif terhadap arah hadap tokoh, tanpa pencarian otomatis. */
+function faceShot(stage, { face, turn, distance, fov, rise = 0.05 }) {
+  const h = stage.actors[face].heading + turn;
+  return { head: face, offset: [Math.sin(h) * distance, rise, Math.cos(h) * distance], fov };
+}
+
 /** stage: panggung yang adegannya sudah dimuat · io: { cut(shot), say(who, text), sound(name) } */
 export function runStep(step, stage, io) {
   const a = step.actor ? stage.actors[step.actor] : null;
   const shot = step.shot;
-  if (shot) io.cut(shot.front ? withFill(stage, frontShot(stage, shot)) : shot.follow ? withFill(stage, followShot(stage, shot)) : shot);
+  if (shot) io.cut(shot.face ? withFill(stage, faceShot(stage, shot)) : shot.front ? withFill(stage, frontShot(stage, shot)) : shot.follow ? withFill(stage, followShot(stage, shot)) : shot);
   if (step.face) {
     const [from, to] = step.face.map((n) => stage.actors[n]), p = from.ch.object.position, q = to.ch.object.position;
     from.look(q.clone().setY(q.y + 1.6)); from.heading = Math.atan2(q.x - p.x, q.z - p.z);
   }
+  if (step.book) stage.actors[step.book[0]].holdBook(step.book[1]);
   if (step.mood) setExpression(stage.actors[step.mood[0]].ch, step.mood[1]);
   if (step.say) io.say(...step.say);
   if (step.walk) a.walkTo(...step.walk);

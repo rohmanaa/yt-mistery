@@ -15,6 +15,9 @@ export function addGear({ torso, armR, armL }) {
   const book = joint(armL, -0.25, -2.2, 0.6);
   part(book, 1.0, 0.22, 1.3, 0x8e1f2c, 0, 0, 0);
   part(book, 0.88, 0.1, 1.18, mat('linen'), 0, 0.14, 0);
+  // tepi halaman dan emblem sampul: agar terbaca sebagai buku di depan jaket merahnya
+  part(book, 0.9, 0.09, 0.05, mat('linen'), 0, -0.01, 0.66);
+  part(book, 0.42, 0.03, 0.42, mat('gold'), 0, -0.12, 0.1);
   D.detailBag(torso, bag);
   D.detailNotebook(book);
   const pen = joint(armR, -0.08, -2.32, 0.55);
