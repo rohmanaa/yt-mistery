@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 
-const { SceneManager } = await import('../../src/core/SceneManager.js');
+const { Stage: SceneManager } = await import('../../src/app/Stage.js');
 const { SCENES, episode } = await import('../../src/preview/scenes.js');
 const { SENSE_PRESETS, SENSE_PATH } = await import('../../src/preview/sense.js');
 const { levelOf } = await import('../../src/systems/SixthSenseSystem.js');

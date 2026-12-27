@@ -1,6 +1,6 @@
 import { $, buttons, press } from './ui/PlayerControls.js';
 import { Engine } from './core/Engine.js';
-import { SceneManager } from './core/SceneManager.js';
+import { Stage } from './app/Stage.js';
 import { SCENES, episode } from './preview/scenes.js';
 import { CameraDirector, SHOT_LABELS } from './core/Camera.js';
 import { Timeline } from './systems/TimelineController.js';
@@ -9,7 +9,7 @@ import { setExpression } from './characters/shared/CharacterBuilder.js';
 import { setupSensePanel } from './ui/SensePanel.js';
 
 const engine = new Engine($('#stage'));
-const manager = new SceneManager(engine, SCENES, episode.characters);
+const manager = new Stage(engine, SCENES, episode.characters);
 const director = new CameraDirector(engine);
 const timeline = new Timeline();
 const CHARS = new Map(episode.characters.map((c) => [c.name, c]));
