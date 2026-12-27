@@ -69,20 +69,24 @@ function fx(ch) {
   return ch.fx;
 }
 /** Ubah sebagian target; selalu mulai dari nilai yang sedang tampil sehingga tidak melompat. */
-function retarget(ch, patch, duration = 0.25) {
+function retarget(ch, patch, duration = 0.25, stagger = null) {
   const f = fx(ch);
+  f.stagger = stagger; f.elapsed = 0; f.nextMouth = null;
   f.from = { ...f.cur }; f.to = { ...f.to, ...patch }; f.t = 0; f.dur = duration;
   if (duration <= 0) updateExpression(ch, 0);
 }
 
 /** opts.duration: lama transisi · opts.hold: lama ekspresi sebelum kembali netral */
-export function transitionExpression(ch, emotion, duration = 0.45, { intensity = 1, hold = Infinity } = {}) {
+export function transitionExpression(ch, emotion, duration = 0.45, { intensity = 1, hold = Infinity, stagger = null } = {}) {
   const key = EMOTIONS[emotion] ? emotion : ALIAS[emotion], e = EMOTIONS[key];
   if (!e) return false;
   const f = fx(ch), k = Math.max(0, Math.min(1, intensity));
   ch.expression = key; f.hold = hold; f.gaze = null;
+  const prev = f.mouth;
   f.mouth = k > 0.25 ? e.mouth : 'neutral'; f.shut = k > 0.6 ? e.shut : null;
-  retarget(ch, values(e, k), duration);
+  retarget(ch, values(e, k), duration, stagger);
+  // mulut tidak bertukar seketika: tetap, lewat bentuk perantara, baru bentuk akhir
+  if (stagger && duration > 0 && prev !== f.mouth) { f.nextMouth = f.mouth; f.mouth = f.prevMouth = prev; }
   return true;
 }
 /** Campuran dua preset: weight 0 = base, 1 = over. Dipakai indra keenam agar ekspresi lari tidak hilang. */
@@ -101,10 +105,13 @@ export function setEyeDirection(ch, direction) { fx(ch).gaze = direction == null
 export function setEyebrows(ch, left, right = left) { retarget(ch, { ...brow(left, 'l'), ...brow(right, 'r') }); }
 export function setMouth(ch, expression) {
   const m = MOUTH[expression]; if (!m) return;
-  fx(ch).mouth = expression; retarget(ch, { mw: m[1], mh: m[2] });
+  retarget(ch, {}, 0); fx(ch).mouth = expression; retarget(ch, { mw: m[1], mh: m[2] });
 }
 /** rotation: [tunduk(+x), toleh(y), miring(z)] dalam radian */
 export function setHeadPose(ch, [x = 0, y = 0, z = 0]) { retarget(ch, { hx: x, hy: y, hz: z }); }
+
+const ORDER = [[/^(open|lid|g[xy])$/, 0], [/^[lr][ytxp]$/, 1], [/^m[wh]$/, 2], [/^h[xyz]$/, 3], [/^(sh|lean|back)$/, 4]];
+const rank = (k) => ORDER.find(([re]) => re.test(k))?.[1] ?? 5;
 
 /** Dipanggil tiap frame oleh Actor. lookYaw: arah target pandang relatif badan. */
 export function updateExpression(ch, dt, lookYaw = null) {
@@ -112,8 +119,16 @@ export function updateExpression(ch, dt, lookYaw = null) {
   f.clock += dt; f.hold -= dt;
   if (f.hold <= 0) transitionExpression(ch, 'netral');
   f.t = f.dur > 0 ? Math.min(1, f.t + dt / f.dur) : 1;
-  const s = f.t * f.t * (3 - 2 * f.t);
-  for (const k in f.to) v[k] = f.from[k] + (f.to[k] - f.from[k]) * s;
+  f.elapsed = (f.elapsed ?? 0) + dt;
+  for (const k in f.to) {
+    const p = f.stagger && f.dur > 0 ? Math.max(0, Math.min(1, (f.elapsed - rank(k) * f.stagger) / f.dur)) : f.t;
+    v[k] = f.from[k] + (f.to[k] - f.from[k]) * p * p * (3 - 2 * p);
+  }
+  if (f.nextMouth) {
+    const at = 2 * f.stagger;
+    if (f.elapsed >= at + f.dur * 0.5) { f.mouth = f.nextMouth; f.nextMouth = null; }
+    else if (f.elapsed >= at) f.mouth = 'slightlyOpen';
+  }
   // kedip alami dan lirikan kecil saat diam
   f.blinkIn -= dt;
   if (f.blinkIn <= 0) { f.blink = 0.16; f.blinkIn = 2 + Math.random() * 3.5; }

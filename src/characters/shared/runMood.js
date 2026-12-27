@@ -4,50 +4,62 @@ import { transitionExpression, setMouth, setEyeDirection } from './FacialExpress
 export const RUN_MOODS = { normal: 'lari fokus', takut: 'lari takut', lelah: 'lari lelah', panik: 'lari panik', waspada: 'lari waspada' };
 const span = (t, a, b) => { const k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
 const NECK = { takut: 1.35, panik: 1.25 };
+// Identitas gerak: face = jeda antar bagian wajah; lag = jeda kepala/bahu/tangan setelah mata
+const ACTING = { face: 0.06, duration: 0.3, lag: { head: 0.14, shoulder: 0.26, arm: 0.38 }, attack: 7, release: 4,
+  neck: 1, period: 2.4, hold: 0.55, shoulder: 1, guard: 0, chest: 0, swing: 1, twist: 1 };
 
 export function runMood(a, pose, dt) {
-  const s = (a.moodState ??= { on: null, w: 0, t: 0, breath: null });
+  const s = (a.moodState ??= { on: null, t: 0, since: 0, breath: null, w: { head: {}, shoulder: {}, arm: {} } });
+  const P = { ...ACTING, ...a.style.acting };
   // moodAnyState: dipakai Rig Viewer untuk menguji ekspresi saat diam/berjalan
   const want = a.state === 'Running' || a.moodAnyState ? (a.mood ?? 'normal') : null;
-  const o = a.moodOptions ?? {};
-  const k = o.intensity ?? 1, key = `${want}|${k}`;
-  const face = (name) => a.ch.expression === name;
+  const o = a.moodOptions ?? {}, k = o.intensity ?? 1, key = `${want}|${k}`;
   if (key !== s.key) {
-    const changed = want !== s.on;
+    if (want !== s.on) { s.since = 0; s.breath = null; }
     s.key = key;
-    if (want) transitionExpression(a.ch, RUN_MOODS[want], o.duration ?? 0.4, { intensity: (a.style.posture?.face ?? 1) * k });
+    if (want) transitionExpression(a.ch, RUN_MOODS[want], o.duration ?? P.duration, { intensity: (a.style.posture?.face ?? 1) * k, stagger: P.face });
     else {
       setEyeDirection(a.ch, null);
-      if (face(RUN_MOODS[s.on])) transitionExpression(a.ch, 'netral', 0.5); // jangan menimpa ekspresi aksi lain
+      if (a.ch.expression === RUN_MOODS[s.on]) transitionExpression(a.ch, 'netral', 0.5); // jangan menimpa ekspresi aksi lain
     }
-    if (want && changed) { s.mood = want; s.t = 0; s.breath = null; }
     s.on = want;
   }
-  s.w += ((want ? 1 : 0) - s.w) * Math.min(1, 6 * dt);
-  if (s.w < 0.01) return;
-  s.t += dt;
-  const m = s.mood, w = s.w * (a.style.posture?.face ?? 1) * k, sides = [['Left', 1], ['Right', -1]];
-  // menoleh ke belakang (takut) atau mencari arah (panik)
-  const c = s.t % 2.4, back = NECK[m] ? span(c, 0.7, 1.0) * (1 - span(c, 1.55, 1.9)) : 0;
-  const dir = m === 'panik' && Math.floor(s.t / 2.4) % 2 ? -1 : 1;
-  // kanal kepala: bisa diskalakan sendiri, dan mengalah pada indra keenam
+  s.t += dt; s.since += dt;
+  // bobot per bagian per mood: tiap bagian menyusul dengan jedanya, tanpa lompatan saat mood berganti
+  let total = 0;
+  for (const part in s.w) for (const m in RUN_MOODS) {
+    const goal = want === m ? k : 0, cur = s.w[part][m] ?? 0;
+    const late = goal > cur && s.since < P.lag[part];
+    const next = late ? cur : cur + (goal - cur) * Math.min(1, (goal > cur ? P.attack : P.release) * dt);
+    total += (s.w[part][m] = next);
+  }
+  if (total < 0.01 && !want) return;
+  const face = a.style.posture?.face ?? 1, W = (part, m) => (s.w[part][m] ?? 0) * face;
+  const sides = [['Left', 1], ['Right', -1]];
+  // menoleh ke belakang: fase berjalan terus; amplitudo mengikuti bobot kepala
+  const glance = (t) => { const c = t % P.period; return span(c, 0.5, 0.85) * (1 - span(c, 0.85 + P.hold, 1.2 + P.hold)); };
   const head = (o.head ?? 1) * (1 - (a.senseRun?.headWeight ?? 0));
-  pose.add('Neck', 0, (back * (NECK[m] ?? 0) * dir * w) * head, 0).add('Chest', 0, back * 0.22 * dir * w * head, 0);
-  if (want) setEyeDirection(a.ch, back * head > 0.3 ? (dir > 0 ? 'left' : 'right') : null);
-  if (m === 'takut' || m === 'panik') for (const [side, sign] of sides) {
-    pose.move(side + 'Shoulder', 0, 0.16 * w, 0).add(side + 'UpperArm', 0, 0, -sign * 0.06 * w).add(side + 'Forearm', -0.25 * w);
+  const neck = (W('head', 'takut') * NECK.takut + W('head', 'panik') * NECK.panik) * P.neck * head;
+  const dir = Math.floor(s.t / P.period) % 2 ? -1 : 1, back = glance(s.t);
+  pose.add('Neck', 0, back * neck * dir, 0).add('Chest', 0, back * neck * dir * 0.16, 0);
+  if (want) setEyeDirection(a.ch, glance(s.t + 0.2) * neck > 0.25 ? (dir > 0 ? 'left' : 'right') : null); // mata mendahului
+
+  const fear = W('shoulder', 'takut') + W('shoulder', 'panik'), panic = W('head', 'panik'), alert = W('shoulder', 'waspada');
+  const guard = W('arm', 'takut') + W('arm', 'panik');
+  const tired = W('head', 'lelah'), slump = W('shoulder', 'lelah'), limp = W('arm', 'lelah');
+  pose.add('Chest', P.chest * (fear + alert) + Math.sin(s.t * 4.3) * 0.03 * panic, 0, 0);
+  pose.add('Head', 0.05 * panic + 0.22 * tired, Math.sin(s.t * 7) * 0.03 * panic * head, 0).add('Spine', 0.07 * slump);
+  for (const [side, sign] of sides) {
+    pose.move(side + 'Shoulder', 0, (0.17 * fear + 0.05 * alert) * P.shoulder - 0.1 * slump, 0);
+    pose.add(side + 'UpperArm', 0, 0, sign * (0.1 * W('arm', 'panik') - (0.06 + P.guard) * guard));
+    pose.add(side + 'Forearm', -0.25 * guard);
+    for (const j of ['UpperArm', 'Forearm']) { const r = pose.r[side + j]; if (r) r[0] *= 1 - 0.35 * limp; }
+    const up = pose.r[side + 'UpperArm'];
+    if (up && a.state === 'Running') up[0] *= 1 + (P.swing - 1) * Math.min(1, a.loco.run);
   }
-  if (m === 'panik') { // tegang dan defensif: bahu naik, dada tersentak, siku sedikit terbuka
-    pose.add('Head', 0.05 * w, Math.sin(s.t * 7) * 0.035 * w * head, 0).add('Chest', Math.sin(s.t * 4.3) * 0.035 * w, 0, 0);
-    for (const [side, sign] of sides) pose.move(side + 'Shoulder', 0, 0.07 * w, 0).add(side + 'UpperArm', 0, 0, sign * 0.1 * w);
-  }
-  if (m === 'lelah') {
-    pose.add('Head', 0.22 * w, 0, 0).add('Spine', 0.07 * w);
-    for (const [side] of sides) {
-      pose.move(side + 'Shoulder', 0, -0.1 * w, 0);
-      for (const j of ['UpperArm', 'Forearm']) { const r = pose.r[side + j]; if (r) r[0] *= 1 - 0.35 * w; }
-    }
-    const open = Math.sin(s.t * 5.5) > 0; // napas berat
-    if (want && open !== s.breath && s.t > 0.4) { s.breath = open; setMouth(a.ch, open ? 'fullyOpen' : 'slightlyOpen'); }
+  if (pose.r.Chest) pose.r.Chest[1] *= P.twist;
+  if (want === 'lelah' && s.since > 0.7) { // napas berat
+    const open = Math.sin(s.t * 5.5) > 0;
+    if (open !== s.breath) { s.breath = open; setMouth(a.ch, open ? 'fullyOpen' : 'slightlyOpen'); }
   }
 }
