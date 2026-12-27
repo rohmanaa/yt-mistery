@@ -15,7 +15,7 @@ const director = new CameraDirector(engine);
 const timeline = new Timeline();
 const audio = new AudioManager({
   rain: Object.fromEntries(Object.entries(SCENES).map(([id, s]) => [id, s.rain])),
-  files: episode.audio,
+  ...episode.audio,
 });
 const app = createApp({ engine, stage, director, timeline, audio });
 

@@ -14,7 +14,7 @@ export function placeSound(camera, from) {
 }
 
 export class AudioManager {
-  constructor({ rain = {}, files = {}, sense = {} } = {}) { this.senseOn = { tone: true, whisper: true, low: true, ...sense }; this.rain = rain; this.files = { ...AUDIO_FILES, ...files }; this.on = false; this.players = {}; this.step = 0; }
+  constructor({ rain = {}, files = {}, ambience = {}, voice = {}, sense = {} } = {}) { this.ambience = ambience; this.voices = voice; this.senseOn = { tone: true, whisper: true, low: true, ...sense }; this.rain = rain; this.files = { ...AUDIO_FILES, ...files }; this.on = false; this.players = {}; this.step = 0; }
   toggle() {
     this.on = !this.on;
     if (!this.ctx) {
@@ -39,9 +39,19 @@ export class AudioManager {
     if (on) { this.ctx.suspend(); this.held = Object.values(this.players).filter((p) => !p.paused); this.held.forEach((p) => p.pause()); }
     else { this.ctx.resume(); if (this.on) this.held?.forEach((p) => p.play().catch(() => {})); this.held = null; }
   }
+  /** Suara dialog. Tanpa file, baris tetap tampil sebagai subtitle. */
+  voice(id) {
+    if (!this.on || !this.voices[id]) return false;
+    const p = (this.players[`voice:${id}`] ||= new Audio(this.voices[id]));
+    p.currentTime = 0;
+    p.play().catch(() => {});
+    return true;
+  }
   /** Batalkan bunyi sekali yang sudah dijadwalkan (ketukan) saat ulang, seek, atau berhenti. */
   cancel() {
     this.shots?.forEach((n) => n.disconnect());
+    for (const [key, p] of Object.entries(this.players)) if (key.startsWith('voice:')) p.pause();
+    this.held = this.held?.filter((p) => !p.paused);
     this.shots = [];
   }
   play(name, loop = false) {
@@ -58,6 +68,12 @@ export class AudioManager {
     const file = this.play('rain', true);
     this.rainGain.gain.setTargetAtTime(this.on && !file ? rain : 0, this.ctx.currentTime, 0.3);
     this.play('ambience', true);
+    // ambience per lokasi dari folder episode
+    for (const [key, p] of Object.entries(this.players)) if (key.startsWith('room:') && key !== `room:${id}`) p.pause();
+    if (this.on && this.ambience[id]) {
+      const p = (this.players[`room:${id}`] ||= new Audio(this.ambience[id]));
+      p.loop = true; p.play().catch(() => {});
+    }
   }
   /** Lapisan indra keenam. level 0..1; tiap lapisan bisa dimatikan atau diganti file. */
   sense(level) {

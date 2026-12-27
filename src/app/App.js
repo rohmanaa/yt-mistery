@@ -22,6 +22,7 @@ export function createApp({ engine, stage: manager, director, timeline, audio })
     },
     say: (name, text) => sensePanel.say(CHARS.get(name).label, text),
     sound: (name) => audio[name]?.(engine.camera),
+    voice: (line) => audio.voice(line),
     page: (data, seconds) => sensePanel.page(data, seconds),
   };
   const player = new StoryPlayer({

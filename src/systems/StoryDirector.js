@@ -76,7 +76,7 @@ function faceShot(stage, { face, turn, distance, fov, rise = 0.05, toward }) {
 }
 
 /** stage: panggung yang adegannya sudah dimuat · io: { cut(shot), say(who, text), sound(name), page(data, seconds) } */
-export function runStep(step, stage, io, hold) {
+export function runStep(step, stage, io, hold, line) {
   const a = step.actor ? stage.actors[step.actor] : null;
   const shot = step.shot;
   // hold = lama shot ini bertahan, supaya gerak from -> to selesai tepat saat cut berikutnya
@@ -87,7 +87,7 @@ export function runStep(step, stage, io, hold) {
   }
   if (step.book) stage.actors[step.book[0]].holdBook(step.book[1]);
   if (step.mood) setExpression(stage.actors[step.mood[0]].ch, step.mood[1]);
-  if (step.say) io.say(...step.say);
+  if (step.say) io.say(...step.say, line);
   if (step.page) io.page?.(step.page, step.for);
   if (step.walk) a.walkTo(...step.walk);
   if (step.set) a.set(step.set);
@@ -111,6 +111,13 @@ export function shotLength(event, step) {
   return Math.min(event.duration, ...next) - step.at;
 }
 
+/** Id file voice tiap baris dialog, berurutan menurut waktu: ev02_01_ari. */
+export function voiceLines(event) {
+  const said = event.steps.filter((s) => s.say).sort((a, b) => a.at - b.at);
+  return new Map(said.map((s, i) => [s, `${event.id.toLowerCase().replace('-', '')}_${String(i + 1).padStart(2, '0')}_${s.say[0]}`]));
+}
+
 export function playEvent(event, { stage, timeline, io, onEnd }) {
-  timeline.play(event.steps.map((s) => ({ at: s.at, run: () => runStep(s, stage, io, s.shot ? shotLength(event, s) : undefined) })), event.duration, onEnd);
+  const lines = voiceLines(event);
+  timeline.play(event.steps.map((s) => ({ at: s.at, run: () => runStep(s, stage, io, s.shot ? shotLength(event, s) : undefined, lines.get(s)) })), event.duration, onEnd);
 }

@@ -26,7 +26,8 @@ export class StoryPlayer {
     this.onCancel(); // bunyi yang terjadwal dari putaran sebelumnya tidak ikut terbawa
     this.timeline.stop();
     this.load(event.scene);
-    const io = { ...this.io, sound: (name) => { if (!this.muted) this.io.sound?.(name); } };
+    const io = { ...this.io, sound: (name) => { if (!this.muted) this.io.sound?.(name); },
+      say: (who, text, line) => { this.io.say(who, text); if (!this.muted) this.io.voice?.(line); } };
     playEvent(event, { stage: this.stage, timeline: this.timeline, io, onEnd: () => { this.ended = true; } });
     this.cues = this.timeline.cues;
     this.onEvent(event);
