@@ -74,7 +74,7 @@ export function buildSecret404() {
       door.handle.rotation.z = -0.8 * Math.sin((Math.PI * (2.4 - knock)) / 2.4);
       seepMat.emissiveIntensity = hit ? 0.7 : 0.18;
     },
-    look: { bg: 0x050000, fog: [0x1c0303, 0.04], hemi: [0xff6a58, 0x0c0306, 0.55], sun: null, exposure: 1.1, bloom: 0.55 },
+    look: { faceFill: [0xe8ecff, 0.7], bg: 0x050000, fog: [0x1c0303, 0.04], hemi: [0xff6a58, 0x0c0306, 0.55], sun: null, exposure: 1.1, bloom: 0.55 },
     spawn: { ari: [-0.5, 0, -12, Math.PI], lina: [0.7, 0, -10.6, Math.PI], attendant: null },
     shots: {
       establishing: { from: [0, 2.6, 3], look: [0, 1.6, -20], fov: 40 },
@@ -100,11 +100,11 @@ export function buildEnding() {
   light.position.set(0, 3, z - 0.3); light.target.position.set(0, 0, 4); light.castShadow = true;
   group.add(light, light.target);
   const base = door.apply;
-  door.apply = (v) => { base(v); light.intensity = 4 + v * 70; };
+  door.apply = (v) => { base(v); light.intensity = 4 + v * 45; };
   door.target = door.value = 1; door.apply(1);
   return {
     group, doors: [door], update: () => {},
-    look: { bg: 0x02040a, fog: [0x0a1428, 0.035], hemi: [0x5670a8, 0x05050a, 0.35], sun: null, exposure: 1.05, bloom: 0.8 },
+    look: { faceFill: [0xcfe0ff, 0], bg: 0x02040a, fog: [0x0a1428, 0.035], hemi: [0x5670a8, 0x05050a, 0.35], sun: null, exposure: 1.05, bloom: 0.4 },
     spawn: { ari: [-0.5, 0, -3.6, Math.PI], lina: [0.9, 0, -3.2, Math.PI], attendant: null },
     shots: {
       static: { from: [0, 1.7, 8], look: [0, 1.7, -6], fov: 36 },

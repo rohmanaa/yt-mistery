@@ -8,6 +8,11 @@ export class CameraDirector {
   constructor(engine) { this.engine = engine; this.look = new THREE.Vector3(); this.a = new THREE.Vector3(); this.b = new THREE.Vector3(); }
   cut(shot, actors, duration = 6) {
     this.shot = shot; this.actors = actors; this.t = 0; this.duration = duration; this.fresh = true;
+    // satu lampu isian wajah dipakai ulang (tetap di adegan agar shader tidak dikompilasi ulang)
+    this.fill ??= new THREE.PointLight(0xffffff, 0, 2.4, 1.6);
+    this.engine.scene.add(this.fill);
+    this.fill.intensity = shot.fill?.[1] ?? 0;
+    if (shot.fill) this.fill.color.set(shot.fill[0]);
     const cam = this.engine.camera;
     cam.fov = shot.fov; cam.updateProjectionMatrix();
     this.engine.bokeh.enabled = !!shot.dof && this.engine.quality === 'high';
@@ -20,6 +25,8 @@ export class CameraDirector {
     if (s.head) { // mengikuti kepala, jadi tokoh tidak turun dari frame saat membungkuk
       this.actors[s.head].ch.head.localToWorld(this.b.set(0, 1.3, 0));
       this.a.set(this.b.x + s.offset[0], this.b.y + s.offset[1], this.b.z + s.offset[2]);
+      // di depan-samping wajah; jangkauannya pendek sehingga latar tetap gelap
+      this.fill.position.set(this.b.x + s.offset[0] * 0.45 - s.offset[2] * 0.2, this.b.y + 0.25, this.b.z + s.offset[2] * 0.45 + s.offset[0] * 0.2);
       this.b.y -= 0.14;
       cam.position.lerp(this.a, this.fresh ? 1 : 1 - Math.exp(-5 * dt));
       this.look.lerp(this.b, this.fresh ? 1 : 1 - Math.exp(-7 * dt));
