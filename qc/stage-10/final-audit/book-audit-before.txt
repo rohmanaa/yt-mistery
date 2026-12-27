@@ -1,0 +1,9 @@
+EV-01 wajah tampak 9.8 dtk | mata: - | hidung: - | mulut: - | saat Lina bicara: -
+EV-02 wajah tampak 25.9 dtk | mata: 35.9–35.9, 37.3–37.8, 54.1–55.4 | hidung: - | mulut: - | saat Lina bicara: -
+EV-03 wajah tampak 11.9 dtk | mata: 12.0–13.5, 15.6–15.8, 21.0–21.3, 22.4–22.6, 23.9–24.5, 25.4–27.1 | hidung: 12.4–13.0 | mulut: 12.4–13.1 | saat Lina bicara: 12.4–13.1
+EV-04 wajah tampak 27.0 dtk | mata: 24.0–24.5, 25.4–27.1, 28.4–29.4, 30.2–31.3, 35.4–36.0, 37.3–38.8, 40.0–40.4, 41.2–41.2 | hidung: 37.8–38.4 | mulut: 37.8–38.4 | saat Lina bicara: -
+EV-05 wajah tampak 60.0 dtk | mata: - | hidung: - | mulut: - | saat Lina bicara: -
+EV-06 wajah tampak 20.1 dtk | mata: - | hidung: - | mulut: - | saat Lina bicara: -
+EV-07 wajah tampak 50.0 dtk | mata: 50.8–52.3, 54.1–55.4, 56.5–56.9 | hidung: 51.4–51.8 | mulut: 51.5–51.6 | saat Lina bicara: -
+EV-08 wajah tampak 0.0 dtk | mata: - | hidung: - | mulut: - | saat Lina bicara: -
+EV-09 wajah tampak 29.8 dtk | mata: - | hidung: - | mulut: - | saat Lina bicara: -
