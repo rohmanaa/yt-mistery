@@ -17,7 +17,11 @@ export function createSilhouette({ scale = 1, backlight = null } = {}) {
   block(body, 0x05060a, 0.75, 0.75, 0.5, 0, 2.43);
   body.scale.setScalar(scale);
   group.add(body);
-  if (backlight) block(group, backlight.color, backlight.w, backlight.h, 0.05, 0, backlight.h / 2, -0.2 * scale, backlight.opacity);
+  // `soft`: beberapa lapis tipis yang makin lebar, agar cahayanya tidak bertepi tegas seperti panel
+  if (backlight) for (let i = 0; i < (backlight.soft ?? 1); i++) {
+    const k = 1 + i * 0.22;
+    block(group, backlight.color, backlight.w * k, backlight.h * k, 0.02, 0, backlight.h / 2, -0.2 * scale - i * 0.03, backlight.opacity);
+  }
   group.name = 'siluet';
   group.visible = false;
   return group;

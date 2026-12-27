@@ -150,7 +150,7 @@ export function buildRooftop() {
     city.setColorAt(i, c.setHex(r() > 0.25 ? 0xd99a45 : 0x6f9be0));
   }
   group.add(city);
-  const figure = createSilhouette({ backlight: { color: 0x5f7fbe, w: 2.4, h: 3.4, opacity: 0.22 } });
+  const figure = createSilhouette({ backlight: { color: 0x5f7fbe, w: 1.3, h: 2.9, opacity: 0.05, soft: 5 } });
   figure.position.set(2, 0, -11);
   group.add(figure);
   const moon = new THREE.Mesh(unitBox, new THREE.MeshBasicMaterial({ color: 0xdbe8ff, fog: false }));

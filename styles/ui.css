@@ -18,4 +18,6 @@ body.clean #status{display:none}
 #page b, #page small { display: block; }
 #page b { font-size: 12px; letter-spacing: 1px; }
 #page div:last-child { color: #8c1c13; font-weight: bold; border-top: 1px solid #2b211855; }
-#page.black { inset: 0; transform: none; width: auto; border-radius: 0; background: #000; }
+#page.black, #page.white { inset: 0; transform: none; width: auto; border-radius: 0; background: #000; animation: page-in .8s; }
+#page.white { background: #eef4ff; }
+@keyframes page-in { from { opacity: 0; } }
