@@ -8,10 +8,10 @@ Keputusan: target sekitar 9 menit (CEK-CERITA-DAN-RETENSI.md), menggantikan angg
 - EV-02: Petugas menyebut nama mereka dan memberi denah.
 - EV-05: nama di buku jelas (Ari dan Lina, besok).
 - EV-07 dipadatkan; EV-09: urutan kalimat puncak diperbaiki, "lampu kamar di bawah" dan "belum tahu artinya" dihapus.
-- Durasi 8:24 (sebelumnya 9:39). 94 tes lulus.
+- Durasi 8:25 (sebelumnya 9:39). 95 tes lulus.
 
 ## Kurang
-- Buku bertanggal besok belum diperlihatkan (hanya diucapkan), di cold open maupun EV-05.
+- (selesai) Halaman buku tamu terbaca di cold open dan EV-05; tanggalnya contoh (scripts/guestBook.js).
 - Penampakan pertama masih terlambat.
 - Loncat: lift->lorong, 307->basement, sakelar->404, pintu putih->atap.
 - EV-09: siluet menunggu, fasad sayap, dan potong ke hitam belum ada.

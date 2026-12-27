@@ -1,5 +1,6 @@
 // Timeline Episode 01: data saja. Dijalankan oleh systems/StoryDirector.js di atas Timeline Controller.
 // `at` = detik sejak awal kejadian. Posisi dalam koordinat dunia adegan.
+import { guestBookPage } from './guestBook.js';
 import { expand } from './expansion.js';
 import { directRoom307 } from './room307Lina.js';
 import { directHallway } from './hallwayWatcher.js';
@@ -9,10 +10,10 @@ const act = (at, actor, set) => ({ at, actor, set });
 const cut = (at, shot) => ({ at, shot });
 
 const base = [
-  { id: 'EV-00', sc: 'SC-01', scene: 'secret404', title: 'Cold open', duration: 9, sound: 'ketukan', steps: [
+  { id: 'EV-00', sc: 'SC-01', scene: 'secret404', title: 'Cold open', duration: 10, sound: 'ketukan', steps: [
     cut(0, 'dolly'), { at: 0.4, visible: ['attendant', false] },
     cut(1.8, 'closeup'), { at: 2, world: 'knock', sound: 'knock' },
-    say(5, 'lina', 'Ari… nama kita di buku itu. Tanggalnya besok.') ] },
+    say(5, 'lina', 'Ari… nama kita di buku itu. Tanggalnya besok.'), { at: 5.4, page: guestBookPage, for: 4.4 } ] },
   { id: 'EV-01', sc: 'SC-01', scene: 'exterior', title: 'Kedatangan', duration: 14, sound: 'hujan', steps: [
     cut(0, 'establishing'), walk(0.5, 'ari', -0.6, 21), walk(1, 'lina', 0.8, 21.6, 'jalan pelan'),
     cut(6, 'medium'), say(7, 'ari', 'Ini dia, Rivermist Hotel.'), say(10.5, 'lina', 'Lampunya menyala. Katanya sudah lama kosong.') ] },

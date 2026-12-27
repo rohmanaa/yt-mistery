@@ -22,6 +22,7 @@ export function createApp({ engine, stage: manager, director, timeline, audio })
     },
     say: (name, text) => sensePanel.say(CHARS.get(name).label, text),
     sound: (name) => audio[name]?.(engine.camera),
+    page: (data, seconds) => sensePanel.page(data, seconds),
   };
   function story(event, then) {
     load(event.scene, () => { press($('#story'), event.id); playEvent(event, { stage: manager, timeline, io, onEnd: then }); });

@@ -1,7 +1,7 @@
 import { Raycaster, Vector3 } from 'three';
 // Penerjemah data kejadian menjadi cue untuk Timeline Controller. Tidak mengenal episode tertentu.
 import { setExpression } from '../characters/shared/CharacterBuilder.js';
-export const OPS = ['shot', 'say', 'walk', 'set', 'look', 'pick', 'tryDoor', 'visible', 'sense', 'otherPresence', 'world', 'sound', 'face', 'mood', 'book'];
+export const OPS = ['shot', 'say', 'walk', 'set', 'look', 'pick', 'tryDoor', 'visible', 'sense', 'otherPresence', 'world', 'sound', 'face', 'mood', 'book', 'page'];
 
 /** Isian wajah per adegan: look.faceFill = [warna, intensitas]; bawaannya hangat dan halus. */
 const withFill = (stage, shot) => ({ ...shot, fill: stage.world.look?.faceFill ?? [0xffe2c4, 0.45] });
@@ -75,7 +75,7 @@ function faceShot(stage, { face, turn, distance, fov, rise = 0.05, toward }) {
   return { head: face, offset: [Math.sin(h) * distance, rise, Math.cos(h) * distance], fov };
 }
 
-/** stage: panggung yang adegannya sudah dimuat · io: { cut(shot), say(who, text), sound(name) } */
+/** stage: panggung yang adegannya sudah dimuat · io: { cut(shot), say(who, text), sound(name), page(data, seconds) } */
 export function runStep(step, stage, io) {
   const a = step.actor ? stage.actors[step.actor] : null;
   const shot = step.shot;
@@ -87,6 +87,7 @@ export function runStep(step, stage, io) {
   if (step.book) stage.actors[step.book[0]].holdBook(step.book[1]);
   if (step.mood) setExpression(stage.actors[step.mood[0]].ch, step.mood[1]);
   if (step.say) io.say(...step.say);
+  if (step.page) io.page?.(step.page, step.for);
   if (step.walk) a.walkTo(...step.walk);
   if (step.set) a.set(step.set);
   if (step.look) {

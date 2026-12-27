@@ -7,6 +7,15 @@ export function setupSensePanel(manager, timeline) {
   const caption = $('#caption'), row = $('#sense'), select = $('#anomaly');
   let left = 0; // sisa waktu tampil, dalam waktu cerita: ikut Jeda, Kecepatan, dan frame rate
   const show = (text) => { caption.textContent = text; left = Math.max(3.2, 1.6 + text.length * 0.055); };
+  // halaman petunjuk di atas gambar, berdurasi waktu cerita seperti teks
+  const sheet = document.createElement('div');
+  sheet.id = 'page'; sheet.hidden = true; caption.parentElement.appendChild(sheet);
+  let pageLeft = 0;
+  const page = ({ title, today, rows }, seconds) => {
+    const line = (text, tag = 'div') => Object.assign(document.createElement(tag), { textContent: text });
+    sheet.replaceChildren(line(title, 'b'), line(today, 'small'), ...rows.map(([d, n]) => line(`${d}   ${n}`)));
+    sheet.hidden = false; pageLeft = seconds;
+  };
   manager.onSense = (type, data) => {
     if (type === 'warn') show(`Lina: “${data.line}”`);
     if (type === 'end' && data.reason !== 'done') caption.textContent = '';
@@ -29,13 +38,15 @@ export function setupSensePanel(manager, timeline) {
     };
   });
   return {
+    page,
     say(who, text) {
       show(`${who}: “${text}”`);
       // hanya pembicara yang menggerakkan mulut
       for (const [name, a] of Object.entries(manager.actors)) { a.ch.speech = null; if (name === (who === 'Petugas' ? 'attendant' : who.toLowerCase())) speak(a.ch, text); }
     },
-    sceneLoaded() { row.hidden = !manager.sense.get('pintu-tua'); caption.textContent = ''; apply(); },
+    sceneLoaded() { sheet.hidden = true; row.hidden = !manager.sense.get('pintu-tua'); caption.textContent = ''; apply(); },
     update(dt) {
+      if (!sheet.hidden && (pageLeft -= dt) <= 0) sheet.hidden = true;
       if (left > 0 && (left -= dt) <= 0) caption.textContent = '';
       if (row.hidden) return;
       const s = manager.sense;

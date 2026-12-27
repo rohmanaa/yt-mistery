@@ -10,3 +10,11 @@ body.clean #app{max-width:none;padding:0;min-height:100vh;display:flex;align-ite
 body.clean #status{display:none}
 #caption{position:absolute;left:0;right:0;bottom:2.4em;text-align:center;padding:0 12px;color:#f1ede4;text-shadow:0 1px 3px #000;font-size:.9rem;pointer-events:none;z-index:2}
 #sense-state{font-size:.8rem;opacity:.75;align-self:center}
+
+/* Halaman buku tamu: kertas di bagian atas gambar, tidak menutupi teks dialog. */
+#page { position: absolute; top: 6%; left: 50%; transform: translateX(-50%); width: min(74%, 320px); padding: 8px 14px;
+  background: #e9dfc4; color: #2b2118; border-radius: 3px; box-shadow: 0 6px 24px #000a; font: 15px/1.5 Georgia, serif; text-align: center; white-space: pre; pointer-events: none; }
+#page[hidden] { display: none; }
+#page b, #page small { display: block; }
+#page b { font-size: 12px; letter-spacing: 1px; }
+#page div:last-child { color: #8c1c13; font-weight: bold; border-top: 1px solid #2b211855; }
