@@ -63,3 +63,4 @@ Durasi: EV-01 +16 dtk, EV-02 +8 dtk. Cerita dan dialog tidak berubah. Close-up d
 - Masalah: dari luar, pintu terbuka ke bidang polos; dari dalam lobi, di balik pintu hanya gelap.
 - Sekarang: dari luar terlihat lobi (karpet, meja, papan RESEPSIONIS); dari lobi terlihat teras malam dan hujan. Dinding depan lobi diberi jendela, lampu, dan lis.
 - PASS berdasarkan frame: EV-01_EV-02-pintu.jpg.
+- Revisi: isi lobi di balik pintu depan diganti lorong masuk panjang (environment/entryHall.js, dipakai kedua set) dengan pintu dalam tertutup. Resepsionis baru terlihat setelah masuk lobi. PASS berdasarkan frame.
