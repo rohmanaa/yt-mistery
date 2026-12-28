@@ -1,0 +1,20 @@
+# Kontinuitas EP01
+
+## 1. EV-01 → EV-02 (masuk hotel): PASS berdasarkan frame
+- Sebelum: Ari dan Lina di teras. Ari memegang gagang dengan tangan kiri.
+- Saat: daun pintu berayun ke dalam, Ari masuk, Lina menyusul, pintu menutup.
+- Setelah: dilihat dari dalam lobi, pintu terbuka, keduanya masuk, pintu menutup.
+- Gambar: EV-01_EV-02.jpg, EV-01_EV-02-detail.jpg, GIF dibuat ulang dengan: python3 qc/continuity/run.py EV-01 EV-02 18 10 (tidak disimpan di git, 30 MB).
+- Posisi akhir EV-01 (dalam ambang) → awal EV-02 (luar ambang lobi) adalah dua set berbeda, disambung lewat pintu.
+
+## Perubahan
+environment/swingDoors.js (baru), exterior.js (ceruk, pintu bergerak, tinggi pijakan), lobby.js (dinding depan dilubangi),
+scripts/entrance.js (baru), scripts/timeline.js, audio/cues.js (cue EV-02 digeser 8 dtk), app/Stage.js (tinggi pijakan).
+Durasi: EV-01 +16 dtk, EV-02 +8 dtk. Cerita dan dialog tidak berubah. Close-up dialog EV-01 dimundurkan.
+
+## Belum diverifikasi
+- GIF belum ditonton pada kecepatan normal; suara belum didengar; mode kualitas rendah dan HP belum diuji.
+- Tangan Ari di depan wajah saat dialog "Mungkin tirai" (pose lama) masih ada.
+
+## Belum dikerjakan
+EV-02 kunci dan debu; EV-04→05; EV-03→04; EV-05→06→07; EV-07→08; cek EV-08→09; playback penuh.

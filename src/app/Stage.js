@@ -64,6 +64,8 @@ export class Stage extends SceneManager {
     const lina = this.actors.lina, step = lina && !lina.paused ? Math.min(0.1, dt * lina.speedScale) : 0;
     this.sense.update(step); // sebelum animasi, agar perintahnya berlaku di frame yang sama
     Object.values(this.actors).forEach((a) => a.update(dt));
+    const ground = this.world.ground; // tangga dan teras: kaki mengikuti tinggi pijakan
+    if (ground) for (const a of Object.values(this.actors)) { const p = a.ch.object.position; p.y = ground(p.x, p.z); }
     this.effects.update(step, this.sense.focus, this.sense.strength);
   }
 }

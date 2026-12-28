@@ -3,6 +3,7 @@
 import { guestBookPage } from './guestBook.js';
 import { directEnding, windowShot } from './silhouette.js';
 import { directLift } from './liftSequence.js';
+import { directEntrance, directArrival } from './entrance.js';
 import { bridge } from './bridges.js';
 import { expand } from './expansion.js';
 import { directRoom307 } from './room307Lina.js';
@@ -62,6 +63,6 @@ const base = [
     cut(0, 'establishing'), cut(5, 'medium') ] },
 ];
 
-const directed = base.map(expand).map((e) => (e.id === 'EV-04' ? directHallway(e) : e.id === 'EV-05' ? directRoom307(e) : e.id === 'EV-09' ? directEnding(e) : e.id === 'EV-03' ? directLift(e) : e)).map(bridge);
+const directed = base.map(expand).map((e) => (e.id === 'EV-01' ? directEntrance(e) : e.id === 'EV-02' ? directArrival(e) : e.id === 'EV-04' ? directHallway(e) : e.id === 'EV-05' ? directRoom307(e) : e.id === 'EV-09' ? directEnding(e) : e.id === 'EV-03' ? directLift(e) : e)).map(bridge);
 // Petugas hanya hadir di lobi.
 export const timeline = directed.map((e) => (e.scene === 'lobby' ? e : { ...e, steps: [{ at: 0, visible: ['attendant', false] }, ...e.steps] })).map(withAudio);

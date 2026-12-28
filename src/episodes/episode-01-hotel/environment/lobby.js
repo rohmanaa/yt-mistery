@@ -1,4 +1,5 @@
 import { Builder, textSign } from '../../../core/AssetManager.js';
+import { createSwingDoors } from './swingDoors.js';
 import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createVoxelWall as wall } from '../../../components/environment/builders.js';
 import { createVoxelProp as prop, createTrolley, createHotelBook, createAccessCard } from '../props/hotelProps.js';
 
@@ -8,7 +9,9 @@ export function buildLobby() {
   b.box('carpet', 4, 0.06, 18, 0, 0.03, 2).box('carpetGold', 0.25, 0.08, 18, -2, 0.04, 2).box('carpetGold', 0.25, 0.08, 18, 2, 0.04, 2);
   wall(b, 30, 10, 0.6, 0, 0, -12.3, 'wallpaper');
   for (const s of [-1, 1]) wall(b, 0.6, 10, 24, s * 15.3, 0, 0, 'wallpaper');
-  wall(b, 30, 10, 0.6, 0, 0, 12.3, 'wallpaper');
+  for (const s of [-1, 1]) wall(b, 13.15, 10, 0.6, s * 8.425, 0, 12.3, 'wallpaper');
+  wall(b, 3.7, 6.1, 0.6, 0, 3.9, 12.3, 'wallpaper');
+  b.box('black', 3.7, 3.9, 0.1, 0, 1.95, 15.2).box('tile', 3.7, 0.4, 3, 0, -0.2, 13.6); // ambang dan luar pintu
   b.box('woodDark', 30, 2.2, 0.2, 0, 1.1, -11.9);
   for (const s of [-1, 1]) b.box('woodDark', 0.2, 2.2, 24, s * 14.9, 1.1, 0);
   for (const x of [-9, 9]) for (const z of [-5, 5]) b.box('woodDark', 1, 10, 1, x, 5, z).box('gold', 1.2, 0.3, 1.2, x, 2.3, z);
@@ -35,7 +38,7 @@ export function buildLobby() {
   furn(b, 'chair', -7.6, 3.4, { ry: Math.PI });
   for (const [x, z] of [[-13.6, -10.6], [-5.4, -11], [5.4, -11], [-13.6, 10.6], [13.6, 10.6]]) prop(b, 'plant', x, 0, z);
   prop(b, 'luggage', 4.1, 0, -6.6, 0.3); prop(b, 'luggage', 4.9, 0, -6.1, -0.2);
-  for (const s of [-0.95, 0.95]) createVoxelDoor(b, s, 0, 11.9, { ry: Math.PI, w: 1.7, h: 3.8 });
+  const doors = createSwingDoors({ y: 0, z: 11.95, w: 1.8, h: 3.8, ry: Math.PI });
   createVoxelDoor(b, -11, 0, -11.95);
   for (const z of [-6, 6]) createVoxelWindow(b, -14.95, 5, z, { w: 2, h: 3, lit: false, ry: Math.PI / 2 });
   const main = createVoxelLamp(top, 'chandelier', 0, 7.2, -1, { intensity: 38, distance: 26 });
@@ -46,11 +49,13 @@ export function buildLobby() {
 
   const group = b.build(), ceiling = top.build();
   group.add(ceiling);
+  group.add(...doors.meshes);
   return {
     group, ceiling,
-    update: (dt, t) => { main.intensity = 38 * (Math.sin(t * 0.7) > 0.97 ? 0.55 + 0.45 * Math.sin(t * 40) : 1); },
+    story: { doorOpen: doors.open, doorClose: doors.close }, doors: [],
+    update: (dt, t) => { doors.update(dt); main.intensity = 38 * (Math.sin(t * 0.7) > 0.97 ? 0.55 + 0.45 * Math.sin(t * 40) : 1); },
     look: { faceFill: [0xffe6cc, 0.6], bg: 0x07060a, fog: [0x1a100a, 0.012], hemi: [0xffd9ae, 0x1a1420, 0.85], sun: [0x8fa8e8, 0.7, [-20, 14, 6]], exposure: 1.1, bloom: 0.45 },
-    spawn: { ari: [-1, 0, 2, Math.PI], lina: [1.2, 0, 3, Math.PI], attendant: [0, 0, -9.2, 0] },
+    spawn: { ari: [-0.6, 0, 13.2, Math.PI], lina: [0.6, 0, 14.4, Math.PI], attendant: [0, 0, -9.2, 0] },
     shots: {
       establishing: { from: [0, 6.5, 11], to: [0, 5.5, 9], look: [0, 2.5, -8], fov: 55 },
       wide: { from: [-6, 3.5, 9], look: [1, 2, -4], fov: 46 },

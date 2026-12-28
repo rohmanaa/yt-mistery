@@ -14,7 +14,7 @@ const sfx = (at, name, volume = 0.6, seconds) => ({ at, sfx: [name, volume, seco
 export const cues = {
   'EV-00': [music(0, null), music(4.8, 'presence', 0.35)],
   'EV-01': [music(0, 'theme', 0.55), sfx(3, 'apparition', 0.35), music(6.8, 'theme', 0.25), music(36.8, null), sfx(37.6, 'wind-gust', 0.3, 5), music(42.8, 'theme', 0.2)],
-  'EV-02': [music(0, 'explore', 0.3), sfx(20.5, 'bell', 0.35), music(24, 'tension', 0.22), music(43.3, 'tension', 0.32)],
+  'EV-02': [music(0, 'explore', 0.3), sfx(28.5, 'bell', 0.35), music(32, 'tension', 0.22), music(51.3, 'tension', 0.32)],
   'EV-03': [music(0, null), music(15.8, 'explore', 0.2), sfx(17.2, 'elevator-door', 0.45, 3), sfx(33.4, 'elevator-door', 0.45, 3), music(36, 'tension', 0.22), sfx(44, 'elevator-door', 0.45, 3)],
   'EV-04': [music(0, 'explore', 0.28), music(12.8, null), // penampakan sunyi: musik berhenti, tanpa stinger
     music(23.3, 'tension', 0.28)],
