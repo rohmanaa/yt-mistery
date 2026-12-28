@@ -158,6 +158,18 @@ export class AudioManager {
     this.layers.filter.frequency.setTargetAtTime(1500 + 600 * Math.sin(t * 2.3), t, 0.1);
   }
   /** Tiga ketukan di balik pintu. `listener` (kamera) menentukan keras dan arah suara terhadap `from`. */
+  // lift (sintesis): tombol, motor + nada tegang rendah, pintu geser, bel
+  tone(type, hz, at, len, peak, to = hz) {
+    if (!this.on || !this.ctx) return;
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
+    o.type = type; o.frequency.setValueAtTime(hz, t); o.frequency.linearRampToValueAtTime(to, t + len);
+    g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(peak, t + Math.min(0.08, len / 4)); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + len + 0.02);
+  }
+  liftButton() { this.tone('square', 880, 0, 0.09, 0.08); }
+  liftMotor() { this.tone('sawtooth', 62, 0, 5.8, 0.06, 74); this.tone('sine', 124, 0, 5.8, 0.05, 148); this.tone('sine', 196, 0.5, 5, 0.018, 185); }
+  liftDoor() { this.tone('sawtooth', 190, 0, 1.3, 0.035, 120); this.tone('sine', 70, 1.2, 0.18, 0.14); }
+  liftDing() { this.tone('sine', 1318, 0, 0.9, 0.14); this.tone('sine', 1760, 0.18, 0.9, 0.09); }
   knock(listener, from = KNOCK_SOURCE) {
     if (!this.on || !this.ctx) return;
     const c = this.ctx, { gain: near, pan } = placeSound(listener, from);

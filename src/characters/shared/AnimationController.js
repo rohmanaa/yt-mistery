@@ -179,6 +179,16 @@ export class AnimationController {
   /** Jalan menuju titik (x,z). */
   walkTo(x, z, action = 'jalan') { this.commands++; this.cancel(); this.action = action; this.loco.go(GAIT[action] ?? 'walk', { x, z }); this.play(action === 'lari' ? 'Running' : 'Walking', {}, { force: true }); }
 
+  /** Tekan tombol dengan tangan kiri (IK), lalu turunkan lagi. */
+  press(point) { this.pressing = { point: this.ch.object.position.clone().set(...point), t: 0 }; }
+  /** Kartu kunci 307 di tangan kiri. */
+  holdCard() {
+    const hand = this.ch.rig.LeftHand;
+    if (hand.getObjectByName('Card307')) return;
+    const card = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.62, 0.42), new THREE.MeshStandardMaterial({ color: 0xd9b25a, emissive: 0x3a2a08 }));
+    card.name = 'Card307'; card.position.set(0, -0.4, 0.25); hand.add(card);
+  }
+
   update(rawDt) {
     const dt = this.paused ? 0 : Math.min(0.1, rawDt * this.speedScale);
     const c = this.ch, o = c.object, loco = this.loco;
@@ -233,6 +243,7 @@ export class AnimationController {
     if (x.shake > 0.05 && !this.tremble.params) this.tremble.start('kuat', { fromFace: true });
     else if (x.shake <= 0.05 && this.tremble.params?.fromFace) this.tremble.stop(true);
     runMood(this, pose, dt);
+    if (this.pressing) pressLayer(this, pose, dt);
     senseRun(this, pose, dt);
     bodyLanguage(this, pose, dt);
     this.eyes?.update(dt);
@@ -278,4 +289,14 @@ function limitHead(pose, limit) {
     const sum = head[i] + neck[i];
     head[i] += Math.max(lo, Math.min(hi, sum)) - sum;
   });
+}
+
+function pressLayer(a, pose, dt) {
+  const p = a.pressing, rig = a.ch.rig;
+  p.t += dt;
+  const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+  const w = ease(p.t / 0.5) * (1 - ease((p.t - 1.1) / 0.5));
+  const target = rig.LeftShoulder.worldToLocal(p.point.clone()).sub(rig.LeftUpperArm.position);
+  reachArm(pose, 'Left', target, w);
+  if (p.t > 1.6) a.pressing = null;
 }

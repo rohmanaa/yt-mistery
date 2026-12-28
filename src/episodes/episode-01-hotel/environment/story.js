@@ -9,33 +9,70 @@ import { anomalies404 } from '../scripts/anomalies.js';
 const owned = (m) => { m.userData.owned = true; return m; };
 
 export function buildLift() {
-  const b = new Builder(), top = new Builder();
-  b.box('tile', 16, 0.4, 12, 0, -0.2, 0).box('carpet', 4, 0.05, 8, 0, 0.025, 1);
-  for (const s of [-1, 1]) b.box('wallpaper', 5.9, 6, 0.5, s * 5.05, 3, -5).box('woodDark', 5.9, 1.6, 0.15, s * 5.05, 0.8, -4.7).box('wallpaper', 0.5, 6, 12, s * 8.2, 3, 0);
-  b.box('wallpaper', 4.2, 1.7, 0.5, 0, 5.15, -5);
-  b.box('black', 4.2, 4.3, 0.2, 0, 2.15, -6.4).box('metal', 4.2, 0.3, 1.4, 0, 0, -5.8);
-  for (const s of [-1, 1]) b.box('metal', 0.35, 4.3, 0.6, s * 2.25, 2.15, -4.9);
-  b.box('metal', 4.85, 0.35, 0.6, 0, 4.45, -4.9).box('black', 1.1, 0.8, 0.2, 0, 5.15, -4.7);
-  createVoxelText(b, '1', 0, 4.95, -4.55, 0.11, 'red');
-  b.box('metal', 0.5, 0.9, 0.15, 3.1, 1.6, -4.7).box('red', 0.16, 0.16, 0.1, 3.1, 1.75, -4.6).box('lamp', 0.16, 0.16, 0.1, 3.1, 1.4, -4.6);
+  // satu set menerus: lobi/ruang lift (z > -5), kabin (z -5.3..-8.8), lalu koridor lantai 3 menggantikan lobi saat pintu tertutup
+  const f = new Builder(), b = new Builder(), c = new Builder(), k = new Builder(), top = new Builder();
+  for (const s of [-1, 1]) f.box('metal', 0.35, 4.3, 0.6, s * 2.25, 2.15, -4.9).box('wallpaper', 5.9, 6, 0.5, s * 5.05, 3, -5);
+  f.box('wallpaper', 4.2, 1.7, 0.5, 0, 5.15, -5).box('metal', 4.85, 0.35, 0.6, 0, 4.45, -4.9).box('black', 1.1, 0.8, 0.2, 0, 5.15, -4.7);
+  b.box('tile', 16.4, 0.4, 18.4, 0, -0.2, 4.2).box('carpet', 3, 0.05, 17, 0, 0.025, 4.2).box('wallpaper', 16.4, 6, 0.5, 0, 3, 13.4);
+  for (const s of [-1, 1]) b.box('woodDark', 5.9, 1.6, 0.15, s * 5.05, 0.8, -4.7).box('wallpaper', 0.5, 6, 18.4, s * 8.2, 3, 4.2);
+  b.box('metal', 0.5, 0.9, 0.15, 3.1, 1.6, -4.7);
+  furn(b, 'reception', 0, 11.6, { ry: Math.PI });
+  const desk = textSign(['RESEPSIONIS'], 4.6, 0.9); desk.position.set(0, 4.3, 13.1); desk.rotation.y = Math.PI; b.add(desk);
   for (const x of [-4.6, 4.6]) createVoxelLamp(b, 'wall', x, 3.6, -4.5, { intensity: 8 });
   createTrolley(b, -5, -2.8);
   prop(b, 'plant', 6.8, 0, -3.8); furn(b, 'chair', 6.5, -1, { ry: -Math.PI / 2 });
-  createVoxelLamp(top, 'ceiling', 0, 5.9, -1, { intensity: 14, distance: 14 });
-  top.box('woodDark', 17, 0.3, 12.5, 0, 6.15, 0);
-  const group = b.build(), ceiling = top.build();
-  group.add(ceiling);
-  createInnerWall(group, 16.4, 6, 5.95);
+  createVoxelLamp(b, 'ceiling', 0, 5.9, -1, { intensity: 14, distance: 14 });
+  createVoxelLamp(b, 'ceiling', 0, 5.9, 8, { intensity: 14, distance: 14 });
+  top.box('woodDark', 17, 0.3, 18.5, 0, 6.15, 4.2);
+
+  c.box('metal', 5.4, 0.4, 3.6, 0, -0.2, -7).box('woodDark', 5.4, 4.6, 0.2, 0, 2.3, -8.9).box('woodDark', 5.4, 0.2, 3.6, 0, 4.6, -7);
+  for (const s of [-1, 1]) c.box('wood', 0.2, 4.6, 3.6, s * 2.7, 2.3, -7).box('gold', 0.08, 0.1, 3.4, s * 2.56, 1.05, -7.1);
+  c.box('metal', 0.1, 1.3, 0.7, 2.56, 1.6, -5.9);
+  createVoxelLamp(c, 'ceiling', 0, 4.4, -7, { intensity: 11, distance: 7 });
+
+  k.box('floorWood', 5.4, 0.4, 19, 0, -0.2, 4.5).box('carpet', 2.6, 0.05, 19, 0, 0.025, 4.5).box('black', 5.4, 6, 0.3, 0, 3, 14);
+  for (const s of [-1, 1]) k.box('wallpaper', 0.4, 6, 19, s * 2.9, 3, 4.5);
+  [[-1, 0, 305], [1, 3, 306], [-1, 7, 307], [1, 10, 308]].forEach(([s, z, n]) => {
+    k.box('woodDark', 0.15, 3.4, 1.6, s * 2.65, 1.7, z);
+    const tag = textSign([String(n)], 0.7, 0.35); tag.position.set(s * 2.54, 3.7, z); tag.rotation.y = -s * Math.PI / 2; k.add(tag);
+  });
+  for (const z of [0, 7]) createVoxelLamp(k, 'ceiling', 0, 5.9, z, { intensity: 9, distance: 9 });
+
+  const group = f.build(), hall = b.build(), cabin = c.build(), corridor = k.build(), ceiling = top.build();
+  hall.add(ceiling); corridor.visible = false; group.add(hall, cabin, corridor);
+
+  // indikator luar (menghadap lobi) dan dalam (menghadap kabin)
+  const digits = [[-4.55, 0, 5.15], [-5.42, Math.PI, 4.1]].flatMap(([z, ry, y]) => [1, 2, 3].map((n) => {
+    const m = textSign([String(n)], 0.7, 0.55, { color: '#ff4a32', bg: '#120606' });
+    m.position.set(0, y, z); m.rotation.y = ry; m.userData.floor = n; group.add(m); return m;
+  }));
+  const show = (n) => digits.forEach((m) => { m.visible = m.userData.floor === n; });
+  show(2);
+  const lamp = (x, y, z) => { const m = box(0.1, 0.2, 0.2, 'metal', x, y, z); m.material = owned(new THREE.MeshStandardMaterial({ color: 0x6b6f76, emissive: 0xffa030, emissiveIntensity: 0 })); group.add(m); return m; };
+  const call = lamp(3.1, 1.6, -4.6);
+  const keys = [1.15, 1.55, 1.95].map((y) => lamp(2.48, y, -5.9));
+  let ride = -1;
+
   const door = new Door();
   const panels = [-1, 1].map((s) => { const m = box(2.1, 4.3, 0.2, 'metal', 0, 2.15, -5.1); m.material = owned(new THREE.MeshStandardMaterial({ color: 0x7d838c, metalness: 0.35, roughness: 0.6 })); m.userData.side = s; group.add(m); return m; });
   door.apply = (v) => panels.forEach((m) => { m.position.x = m.userData.side * (1.05 + v * 1.9); });
+  const light = (m, on) => { m.material.emissiveIntensity = on ? 1.6 : 0; };
   return {
-    group, ceiling, doors: [door], update: () => {},
-    look: { faceFill: [0xffe6cc, 0.5], bg: 0x07060a, fog: [0x140c08, 0.014], hemi: [0xffd9ae, 0x1a1420, 0.75], sun: null, exposure: 1.1, bloom: 0.4 },
-    spawn: { ari: [-0.8, 0, 0, Math.PI], lina: [1.1, 0, 0.8, Math.PI], attendant: [0, 0.15, -5.8, 0] },
+    group, ceiling, doors: [door],
+    story: {
+      liftCall: () => { light(call, true); show(1); },
+      liftOpen: () => { door.target = 1; light(call, false); },
+      liftClose: () => { door.target = 0; },
+      liftLit3: () => light(keys[2], true),
+      liftRide: () => { ride = 0; },
+      liftFloor3: () => { ride = -1; show(3); light(keys[2], false); hall.visible = false; corridor.visible = true; },
+    },
+    update: (dt) => { if (ride >= 0) { ride += dt; show(ride < 2 ? 1 : ride < 4.5 ? 2 : 3); } },
+    look: { faceFill: [0xffe6cc, 0.5], bg: 0x07060a, fog: [0x140c08, 0.014], hemi: [0xffd9ae, 0x1a1420, 0.75], sun: null, exposure: 1.1, bloom: 0.3 },
+    spawn: { ari: [1, 0, 6.8, Math.PI], lina: [-0.7, 0, 8, Math.PI], attendant: [0, 0, 11, Math.PI] },
     shots: {
-      establishing: { from: [0, 3.6, 9], to: [0, 3.2, 7.5], look: [0, 2.4, -5], fov: 48 },
-      medium: { from: [3.6, 2.2, 3], look: [-0.4, 1.6, -2], fov: 44 },
+      establishing: { from: [0, 3.6, 12], to: [0, 3.2, 8.5], look: [0, 2.4, -5], fov: 48 },
+      medium: { from: [-3.6, 2.2, 1], look: [1.2, 1.6, -3.4], fov: 44 },
       closeup: { from: [1.2, 5, -0.5], to: [0.7, 5, -1.5], look: [0, 5.1, -4.6], fov: 30, dof: true },
       ots: { from: [-1.8, 2.4, 2.6], look: [0, 2, -5], fov: 40, dof: true },
       static: { from: [-6, 2, 4], look: [1, 2, -4.5], fov: 48 },

@@ -3,7 +3,6 @@ const lift = (title, note, floor) => ({ title, today: note, rows: [['LANTAI', fl
 const append = (event, seconds, steps) => ({ ...event, duration: event.duration + seconds, steps: [...event.steps, ...steps(event.duration)] });
 
 const BRIDGES = {
-  'EV-03': (e) => append(e, 3.6, (at) => ['1', '2', '3'].map((n, i) => ({ at: at + i * 1.1, page: lift('LIFT', 'naik', n), for: 1.15 }))),
   'EV-06': (e) => {
     const map = { title: 'DENAH', today: 'garis turun dari 307', rows: [['307', '↓'], ['RUANG BAWAH', 'panel listrik']] };
     return append({ ...e, steps: [{ at: 0, page: map, for: 2.8 }, ...e.steps] }, 3.6, (at) => [
