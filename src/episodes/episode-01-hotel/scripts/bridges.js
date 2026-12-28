@@ -1,14 +1,7 @@
-// Jembatan antar lokasi: indikator lift, potongan denah, dan berjalan ke pintu putih.
-const lift = (title, note, floor) => ({ title, today: note, rows: [['LANTAI', floor]] });
+// Jembatan antar lokasi: berjalan ke pintu putih (perjalanan lift ada di liftTrips.js).
 const append = (event, seconds, steps) => ({ ...event, duration: event.duration + seconds, steps: [...event.steps, ...steps(event.duration)] });
 
 const BRIDGES = {
-  'EV-06': (e) => {
-    const map = { title: 'DENAH', today: 'garis turun dari 307', rows: [['307', '↓'], ['RUANG BAWAH', 'panel listrik']] };
-    return append({ ...e, steps: [{ at: 0, page: map, for: 2.8 }, ...e.steps] }, 3.6, (at) => [
-      { at, page: lift('INDIKATOR LIFT', 'gedung ini hanya tiga lantai', '3'), for: 1.3 },
-      { at: at + 1.3, page: lift('INDIKATOR LIFT', 'gedung ini hanya tiga lantai', '4'), for: 2.2 } ]);
-  },
   // EV-07 -> EV-08: menjauh dari 404, melihat cahaya di ujung lorong, berbalik, lalu berjalan ke sana
   'EV-07': (e) => append(e, 12.5, (at) => [
     { at, shot: { from: [1.7, 2.3, -11.4], look: [0, 1.5, -16.5], fov: 46 } }, { at, actor: 'ari', look: [0, 1.8, -20] }, { at, actor: 'lina', look: [0, 1.8, -20] },

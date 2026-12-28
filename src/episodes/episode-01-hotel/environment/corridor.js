@@ -13,22 +13,23 @@ function painting(b, z) {
     .box('stoneDark', 0.02, 0.34, 1.14, 1.89, 2.1, z).box('grass', 0.02, 0.2, 0.6, 1.88, 2.31, z + 0.2).box('linen', 0.02, 0.18, 0.18, 1.88, 2.66, z - 0.3);
 }
 /** Modul lorong 8 x 4 x 4.5 blok. Nomor pintu berulang 301-320: lorong tidak pernah habis. */
-export function corridorModule(index, { lamps = true } = {}) {
+export function corridorModule(index, { lamps = true, liftRight = false } = {}) {
   const b = new Builder(), top = new Builder(), z = -index * MODULE_LENGTH;
   b.box('floorWood', 4.4, 0.4, 8, 0, -0.2, z).box('carpet', 2.2, 0.05, 8, 0, 0.025, z);
   for (const s of [-1, 1]) {
     b.box('carpetGold', 0.08, 0.05, 8, s * 1.15, 0.05, z);
     // lis dinding diputus di ambang pintu 307 yang bisa dibuka (dinding kiri)
-    const runs = s === -1 && index === ROOM_307 ? [[z - 4, z + 0.15], [z + 1.85, z + 4]] : [[z - 4, z + 4]];
+    const runs = (s === -1 && index === ROOM_307) || (s === 1 && liftRight) ? [[z - 4, z + 0.15], [z + 1.85, z + 4]] : [[z - 4, z + 4]];
     const hole = runs.length > 1 ? [[z - 4, z + 0.25], [z + 1.75, z + 4]] : runs;
     for (const [a, c] of hole) b.box('wallpaper', 0.4, 4.5, c - a, s * 2.2, 2.25, (a + c) / 2);
-    if (runs.length > 1) b.box('wallpaper', 0.4, 1.75, 1.5, s * 2.2, 3.625, z + 1).box('floorWood', 1.4, 0.4, 1.5, s * 2.9, -0.2, z + 1);
+    if (runs.length > 1 && s === -1) b.box('wallpaper', 0.4, 1.75, 1.5, s * 2.2, 3.625, z + 1);
+    if (runs.length > 1) b.box('floorWood', 1.4, 0.4, 1.5, s * 2.9, -0.2, z + 1);
     for (const [a, c] of runs) b.box('woodDark', 0.14, 1.3, c - a, s * 1.95, 0.65, (a + c) / 2).box('wood', 0.2, 0.14, c - a, s * 1.93, 1.36, (a + c) / 2);
     b.box('woodDark', 0.3, 4.5, 0.35, s * 1.9, 2.25, z + 4);
   }
   const n = 301 + ((index * 2) % 20);
   if (index !== ROOM_307) createVoxelDoor(b, -2, 0, z + 1, { ry: Math.PI / 2, number: n });
-  createVoxelDoor(b, 2, 0, z + 1, { ry: -Math.PI / 2, number: n + 1 });
+  if (!liftRight) createVoxelDoor(b, 2, 0, z + 1, { ry: -Math.PI / 2, number: n + 1 });
   painting(b, z - 3);
   if (index % 3 === 2) createVoxelWindow(b, -1.95, 2.5, z - 2.2, { w: 1.2, h: 1.6, lit: false, ry: Math.PI / 2 });
   let light = null;

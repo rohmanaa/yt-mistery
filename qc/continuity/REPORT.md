@@ -36,9 +36,25 @@ Durasi: EV-01 +16 dtk, EV-02 +8 dtk. Cerita dan dialog tidak berubah. Close-up d
 - Sebelum: menjauh dari 404, Lina menoleh ke cahaya. Saat: keduanya berbalik dan berjalan menyusuri lorong. Setelah: EV-08 dibuka dengan keduanya masih berjalan ke pintu. Pintu 404 tetap tertutup.
 - Gambar: EV-07_EV-08.jpg (uji 480p, hanya EV-07 dan EV-08). EV-07 +12,5 dtk.
 
-## Belum diverifikasi
-- GIF belum ditonton pada kecepatan normal; suara belum didengar; mode kualitas rendah dan HP belum diuji.
-- Tangan Ari di depan wajah saat dialog "Mungkin tirai" (pose lama) masih ada.
+## 6. Pintu 404 dari depan: PASS berdasarkan frame
+- Tambahan shot akhir EV-07: Ari dan Lina berjalan mendekati kamera, pintu 404 tertinggal di belakang dan tetap tertutup. Durasi tidak bertambah.
 
-## Belum dikerjakan
-EV-05→06→07 (perjalanan lift); cek EV-08→09; playback penuh.
+## 7. EV-05 → EV-06 → EV-07 (perjalanan lift): PASS berdasarkan frame
+- EV-05 +8 dtk: keduanya keluar kamar 307, pintu menutup. Adegan gelap, tetapi terbaca.
+- EV-06: lorong lantai 3, tekan tombol, masuk lift, indikator 3-2-1-B1, keluar ke basement. Setelah panel: kembali ke lift, indikator 4. Kartu teks DENAH dan INDIKATOR LIFT dihapus.
+- EV-07 +13 dtk: indikator 3 ke 4, pintu terbuka di lorong merah, berjalan ke pintu 404.
+- Potongan waktu: satu lompatan di lorong lantai 3 (kamar 307 ke dekat lift) disembunyikan dengan pergantian kamera.
+- Gambar: EV-05_EV-06.jpg, EV-06_EV-07.jpg. Berkas: environment/liftCab.js, scripts/liftTrips.js.
+- Total episode 11:29. Batas tes dinaikkan dari 11 ke 12 menit (perlu persetujuan).
+
+## 8. EV-08 → EV-09
+- Tidak diubah. Frame sebelum dan sesudah wajar; kilatan putih (lapisan halaman) dan audionya tidak tertangkap oleh uji frame.
+
+## Playback penuh
+- Sampel frame tiap 5-8 detik, EV-00 sampai EV-09 (112 frame): tidak ada frame hitam. Ini bukan tontonan video pada kecepatan normal.
+
+## Belum diverifikasi
+- Video kecepatan normal belum ditonton, suara belum didengar, mode kualitas rendah dan HP belum diuji.
+- EV-01 sekitar detik 23-26: framing dekat memotong kepala Ari dan kepala Lina miring (sudah ada sebelumnya).
+- Tangan Ari di depan wajah saat dialog "Mungkin tirai" (pose lama).
+- Kartu 307 di EV-03 dan EV-04 belum dicek dekat.

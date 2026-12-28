@@ -78,7 +78,7 @@ export function buildLift() {
 
 export function buildSecret404() {
   const group = new THREE.Group(), ceiling = [];
-  for (let i = 0; i < 3; i++) { const m = corridorModule(i, { lamps: false }); group.add(m.group); ceiling.push(m.ceiling); }
+  for (let i = 0; i < 3; i++) { const m = corridorModule(i, { lamps: false, liftRight: i === 0 }); group.add(m.group); ceiling.push(m.ceiling); }
   const b = new Builder(), z = -20;
   b.box('black', 1.55, 4.5, 0.4, -1.5, 2.25, z).box('black', 1.55, 4.5, 0.4, 1.5, 2.25, z).box('black', 1.6, 1.4, 0.4, 0, 3.85, z);
   b.box('red', 0.14, 3.2, 0.2, -0.98, 1.6, z + 0.25).box('red', 0.14, 3.2, 0.2, 0.98, 1.6, z + 0.25).box('red', 2.1, 0.14, 0.2, 0, 3.2, z + 0.25);
