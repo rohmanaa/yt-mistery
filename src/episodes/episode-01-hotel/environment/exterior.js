@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { Builder, rng, unitBox, mat } from '../../../core/AssetManager.js';
+import { Builder, rng, unitBox, mat, textSign } from '../../../core/AssetManager.js';
 import { createSilhouette } from '../entities/silhouette.js';
 import { createSwingDoors } from './swingDoors.js';
 import { createVoxelText, createVoxelWindow, createVoxelDoor, createVoxelLamp, createVoxelTree } from '../../../components/environment/builders.js';
@@ -8,7 +8,7 @@ import { createVoxelText, createVoxelWindow, createVoxelDoor, createVoxelLamp, c
 /** Satu massa bangunan: dinding, pilaster, pita lantai, jendela 4 sisi, parapet. */
 export function createVoxelBuilding(b, { x = 0, z = 0, w, d, h, floors, rand, door = 0 }) {
   if (door) {
-    const R = 3.5, G = 2.6, TOP = 5.5, side = (w - 2 * G) / 2;
+    const R = 9, G = 2.6, TOP = 5.5, side = (w - 2 * G) / 2;
     b.box('stoneDark', w, h, d - R, x, h / 2, z - R / 2);
     b.box('stoneDark', w, h - TOP, R, x, TOP + (h - TOP) / 2, z + d / 2 - R / 2);
     for (const s of [-1, 1]) b.box('stoneDark', side, TOP, R, x + s * (G + side / 2), TOP / 2, z + d / 2 - R / 2);
@@ -56,6 +56,15 @@ export function buildExterior({ quality }) {
   b.box('woodDark', 5.2, 0.9, 0.3, 0, 5.05, front + 0.2);
   b.box('concrete', 9, 0.6, 4.3, 0, 0.3, front + 1.9); // teras sampai anak tangga
   createVoxelLamp(b, 'ceiling', 0, 5.0, front - 1.6, { intensity: 10, distance: 8 });
+  // isi lobi di balik pintu: warna, karpet, meja, dan papan sama dengan adegan lobi
+  const back = front - 9;
+  for (const s of [-1, 1]) b.box('wallpaper', 0.1, 4.9, 8.7, s * 2.55, 3.05, back + 4.4).box('woodDark', 0.1, 1.2, 8.7, s * 2.47, 1.2, back + 4.4);
+  b.box('tile', 5, 0.04, 8.7, 0, 0.6, back + 4.4).box('carpet', 2.2, 0.05, 8.7, 0, 0.62, back + 4.4);
+  for (const s of [-1, 1]) b.box('carpetGold', 0.14, 0.06, 8.7, s * 1.1, 0.63, back + 4.4);
+  b.box('woodDark', 3.6, 1.3, 0.8, 0, 1.25, back + 1.3).box('wood', 3.8, 0.14, 1, 0, 1.96, back + 1.3);
+  const deskSign = textSign(['RESEPSIONIS'], 2.6, 0.55);
+  deskSign.position.set(-0.8, 3.5, back + 0.2); b.add(deskSign);
+  for (const s of [-1, 1]) createVoxelLamp(b, 'wall', s * 1.9, 3.2, back + 0.3, { intensity: 6, distance: 8 });
   const doors = createSwingDoors({ y: 0.6, z: front + 0.25, w: 2.45, h: 4 });
   for (const s of [-4.2, 4.2]) { createVoxelLamp(b, 'wall', s * 0.78, 3.2, front + 0.6, { intensity: 9 }); }
   b.box('stoneDark', 11, 1, 4.6, 0, 6, front + 2.2).box('woodDark', 10, 0.3, 4, 0, 5.4, front + 2.2);

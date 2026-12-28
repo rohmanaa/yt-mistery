@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Builder, textSign, unitBox, rng } from '../../../core/AssetManager.js';
+import { addRain } from './exterior.js';
 import { createSwingDoors } from './swingDoors.js';
 import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createVoxelWall as wall } from '../../../components/environment/builders.js';
 import { createVoxelProp as prop, createTrolley, createHotelBook, createAccessCard } from '../props/hotelProps.js';
@@ -12,7 +13,20 @@ export function buildLobby() {
   for (const s of [-1, 1]) wall(b, 0.6, 10, 24, s * 15.3, 0, 0, 'wallpaper');
   for (const s of [-1, 1]) wall(b, 13.15, 10, 0.6, s * 8.425, 0, 12.3, 'wallpaper');
   wall(b, 3.7, 6.1, 0.6, 0, 3.9, 12.3, 'wallpaper');
-  b.box('black', 3.7, 3.9, 0.1, 0, 1.95, 15.2).box('tile', 3.7, 0.4, 3, 0, -0.2, 13.6); // ambang dan luar pintu
+  // teras di luar pintu: lantai beton, kolom, lampu, dan langit malam
+  b.box('concrete', 12, 0.4, 8, 0, -0.2, 16.2).box('stoneDark', 9, 0.4, 4.5, 0, 6.2, 14.6);
+  for (const s of [-1, 1]) b.box('trim', 0.55, 5.8, 0.55, s * 2.6, 2.9, 17).box('concrete', 0.8, 0.45, 0.8, s * 2.6, 0.22, 17);
+  createVoxelLamp(b, 'ceiling', 0, 5.8, 15.4, { intensity: 9, distance: 9 });
+  const night = new THREE.MeshBasicMaterial({ color: 0x14264a, fog: false });
+  night.userData.owned = true;
+  b.box(night, 30, 14, 0.1, 0, 6, 21);
+  for (const [x, y] of [[-4.2, 2.6], [-1.3, 3.4], [1.6, 2.2], [3.9, 3.1]]) b.box('winWarm', 0.35, 0.5, 0.05, x, y, 20.9);
+  // dinding depan bagian dalam: lis kayu, jendela, dan lampu supaya tidak terbaca sebagai bidang polos
+  for (const s of [-1, 1]) {
+    b.box('woodDark', 13, 2.2, 0.2, s * 8.5, 1.1, 11.9);
+    for (const x of [6, 11]) createVoxelWindow(b, s * x, 4.6, 11.95, { w: 2, h: 2.8, lit: false, ry: Math.PI });
+    createVoxelLamp(b, 'wall', s * 3, 3.6, 11.75, { intensity: 6 });
+  }
   b.box('woodDark', 30, 2.2, 0.2, 0, 1.1, -11.9);
   for (const s of [-1, 1]) b.box('woodDark', 0.2, 2.2, 24, s * 14.9, 1.1, 0);
   for (const x of [-9, 9]) for (const z of [-5, 5]) b.box('woodDark', 1, 10, 1, x, 5, z).box('gold', 1.2, 0.3, 1.2, x, 2.3, z);
@@ -51,6 +65,7 @@ export function buildLobby() {
   const group = b.build(), ceiling = top.build();
   group.add(ceiling);
   group.add(...doors.meshes);
+  const rain = addRain(group, 130, 9, 6, 6, 17.5); // hujan hanya di luar pintu
   // debu halus: kubus voxel kecil melayang pelan; posisinya hanya bergantung pada waktu event
   const dustMat = new THREE.MeshBasicMaterial({ color: 0xd9a96a, transparent: true, opacity: 0.38, depthWrite: false });
   dustMat.userData.owned = true;
@@ -69,7 +84,7 @@ export function buildLobby() {
   return {
     group, ceiling,
     story: { doorOpen: doors.open, doorClose: doors.close }, doors: [],
-    update: (dt, t) => { doors.update(dt); drift(t); main.intensity = 38 * (Math.sin(t * 0.7) > 0.97 ? 0.55 + 0.45 * Math.sin(t * 40) : 1); },
+    update: (dt, t) => { doors.update(dt); rain(dt); drift(t); main.intensity = 38 * (Math.sin(t * 0.7) > 0.97 ? 0.55 + 0.45 * Math.sin(t * 40) : 1); },
     look: { faceFill: [0xffe6cc, 0.6], bg: 0x07060a, fog: [0x1a100a, 0.012], hemi: [0xffd9ae, 0x1a1420, 0.85], sun: [0x8fa8e8, 0.7, [-20, 14, 6]], exposure: 1.1, bloom: 0.45 },
     spawn: { ari: [-0.6, 0, 13.2, Math.PI], lina: [0.6, 0, 14.4, Math.PI], attendant: [0, 0, -9.2, 0] },
     shots: {

@@ -58,3 +58,8 @@ Durasi: EV-01 +16 dtk, EV-02 +8 dtk. Cerita dan dialog tidak berubah. Close-up d
 - EV-01 sekitar detik 23-26: framing dekat memotong kepala Ari dan kepala Lina miring (sudah ada sebelumnya).
 - Tangan Ari di depan wajah saat dialog "Mungkin tirai" (pose lama).
 - Kartu 307 di EV-03 dan EV-04 belum dicek dekat.
+
+## 9. Perbaikan EV-01 → EV-02 (ambang pintu)
+- Masalah: dari luar, pintu terbuka ke bidang polos; dari dalam lobi, di balik pintu hanya gelap.
+- Sekarang: dari luar terlihat lobi (karpet, meja, papan RESEPSIONIS); dari lobi terlihat teras malam dan hujan. Dinding depan lobi diberi jendela, lampu, dan lis.
+- PASS berdasarkan frame: EV-01_EV-02-pintu.jpg.
