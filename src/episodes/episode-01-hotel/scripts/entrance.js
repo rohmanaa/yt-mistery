@@ -15,7 +15,7 @@ export function directEntrance(e) {
     { at: t + 4.4, actor: A, press: [0.3, 1.75, 16.5] },
     { at: t + 5.2, world: 'doorOpen', sfx: ['door-creak', 0.5] },
     cut(t + 7, [3.8, 3.6, 25], [0, 2.3, 16.5], 40),
-    walk(t + 7.2, A, 0.6, 13.6), walk(t + 8.4, L, -0.6, 17), walk(t + 10.4, L, -0.6, 13.8),
+    walk(t + 7.2, A, 0.6, 8), walk(t + 8.4, L, -0.6, 17), walk(t + 10.4, L, -0.6, 9.5),
     { at: t + 13.4, world: 'doorClose', sfx: ['door-handle', 0.6] },
   ] };
 }

@@ -1,6 +1,6 @@
 # Daftar voice Episode 01
 
-Dibuat oleh `tools/voice-list.mjs`. 67 baris.
+Dibuat oleh `tools/voice-list.mjs`. 71 baris.
 
 | File | Tokoh | Naskah |
 |---|---|---|
@@ -71,3 +71,7 @@ Dibuat oleh `tools/voice-list.mjs`. 67 baris.
 | `ev08_06_lina.mp3` | lina | Kita jalan bersama. |
 | `ev09_01_ari.mp3` | ari | Kita tadi turun ke basement. Kenapa keluarnya di atap? |
 | `ev09_02_lina.mp3` | lina | Ari… hotel ini belum selesai dengan kita. |
+| `sense_pintu-404-dekat_lina.mp3` | lina | Ari, pelan-pelan. Pintu itu… terasa salah. |
+| `sense_pintu-404-sentuh_lina.mp3` | lina | Lepaskan gagangnya, Ari. Ada sesuatu di balik sana. |
+| `sense_kamar-307_lina.mp3` | lina | Ari… pintu itu tadi tidak ada. |
+| `sense_other_lina.mp3` | lina | Ari…? Tadi… aku barusan ngapain? |

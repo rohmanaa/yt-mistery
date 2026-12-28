@@ -21,7 +21,7 @@ export const cues = {
   // pintu kedua muncul dalam hening, baru musik menyusul
   'EV-05': [music(0, null), music(8, 'tension', 0.2), music(15, null), sfx(16.5, 'door-creak', 0.7), sfx(17.6, 'stinger', 0.3, 6),
     music(24, 'tension', 0.35), music(68, null), music(84.5, 'presence', 0.3), music(99.8, 'explore', 0.2)],
-  'EV-06': [music(0, null), music(12.3, 'explore', 0.2), music(32.8, 'tension', 0.35), sfx(39, 'lift-door', 0.25, 4)],
+  'EV-06': [music(0, null), music(12.3, 'explore', 0.2), music(32.8, 'tension', 0.35)],
   // hening total 2,5 detik sebelum ketukan
   'EV-07': [music(0, 'presence', 0.3), sfx(14.2, 'door-handle', 0.7), music(19, 'presence', 0.45), music(26.5, null),
     music(34.5, 'presence', 0.45), sfx(34.4, 'apparition', 0.5), music(54.3, 'presence', 0.25), music(69, null)],

@@ -78,7 +78,7 @@ export function buildLift() {
 
 export function buildSecret404() {
   const group = new THREE.Group(), ceiling = [];
-  for (let i = 0; i < 3; i++) { const m = corridorModule(i, { lamps: false }); group.add(m.group); ceiling.push(m.ceiling); }
+  for (let i = 0; i < 3; i++) { const m = corridorModule(i, { lamps: false, liftRight: i === 0 }); group.add(m.group); ceiling.push(m.ceiling); }
   const b = new Builder(), z = -20;
   b.box('black', 1.55, 4.5, 0.4, -1.5, 2.25, z).box('black', 1.55, 4.5, 0.4, 1.5, 2.25, z).box('black', 1.6, 1.4, 0.4, 0, 3.85, z);
   b.box('red', 0.14, 3.2, 0.2, -0.98, 1.6, z + 0.25).box('red', 0.14, 3.2, 0.2, 0.98, 1.6, z + 0.25).box('red', 2.1, 0.14, 0.2, 0, 3.2, z + 0.25);
@@ -94,11 +94,16 @@ export function buildSecret404() {
   const seep = box(1.6, 0.03, 0.05, seepMat, 0, 0.02, z + 0.42);
   seep.castShadow = false;
   group.add(seep);
+  // cahaya pintu putih di ujung lorong yang berlawanan; baru muncul setelah adegan 404 selesai
+  const glowWhite = new THREE.Group();
+  const pane = box(1.5, 3, 0.05, owned(new THREE.MeshBasicMaterial({ color: 0xf2f6ff, fog: false })), 0, 1.5, 3.6); pane.castShadow = false;
+  const spill = new THREE.PointLight(0xdfe8ff, 14, 12, 1.3); spill.position.set(0, 2, 2.6);
+  glowWhite.add(pane, spill); glowWhite.visible = false; group.add(glowWhite);
   const restZ = door.pivot.position.z;
   let knock = 0;
   return {
     group, ceiling, doors: [door],
-    story: { knock: () => { knock = 2.4; } },
+    story: { knock: () => { knock = 2.4; }, whiteGlow: () => { glowWhite.visible = true; } },
     anomalies: anomalies404,
     update: (dt, t) => {
       lights[1].intensity = Math.sin(t * 1.7) > 0.85 && Math.sin(t * 37) > 0 ? 1 : 6;
@@ -140,7 +145,7 @@ export function buildEnding() {
   return {
     group, doors: [door], update: () => {},
     look: { faceFill: [0xcfe0ff, 0], bg: 0x02040a, fog: [0x0a1428, 0.035], hemi: [0x5670a8, 0x05050a, 0.35], sun: null, exposure: 1.05, bloom: 0.4 },
-    spawn: { ari: [-0.5, 0, -3.6, Math.PI], lina: [0.9, 0, -3.2, Math.PI], attendant: null },
+    spawn: { ari: [-0.5, 0, 0.6, Math.PI], lina: [0.9, 0, 1.2, Math.PI], attendant: null },
     shots: {
       static: { from: [0, 1.7, 8], look: [0, 1.7, -6], fov: 36 },
       dolly: { from: [0, 1.8, 10], to: [0, 1.7, 1], look: [0, 1.7, -6], fov: 38 },

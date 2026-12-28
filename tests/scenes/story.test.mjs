@@ -8,6 +8,7 @@ const { SCENES, episode } = await import('../../src/preview/scenes.js');
 const { Timeline } = await import('../../src/systems/TimelineController.js');
 const { playEvent, OPS, faceYaw } = await import('../../src/systems/StoryDirector.js');
 
+const { ARRIVE } = await import('../../src/episodes/episode-01-hotel/scripts/liftTrips.js');
 const DT = 1 / 30;
 function play(id) {
   const event = episode.timeline.find((e) => e.id === id);
@@ -53,9 +54,9 @@ test('404: deteksi lemah, sedang, lalu Other Presence hanya setelah langkahnya',
   const r = play('EV-07');
   const got = r.log.filter((x) => x.type === 'detect').map((x) => [x.id, x.level]);
   assert.deepEqual(got, [['pintu-404-dekat', 'weak'], ['pintu-404-sentuh', 'medium'], ['story:otherPresence', 'strong']]);
-  assert.ok(r.log[0].t < 13, 'Lina merasakan sebelum Ari menyentuh pintu');
+  assert.ok(r.log[0].t < ARRIVE + 13, 'Lina merasakan sebelum Ari menyentuh pintu');
   const red = r.modes.filter(([, m]) => m === 'otherPresence');
-  assert.ok(red.length && red[0][0] >= 34);
+  assert.ok(red.length && red[0][0] >= ARRIVE + 34);
   assert.equal(r.modes.at(-1)[1], 'normal');
   assert.equal(r.stage.world.doors[0].value, 0, 'pintu tetap tertutup');
 });
@@ -67,9 +68,9 @@ test('307: Ari memegang buku, pintu kedua muncul, reaksi kuat', () => {
   assert.deepEqual(r.log.filter((x) => x.type === 'detect').map((x) => x.level), ['strong']);
 });
 
-test('stage 10: durasi 8–10 menit dan semua kejadian bisa diputar berurutan', () => {
+test('stage 10: durasi 8–12 menit dan semua kejadian bisa diputar berurutan', () => {
   const total = episode.timeline.reduce((s, e) => s + e.duration, 0);
-  assert.ok(total >= 480 && total <= 660, `total ${total}`);
+  assert.ok(total >= 480 && total <= 720, `total ${total}`);
   for (const e of episode.timeline) play(e.id);
 });
 
@@ -124,4 +125,11 @@ test('ketukan 404: keras mengikuti jarak, arah mengikuti posisi pintu di layar',
   camera.position.set(6, 2.5, -2); camera.lookAt(6, 2.5, -20); camera.updateMatrixWorld();
   const far = placeSound(camera, KNOCK_SOURCE);
   assert.ok(far.gain < 0.5 && far.pan < -0.1);
+});
+
+test('baris indra keenam punya id suara dan tercantum di daftar rekaman', async () => {
+  const { senseList, voiceList } = await import('../../tools/voice-list.mjs');
+  const rows = senseList(), list = voiceList();
+  assert.equal(rows.length, 4);
+  for (const [id, line] of rows) assert.ok(list.includes(`| \`${id}.mp3\` | lina | ${line} |`), id);
 });

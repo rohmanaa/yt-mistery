@@ -2,13 +2,14 @@ import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { Builder, rng, unitBox, mat } from '../../../core/AssetManager.js';
 import { createSilhouette } from '../entities/silhouette.js';
+import { createEntryHall, HALL_LENGTH } from './entryHall.js';
 import { createSwingDoors } from './swingDoors.js';
 import { createVoxelText, createVoxelWindow, createVoxelDoor, createVoxelLamp, createVoxelTree } from '../../../components/environment/builders.js';
 
 /** Satu massa bangunan: dinding, pilaster, pita lantai, jendela 4 sisi, parapet. */
 export function createVoxelBuilding(b, { x = 0, z = 0, w, d, h, floors, rand, door = 0 }) {
   if (door) {
-    const R = 3.5, G = 2.6, TOP = 5.5, side = (w - 2 * G) / 2;
+    const R = HALL_LENGTH, G = 2.6, TOP = 5.5, side = (w - 2 * G) / 2;
     b.box('stoneDark', w, h, d - R, x, h / 2, z - R / 2);
     b.box('stoneDark', w, h - TOP, R, x, TOP + (h - TOP) / 2, z + d / 2 - R / 2);
     for (const s of [-1, 1]) b.box('stoneDark', side, TOP, R, x + s * (G + side / 2), TOP / 2, z + d / 2 - R / 2);
@@ -56,6 +57,9 @@ export function buildExterior({ quality }) {
   b.box('woodDark', 5.2, 0.9, 0.3, 0, 5.05, front + 0.2);
   b.box('concrete', 9, 0.6, 4.3, 0, 0.3, front + 1.9); // teras sampai anak tangga
   createVoxelLamp(b, 'ceiling', 0, 5.0, front - 1.6, { intensity: 10, distance: 8 });
+  // lorong masuk yang sama dengan sisi lobi, berujung pintu dalam yang masih tertutup
+  createEntryHall(b, front - HALL_LENGTH, 0.6);
+  for (const s of [-1, 1]) createVoxelDoor(b, s * 0.9, 0.6, front - HALL_LENGTH + 0.2, { w: 1.8, h: 3.8 });
   const doors = createSwingDoors({ y: 0.6, z: front + 0.25, w: 2.45, h: 4 });
   for (const s of [-4.2, 4.2]) { createVoxelLamp(b, 'wall', s * 0.78, 3.2, front + 0.6, { intensity: 9 }); }
   b.box('stoneDark', 11, 1, 4.6, 0, 6, front + 2.2).box('woodDark', 10, 0.3, 4, 0, 5.4, front + 2.2);
