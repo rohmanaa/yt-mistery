@@ -3,35 +3,19 @@ import * as THREE from 'three';
 import { Builder, textSign, rng, unitBox, mat } from '../../../core/AssetManager.js';
 import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor, createInnerWall } from '../../../components/environment/builders.js';
 import { createVoxelProp as prop, createHotelBook, createAccessCard } from '../props/hotelProps.js';
-import { addRain } from './exterior.js';
+import { addRain } from './rain.js';
 import { createRoomDoor } from './roomDoor.js';
-import { createOppositeWing } from './oppositeWing.js';
+import { corridorModule } from './corridor.js';
+import { room307Static } from './room307Shell.js';
+import { createHotelShell, createFrontYard } from './hotelMass.js';
+import { ROOM307_PLAN, ROOF_DROP, placeAt } from './hotelPlan.js';
+import { createOppositeWing, WING_Z } from './oppositeWing.js';
 import { createSilhouette } from '../entities/silhouette.js';
 import { anomalies307 } from '../scripts/anomalies.js';
 
 export function buildRoom307() {
   const b = new Builder(), top = new Builder();
-  b.box('floorWood', 8.6, 0.4, 8.6, 0, -0.2, 0).box('carpet', 4, 0.05, 3, 0.3, 0.03, 1);
-  b.box('wallpaper', 8.6, 4.5, 0.3, 0, 2.25, -4.15);
-  b.box('wallpaper', 0.3, 4.5, 8.6, 4.15, 2.25, 0);
-  // dinding kiri berlubang di ambang pintu
-  b.box('wallpaper', 0.3, 4.5, 6.55, -4.15, 2.25, -1.025).box('wallpaper', 0.3, 4.5, 0.55, -4.15, 2.25, 4.025)
-    .box('wallpaper', 0.3, 1.75, 1.5, -4.15, 3.625, 3).box('floorWood', 1.6, 0.4, 1.5, -5, -0.2, 3);
-  b.box('woodDark', 0.1, 1, 8, 3.97, 0.5, 0);
-  b.box('woodDark', 0.1, 1, 6.15, -3.97, 0.5, -0.925).box('woodDark', 0.1, 1, 0.25, -3.97, 0.5, 3.875); // diputus di ambang pintu
-  b.box('woodDark', 8, 1, 0.1, 0, 0.5, -3.97);
-  furn(b, 'bed', -1.2, -1.9);
-  furn(b, 'nightstand', 1, -3.4);
-  createVoxelLamp(b, 'table', 1, 0.88, -3.4, { intensity: 7, distance: 9 });
-  createVoxelWindow(b, 2.6, 2.4, -3.95, { w: 1.6, h: 1.8, lit: false });
-  for (const s of [-1, 1]) for (let i = 0; i < 2; i++) b.box('fabric', 0.24, 2.7, 0.2 + i * 0.08, 2.6 + s * (1.02 + i * 0.22), 2.35, -3.8);
-  b.box('gold', 3, 0.1, 0.1, 2.6, 3.75, -3.75);
-  furn(b, 'wardrobe', -3.4, 1.4, { ry: Math.PI / 2 });
-  furn(b, 'desk', 3.35, 0.6, { ry: -Math.PI / 2 }); furn(b, 'chair', 2.3, 0.6, { ry: Math.PI / 2 });
-  prop(b, 'clock', -3.95, 3.3, -1.5, Math.PI / 2);
-  prop(b, 'key', 3.0, 1.13, 0.6); // kunci misterius di meja
-  const tag = textSign(['307'], 0.4, 0.22, { glow: false, bg: '#c99a32', color: '#241208' });
-  tag.position.set(3.2, 1.12, 0.95); tag.rotation.set(-Math.PI / 2, 0, -0.4); b.add(tag);
+  room307Static(b);
   // Buku 307: benda terpisah agar bisa diambil
   const bookParts = new Builder();
   createHotelBook(bookParts, 0, 0, 0);
@@ -63,11 +47,18 @@ export function buildRoom307() {
   extra.name = 'pintu-307-kedua';
   extra.visible = false;
   group.add(extra);
-  const door = createRoomDoor({ x: -3.99, z: 3, ry: Math.PI / 2, beyond: 0x3a2414 });
+  const door = createRoomDoor({ x: -3.99, z: 3, ry: Math.PI / 2 });
   group.add(door.group);
+  // lorong lantai 3 yang sama dengan EV-04, di balik pintu
+  const hall = new THREE.Group();
+  hall.name = 'lorong-di-balik-pintu';
+  const hallCeilings = [2, 3, 4].map((i) => { const m = corridorModule(i, { lamps: i === 3, openLeft: [-24.3, -15.7] }); hall.add(m.group); return m.ceiling; });
+  group.add(placeAt(hall, ROOM307_PLAN));
+  const spill = new THREE.PointLight(0xffc48a, 4, 4.5, 1.4);
+  spill.position.set(-3.3, 3, 3); group.add(spill);
   return {
-    group, ceiling, update: (dt) => door.update(dt), item: book,
-    story: { secondDoor: () => { extra.visible = true; }, doorOpen: door.open, doorClose: door.close },
+    group, ceiling: [ceiling, ...hallCeilings], update: (dt) => door.update(dt), item: book,
+    story: { secondDoor: () => { extra.visible = true; }, doorOpen: door.open, doorClose: door.close, doorIsOpen: () => door.set(1) },
     anomalies: anomalies307,
     look: { faceFill: [0xffdcc0, 0.55], bg: 0x050407, fog: [0x140c0a, 0.008], hemi: [0xffd2a8, 0x181226, 0.75], sun: null, exposure: 1.1, bloom: 0.4 },
     spawn: { ari: [1.1, 0, 1.4, 2.2], lina: [-0.8, 0, 2, Math.PI], attendant: [-3.2, 0, 3.1, 2.1] },
@@ -134,7 +125,7 @@ export function buildBasement() {
 
 export function buildRooftop() {
   const b = new Builder(), r = rng(77);
-  b.box('concrete', 34, 1, 26, 0, -0.5, 0).box('stoneDark', 34, 14, 26, 0, -8, 0);
+  b.box('concrete', 34, 1, 26, 0, -0.5, 0); // lantai atap; badan gedung di bawahnya dipasang setelah ini
   for (const s of [-1, 1]) { b.box('stone', 34, 1.2, 0.8, 0, 0.6, s * 12.8).box('trim', 34.4, 0.25, 1.1, 0, 1.32, s * 12.8).box('stone', 0.8, 1.2, 26, s * 16.8, 0.6, 0).box('trim', 1.1, 0.25, 26, s * 16.8, 1.32, 0); }
   for (const x of [-11, -4.5]) {
     for (const i of [-1.6, 1.6]) for (const k of [-1.6, 1.6]) b.box('metal', 0.3, 2.4, 0.3, x + i, 1.2, -7 + k);
@@ -147,13 +138,26 @@ export function buildRooftop() {
   createVoxelLamp(b, 'wall', -8.8, 3.4, 6, { intensity: 10 });
   createVoxelLamp(b, 'post', 13, 0, -10, { intensity: 10, distance: 12 });
   const group = b.build();
+  // gedung Rivermist yang sama dengan adegan pembuka, diturunkan sehingga atapnya tepat di lantai ini
+  const shell = new Builder();
+  createHotelShell(shell);
+  createFrontYard(shell, { lights: false });
+  shell.box('grass', 160, 0.5, 130, 0, -0.55, -10).box('asphalt', 84, 0.1, 34, 0, -0.02, 33);
+  const building = placeAt(shell.build(), { y: -ROOF_DROP });
+  building.name = 'gedung-hotel';
+  group.add(building);
+  // sayap seberang berdiri di tanah yang sama
+  const base = new Builder();
+  base.box('stoneDark', 33, ROOF_DROP - 15.4, 3, 1, -(ROOF_DROP + 15.4) / 2, WING_Z - 1.6);
+  for (let col = 0; col < 8; col++) createVoxelWindow(base, (col - 3.5) * 3.6 + 1, -19.6, WING_Z, { w: 1.7, h: 2, lit: col % 3 === 1 });
+  group.add(base.build());
   // Lampu kota jauh: satu InstancedMesh
   const city = new THREE.InstancedMesh(unitBox, new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), 900);
   city.material.userData.owned = true;
   const m = new THREE.Matrix4(), c = new THREE.Color();
   for (let i = 0; i < 900; i++) {
     const a = r() * Math.PI * 2, d = 90 + r() * 80;
-    m.makeScale(0.6, 0.6 + r(), 0.6).setPosition(Math.cos(a) * d, -14 + r() * r() * 18, Math.sin(a) * d);
+    m.makeScale(0.6, 0.6 + r(), 0.6).setPosition(Math.cos(a) * d, -ROOF_DROP + 1 + r() * r() * 22, Math.sin(a) * d);
     city.setMatrixAt(i, m);
     city.setColorAt(i, c.setHex(r() > 0.25 ? 0xd99a45 : 0x6f9be0));
   }

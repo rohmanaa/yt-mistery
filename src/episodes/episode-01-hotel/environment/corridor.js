@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { Builder, flat } from '../../../core/AssetManager.js';
 import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createInnerWall } from '../../../components/environment/builders.js';
 import { createRoomDoor } from './roomDoor.js';
+import { createRoom307Shell } from './room307Shell.js';
+import { ROOM307_PLAN, placeAt } from './hotelPlan.js';
 import { createHallwayWatcher, WATCHER_POSITION } from '../entities/hallwayWatcher.js';
 
 export const MODULE_LENGTH = 8;
@@ -13,7 +15,8 @@ function painting(b, z) {
     .box('stoneDark', 0.02, 0.34, 1.14, 1.89, 2.1, z).box('grass', 0.02, 0.2, 0.6, 1.88, 2.31, z + 0.2).box('linen', 0.02, 0.18, 0.18, 1.88, 2.66, z - 0.3);
 }
 /** Modul lorong 8 x 4 x 4.5 blok. Nomor pintu berulang 301-320: lorong tidak pernah habis. */
-export function corridorModule(index, { lamps = true, liftRight = false } = {}) {
+/** openLeft: [z0, z1] bagian dinding kiri yang dikosongkan karena dinding itu milik kamar di sebelahnya. */
+export function corridorModule(index, { lamps = true, liftRight = false, openLeft = null } = {}) {
   const b = new Builder(), top = new Builder(), z = -index * MODULE_LENGTH;
   b.box('floorWood', 4.4, 0.4, 8, 0, -0.2, z).box('carpet', 2.2, 0.05, 8, 0, 0.025, z);
   for (const s of [-1, 1]) {
@@ -21,14 +24,16 @@ export function corridorModule(index, { lamps = true, liftRight = false } = {}) 
     // lis dinding diputus di ambang pintu 307 yang bisa dibuka (dinding kiri)
     const runs = (s === -1 && index === ROOM_307) || (s === 1 && liftRight) ? [[z - 4, z + 0.15], [z + 1.85, z + 4]] : [[z - 4, z + 4]];
     const hole = runs.length > 1 ? [[z - 4, z + 0.25], [z + 1.75, z + 4]] : runs;
-    for (const [a, c] of hole) b.box('wallpaper', 0.4, 4.5, c - a, s * 2.2, 2.25, (a + c) / 2);
-    if (runs.length > 1 && s === -1) b.box('wallpaper', 0.4, 1.75, 1.5, s * 2.2, 3.625, z + 1);
-    if (runs.length > 1) b.box('floorWood', 1.4, 0.4, 1.5, s * 2.9, -0.2, z + 1);
-    for (const [a, c] of runs) b.box('woodDark', 0.14, 1.3, c - a, s * 1.95, 0.65, (a + c) / 2).box('wood', 0.2, 0.14, c - a, s * 1.93, 1.36, (a + c) / 2);
+    const skip = s === -1 ? openLeft : null;
+    const clip = (list) => (skip ? list.flatMap(([a, c]) => [[a, Math.min(c, skip[0])], [Math.max(a, skip[1]), c]]).filter(([a, c]) => c - a > 0.01) : list);
+    for (const [a, c] of clip(hole)) b.box('wallpaper', 0.4, 4.5, c - a, s * 2.2, 2.25, (a + c) / 2);
+    if (runs.length > 1 && s === -1 && !skip) b.box('wallpaper', 0.4, 1.75, 1.5, s * 2.2, 3.625, z + 1);
+    if (runs.length > 1 && s === 1) b.box('floorWood', 1.4, 0.4, 1.5, s * 2.9, -0.2, z + 1);
+    for (const [a, c] of clip(runs)) b.box('woodDark', 0.14, 1.3, c - a, s * 1.95, 0.65, (a + c) / 2).box('wood', 0.2, 0.14, c - a, s * 1.93, 1.36, (a + c) / 2);
     b.box('woodDark', 0.3, 4.5, 0.35, s * 1.9, 2.25, z + 4);
   }
   const n = 301 + ((index * 2) % 20);
-  if (index !== ROOM_307) createVoxelDoor(b, -2, 0, z + 1, { ry: Math.PI / 2, number: n });
+  if (index !== ROOM_307 && !(openLeft && z + 1 > openLeft[0] && z + 1 < openLeft[1])) createVoxelDoor(b, -2, 0, z + 1, { ry: Math.PI / 2, number: n });
   if (!liftRight) createVoxelDoor(b, 2, 0, z + 1, { ry: -Math.PI / 2, number: n + 1 });
   painting(b, z - 3);
   if (index % 3 === 2) createVoxelWindow(b, -1.95, 2.5, z - 2.2, { w: 1.2, h: 1.6, lit: false, ry: Math.PI / 2 });
@@ -65,6 +70,13 @@ export function buildCorridor() {
   group.add(liftDoor.build());
   const door = createRoomDoor({ x: -2, z: -ROOM_307 * MODULE_LENGTH + 1, ry: Math.PI / 2, number: 307 });
   group.add(door.group);
+  // kamar 307 yang asli di balik pintunya; dinding pemisahnya adalah dinding lorong ini
+  const room = createRoom307Shell();
+  room.group.name = 'kamar-307-di-balik-pintu';
+  group.add(placeAt(room.group, ROOM307_PLAN));
+  ceiling.push(room.ceiling);
+  const spill = new THREE.PointLight(0xffc48a, 3, 4.5, 1.4);
+  spill.position.set(-1.5, 3, -23); group.add(spill);
   const watcher = createHallwayWatcher();
   group.add(watcher.group);
   // kabut amber tipis di belakang titik penampakan: siluet terbaca tanpa menerangi sosoknya.
@@ -84,7 +96,7 @@ export function buildCorridor() {
       'light.hall': { rest: 1, set: (v) => { dim = v; } },
       'light.end': { rest: 0, set: (v) => { back.intensity = v * 5; haze.material.opacity = 0.55 + v * 0.25; } },
     },
-    story: { watcherShow: () => { watcher.group.visible = true; }, watcherHide: () => { watcher.group.visible = false; }, doorOpen: door.open, doorClose: door.close },
+    story: { watcherShow: () => { watcher.group.visible = true; }, watcherHide: () => { watcher.group.visible = false; }, doorOpen: door.open, doorClose: door.close, doorIsOpen: () => door.set(1) },
     update: (dt, t) => {
       door.update(dt);
       watcher.update(t);
