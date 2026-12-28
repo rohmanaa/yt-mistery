@@ -126,3 +126,10 @@ test('ketukan 404: keras mengikuti jarak, arah mengikuti posisi pintu di layar',
   const far = placeSound(camera, KNOCK_SOURCE);
   assert.ok(far.gain < 0.5 && far.pan < -0.1);
 });
+
+test('baris indra keenam punya id suara dan tercantum di daftar rekaman', async () => {
+  const { senseList, voiceList } = await import('../../tools/voice-list.mjs');
+  const rows = senseList(), list = voiceList();
+  assert.equal(rows.length, 4);
+  for (const [id, line] of rows) assert.ok(list.includes(`| \`${id}.mp3\` | lina | ${line} |`), id);
+});

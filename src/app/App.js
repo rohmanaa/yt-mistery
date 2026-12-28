@@ -3,6 +3,7 @@ import { $, buttons, press } from '../ui/PlayerControls.js';
 import { CinematicDirector } from '../cinematic/CinematicDirector.js';
 import { StoryPlayer } from '../cinematic/StoryPlayer.js';
 import { setupSensePanel } from '../ui/SensePanel.js';
+import { senseVoiceId } from '../systems/StoryDirector.js';
 import { SCENES, episode } from '../preview/scenes.js';
 import { SHOT_LABELS } from '../core/Camera.js';
 import { setExpression } from '../characters/shared/CharacterBuilder.js';
@@ -13,7 +14,9 @@ const CHARS = new Map(episode.characters.map((c) => [c.name, c]));
 export function createApp({ engine, stage: manager, director, timeline, audio }) {
   const CHARS = new Map(episode.characters.map((c) => [c.name, c]));
   let who = CONFIG.startCharacter, shotName = '';
-  const sensePanel = setupSensePanel(manager, timeline);
+  const sensePanel = setupSensePanel(manager, timeline, {
+    onLine: ({ id, line }) => { audio.voice(senseVoiceId(id)); audio.duck(1.4 + line.length * 0.065); },
+  });
   const io = {
     cut: (shot, hold = 6) => {
       if (typeof shot === 'string') return cut(shot, hold);
@@ -135,7 +138,10 @@ export function createApp({ engine, stage: manager, director, timeline, audio })
   $('#clean').onclick = () => { document.body.classList.add('clean'); $('#stage').requestFullscreen?.().catch(() => {}); };
   $('#stage').onclick = () => { if (document.body.classList.contains('clean')) { document.body.classList.remove('clean'); if (document.fullscreenElement) document.exitFullscreen(); } };
 
-  buttons($('#story'), [['all', 'Putar semua'], ...episode.timeline.map((e) => [e.id, e.title])], story);
+  buttons($('#story'), [['all', 'Putar semua'], ...episode.timeline.map((e) => [e.id, e.title])], (id) => {
+    if (!audio.ctx) $('#sound').click(); // cerita tidak boleh bisu karena tombol Suara belum pernah ditekan
+    story(id);
+  });
   $('#story-pause').onclick = () => { if (player.playing) player.setPaused(!player.paused); };
   $('#story-replay').onclick = () => { player.setPaused(false); player.replay(); };
   $('#story-seek').oninput = (e) => player.seek(e.target.value / 1000 * player.duration);

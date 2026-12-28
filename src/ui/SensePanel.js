@@ -3,7 +3,7 @@ import { speak } from '../characters/shared/speech.js';
 import { $ } from './PlayerControls.js';
 import { SENSE_PRESETS, SENSE_PATH } from '../preview/sense.js';
 
-export function setupSensePanel(manager, timeline) {
+export function setupSensePanel(manager, timeline, { onLine } = {}) {
   const caption = $('#caption'), row = $('#sense'), select = $('#anomaly');
   let left = 0; // sisa waktu tampil, dalam waktu cerita: ikut Jeda, Kecepatan, dan frame rate
   const show = (text) => { caption.textContent = text; left = Math.max(3.2, 2.2 + text.length * 0.075); }; // cukup lama sampai suara dialog selesai
@@ -19,7 +19,12 @@ export function setupSensePanel(manager, timeline) {
     sheet.hidden = false; pageLeft = seconds;
   };
   manager.onSense = (type, data) => {
-    if (type === 'warn') show(`Lina: “${data.line}”`);
+    if (type === 'warn') {
+      show(`Lina: “${data.line}”`);
+      const lina = manager.actors.lina;
+      if (lina) speak(lina.ch, data.line);
+      onLine?.(data);
+    }
     if (type === 'end' && data.reason !== 'done') caption.textContent = '';
   };
   const apply = () => {
