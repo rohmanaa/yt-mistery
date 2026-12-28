@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,">
+<div id="stage" style="width:640px;height:360px"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+// QC Stage 09: engine, panggung, timeline, dan adegan asli, dimajukan manual per frame.
+import { Engine } from '../../src/core/Engine.js';
+import { CameraDirector } from '../../src/core/Camera.js';
+import { Timeline } from '../../src/systems/TimelineController.js';
+import { playEvent } from '../../src/systems/StoryDirector.js';
+import { Stage } from '../../src/app/Stage.js';
+import { SCENES, episode } from '../../src/preview/scenes.js';
+const engine = new Engine(document.getElementById('stage'));
+const stage = new Stage(engine, SCENES, episode.characters), director = new CameraDirector(engine), timeline = new Timeline();
+let clock = 0, line = '';
+const cut = (s, hold = 6) => { const v = typeof s === 'string' ? stage.world.shots[s] : s; stage.setCeiling(!v.hideCeiling); director.cut(v, stage.actors, hold); };
+const step = (dt) => { clock += dt; timeline.update(dt); stage.update(dt, clock); director.update(dt); };
+const shot = () => { engine.render(); return engine.renderer.domElement.toDataURL('image/png'); };
+window.qc = {
+  start(id) {
+    const e = episode.timeline.find((x) => x.id === id);
+    stage.load(e.scene); clock = 0; line = ''; cut(Object.keys(stage.world.shots)[0]);
+    playEvent(e, { stage, timeline, io: { cut, say: (w, t) => { line = `${w === 'ari' ? 'Ari' : 'Lina'}: ${t}`; }, sound() {} } });
+    stage.onSense = (type, d) => { if (type === 'warn') line = `Lina: ${d.line}`; };
+  },
+  advance(to) { while (clock < to - 1e-6) step(1 / 30); return { img: shot(), line }; },
+  other() { timeline.stop(); stage.sense.triggerOtherPresence(); },
+  studio() { timeline.stop(); stage.load('studio'); cut(Object.keys(stage.world.shots)[0]); },
+  view(s) { cut(s); director.update(0); return shot(); },
+};
+</script>
