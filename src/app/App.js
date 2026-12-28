@@ -20,7 +20,9 @@ export function createApp({ engine, stage: manager, director, timeline, audio })
       manager.setCeiling(true);
       director.cut(shot, manager.actors, hold);
     },
-    say: (name, text) => sensePanel.say(CHARS.get(name).label, text),
+    say: (name, text) => { sensePanel.say(CHARS.get(name).label, text); audio.duck(1.4 + text.length * 0.065); },
+    music: (name, volume) => audio.music(name, volume),
+    sfx: (name, volume, seconds) => audio.sfx(name, volume, seconds),
     sound: (name) => audio[name]?.(engine.camera),
     voice: (line) => audio.voice(line),
     page: (data, seconds) => sensePanel.page(data, seconds),

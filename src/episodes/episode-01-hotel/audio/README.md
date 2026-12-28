@@ -7,4 +7,7 @@
 - Voice: nama file sesuai `voice/DAFTAR-VOICE.md` (bila ada).
 - Ambience: nama lokasi, misalnya `corridor.mp3`.
 - SFX: `rain`, `footstep`, `door`, `senseTone`, `senseWhisper`, `senseLow`.
-- Music: disimpan dulu; pemutarnya belum dibuat.
+- Music: `theme`, `explore`, `tension`, `presence`, `ending`.
+- Waktu dan volume semua musik, SFX, dan ambience diatur di `cues.js`.
+- `_cadangan/` tidak dimuat aplikasi.
+- Jangan menamai file `rain`: akan berputar di semua lokasi.

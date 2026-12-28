@@ -5,5 +5,5 @@ export const music = {};
 export const ambience = {};
 export const sfx = {};
 
-// ambience dinamai menurut lokasi (corridor.mp3); sfx yang dikenal: rain, footstep, door, senseTone, senseWhisper, senseLow
+// kapan dan sekeras apa tiap file diputar: lihat cues.js di folder ini (bila ada)
 export default { voice, ambience, files: sfx, music };

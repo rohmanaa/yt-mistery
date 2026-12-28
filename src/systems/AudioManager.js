@@ -14,7 +14,7 @@ export function placeSound(camera, from) {
 }
 
 export class AudioManager {
-  constructor({ rain = {}, files = {}, ambience = {}, voice = {}, sense = {} } = {}) { this.ambience = ambience; this.voices = voice; this.senseOn = { tone: true, whisper: true, low: true, ...sense }; this.rain = rain; this.files = { ...AUDIO_FILES, ...files }; this.on = false; this.players = {}; this.step = 0; }
+  constructor({ rain = {}, files = {}, ambience = {}, voice = {}, sense = {}, music = {}, beds = {} } = {}) { this.tracks = music; this.beds = beds; this.faders = new Map(); this.song = [null, 0]; this.ducked = 0; this.ambience = ambience; this.voices = voice; this.senseOn = { tone: true, whisper: true, low: true, ...sense }; this.rain = rain; this.files = { ...AUDIO_FILES, ...files }; this.on = false; this.players = {}; this.step = 0; }
   toggle() {
     this.on = !this.on;
     if (!this.ctx) {
@@ -31,13 +31,19 @@ export class AudioManager {
     this.ctx.resume();
     if (!this.on) Object.values(this.players).forEach((p) => p.pause());
     this.scene(this.current);
+    this.music(...this.song);
     return this.on;
   }
   /** Jeda: seluruh konteks audio dan file yang berputar berhenti di tempat. */
   pause(on) {
+    this.halted = on;
     if (!this.ctx) return;
     if (on) { this.ctx.suspend(); this.held = Object.values(this.players).filter((p) => !p.paused); this.held.forEach((p) => p.pause()); }
-    else { this.ctx.resume(); if (this.on) this.held?.forEach((p) => p.play().catch(() => {})); this.held = null; }
+    else {
+      this.ctx.resume();
+      if (this.on) { this.held?.forEach((p) => p.play().catch(() => {})); for (const [p, f] of this.faders) if (f.to > 0 && p.paused) p.play().catch(() => {}); }
+      this.held = null;
+    }
   }
   /** Suara dialog. Tanpa file, baris tetap tampil sebagai subtitle. */
   voice(id) {
@@ -50,7 +56,7 @@ export class AudioManager {
   /** Batalkan bunyi sekali yang sudah dijadwalkan (ketukan) saat ulang, seek, atau berhenti. */
   cancel() {
     this.shots?.forEach((n) => n.disconnect());
-    for (const [key, p] of Object.entries(this.players)) if (key.startsWith('voice:')) p.pause();
+    for (const [key, p] of Object.entries(this.players)) if (key.startsWith('voice:') || key.startsWith('fx:')) p.pause();
     this.held = this.held?.filter((p) => !p.paused);
     this.shots = [];
   }
@@ -68,11 +74,48 @@ export class AudioManager {
     const file = this.play('rain', true);
     this.rainGain.gain.setTargetAtTime(this.on && !file ? rain : 0, this.ctx.currentTime, 0.3);
     this.play('ambience', true);
-    // ambience per lokasi dari folder episode
-    for (const [key, p] of Object.entries(this.players)) if (key.startsWith('room:') && key !== `room:${id}`) p.pause();
-    if (this.on && this.ambience[id]) {
-      const p = (this.players[`room:${id}`] ||= new Audio(this.ambience[id]));
-      p.loop = true; p.play().catch(() => {});
+    // ambience per lokasi dari folder episode; lokasi yang berbagi file tidak memutus loop
+    const [name, volume] = this.beds[id] ?? [id, 1];
+    for (const [p, f] of this.faders) if (f.kind === 'bed') f.to = 0;
+    if (this.on && this.ambience[name]) {
+      this.fade(`bed:${name}`, this.ambience[name], volume, 'bed');
+      this.rainGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.3); // hujan sintetis tidak ditumpuk di atas file
+    }
+  }
+  /** Putar loop menuju volume tertentu; perpindahannya diatur mix(). */
+  fade(key, url, volume, kind) {
+    let p = this.players[key];
+    if (!p) { p = this.players[key] = new Audio(url); p.loop = true; p.volume = 0; }
+    this.faders.set(p, { to: volume, kind });
+    if (volume > 0 && p.paused && !this.halted) p.play().catch(() => {});
+  }
+  /** Musik latar. name null = hening. Diingat walau suara masih mati. */
+  music(name, volume = 0.3) {
+    this.song = [name, volume];
+    for (const [p, f] of this.faders) if (f.kind === 'music') f.to = 0;
+    if (this.on && name && this.tracks[name]) this.fade(`music:${name}`, this.tracks[name], volume, 'music');
+  }
+  /** Bunyi sekali dari sfx/. `seconds` memotong file panjang. */
+  sfx(name, volume = 0.6, seconds) {
+    if (!this.on || this.halted || !this.files[name]) return false;
+    const p = (this.players[`fx:${name}`] ||= new Audio(this.files[name]));
+    p.currentTime = 0; p.volume = volume; p.stopAt = seconds;
+    p.play().catch(() => {});
+    return true;
+  }
+  /** Musik mengalah selama ada dialog. */
+  duck(seconds) { this.ducked = seconds; }
+  mix(dt) {
+    this.ducked = Math.max(0, this.ducked - dt);
+    for (const [p, f] of this.faders) {
+      const to = this.on ? f.to * (f.kind === 'music' && this.ducked > 0 ? 0.55 : 1) : 0;
+      p.volume = Math.min(1, Math.max(0, p.volume + Math.sign(to - p.volume) * Math.min(Math.abs(to - p.volume), dt * 0.45)));
+      if (to === 0 && p.volume === 0 && !p.paused) p.pause();
+    }
+    for (const [key, p] of Object.entries(this.players)) {
+      if (!key.startsWith('fx:') || !p.stopAt || p.paused) continue;
+      const left = p.stopAt - p.currentTime;
+      if (left <= 0) p.pause(); else if (left < 1) p.volume = Math.min(p.volume, left);
     }
   }
   /** Lapisan indra keenam. level 0..1; tiap lapisan bisa dimatikan atau diganti file. */

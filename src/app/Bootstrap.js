@@ -16,6 +16,7 @@ const timeline = new Timeline();
 const audio = new AudioManager({
   rain: Object.fromEntries(Object.entries(SCENES).map(([id, s]) => [id, s.rain])),
   ...episode.audio,
+  beds: episode.beds,
 });
 const app = createApp({ engine, stage, director, timeline, audio });
 
@@ -37,6 +38,7 @@ function frame(now) {
   }
   app.progress();
   const held = app.player.playing && app.player.paused;
+  audio.mix(held ? 0 : dt);
   audio.sense(held ? 0 : stage.sense.strength);
   audio.footsteps(dt, !held && Object.values(stage.actors).some((a) => a.loco.speed > 0.2));
   engine.render();

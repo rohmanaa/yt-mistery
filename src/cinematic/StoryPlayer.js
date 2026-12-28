@@ -17,7 +17,7 @@ export class StoryPlayer {
 
   play(events) { this.events = events; this.setPaused(false); this.open(0); }
   replay() { this.seek(0); }
-  stop() { if (this.playing) this.timeline.stop(); this.cues = null; this.setPaused(false); this.onCancel(); }
+  stop() { if (this.playing) this.timeline.stop(); this.cues = null; this.setPaused(false); this.onCancel(); this.io.music?.(null); }
   setPaused(on) { this.paused = on; this.onPause(on); }
 
   open(index) {
@@ -26,7 +26,8 @@ export class StoryPlayer {
     this.onCancel(); // bunyi yang terjadwal dari putaran sebelumnya tidak ikut terbawa
     this.timeline.stop();
     this.load(event.scene);
-    const io = { ...this.io, sound: (name) => { if (!this.muted) this.io.sound?.(name); },
+    // musik adalah keadaan, jadi tetap dicatat saat seek; bunyi sekali tidak
+    const io = { ...this.io, sfx: (...a) => { if (!this.muted) this.io.sfx?.(...a); }, sound: (name) => { if (!this.muted) this.io.sound?.(name); },
       say: (who, text, line) => { this.io.say(who, text); if (!this.muted) this.io.voice?.(line); } };
     playEvent(event, { stage: this.stage, timeline: this.timeline, io, onEnd: () => { this.ended = true; } });
     this.cues = this.timeline.cues;
@@ -43,7 +44,7 @@ export class StoryPlayer {
   tick() {
     this.step(DT);
     if (this.ended && this.index + 1 < this.events.length) this.open(this.index + 1);
-    else if (this.ended) this.cues = null;
+    else if (this.ended) { this.cues = null; this.io.music?.(null); }
   }
   update(real) {
     if (!this.playing || this.paused) return;

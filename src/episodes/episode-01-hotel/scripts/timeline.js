@@ -6,6 +6,7 @@ import { bridge } from './bridges.js';
 import { expand } from './expansion.js';
 import { directRoom307 } from './room307Lina.js';
 import { directHallway } from './hallwayWatcher.js';
+import { withAudio } from '../audio/cues.js';
 const say = (at, who, text) => ({ at, say: [who, text] });
 const walk = (at, actor, x, z, gait = 'jalan') => ({ at, actor, walk: [x, z, gait] });
 const act = (at, actor, set) => ({ at, actor, set });
@@ -62,4 +63,4 @@ const base = [
 
 const directed = base.map(expand).map((e) => (e.id === 'EV-04' ? directHallway(e) : e.id === 'EV-05' ? directRoom307(e) : e.id === 'EV-09' ? directEnding(e) : e)).map(bridge);
 // Petugas hanya hadir di lobi.
-export const timeline = directed.map((e) => (e.scene === 'lobby' ? e : { ...e, steps: [{ at: 0, visible: ['attendant', false] }, ...e.steps] }));
+export const timeline = directed.map((e) => (e.scene === 'lobby' ? e : { ...e, steps: [{ at: 0, visible: ['attendant', false] }, ...e.steps] })).map(withAudio);

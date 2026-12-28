@@ -11,7 +11,7 @@ export function manifest(dir) {
   return `// Dibuat oleh tools/audio-manifest.mjs (npm run audio). Jangan diedit manual.
 const url = (path) => new URL(path, import.meta.url).href;
 ${KINDS.map(block).join('')}
-// ambience dinamai menurut lokasi (corridor.mp3); sfx yang dikenal: rain, footstep, door, senseTone, senseWhisper, senseLow
+// kapan dan sekeras apa tiap file diputar: lihat cues.js di folder ini (bila ada)
 export default { voice, ambience, files: sfx, music };
 `;
 }

@@ -26,3 +26,26 @@ test('daftar voice sama dengan naskah timeline', () => {
 test('voice yang belum ada tidak membuat galat', () => {
   assert.equal(new AudioManager().voice('ev01_01_ari'), false);
 });
+
+test('lembar spotting hanya memakai file yang ada dan waktunya di dalam event', async () => {
+  const { episode } = await import('../../src/preview/scenes.js');
+  const { cues, beds } = await import('../../src/episodes/episode-01-hotel/audio/cues.js');
+  const audio = episode.audio;
+  for (const [name] of Object.values(beds)) assert.ok(audio.ambience[name], `ambience ${name}`);
+  for (const [id, list] of Object.entries(cues)) {
+    const event = episode.timeline.find((e) => e.id === id);
+    for (const c of list) {
+      assert.ok(c.at < event.duration, `${id} ${c.at}`);
+      if (c.music?.[0]) assert.ok(audio.music[c.music[0]], c.music[0]);
+      if (c.sfx) assert.ok(audio.files[c.sfx[0]], c.sfx[0]);
+    }
+  }
+});
+
+test('musik diingat saat suara masih mati, dan SFX tanpa file tidak galat', () => {
+  const a = new AudioManager();
+  a.music('theme', 0.4);
+  assert.deepEqual(a.song, ['theme', 0.4]);
+  assert.equal(a.sfx('tidak-ada'), false);
+  a.mix(0.1);
+});
