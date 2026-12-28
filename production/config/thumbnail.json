@@ -1,0 +1,118 @@
+{
+  "output": "assets/thumbnails/EP01-THE-HOTEL-THAT-NEVER-ENDS.png",
+  "width": 1280,
+  "height": 720,
+  "scene": "exterior",
+  "camera": {
+    "from": [
+      0.2,
+      2.0,
+      48
+    ],
+    "look": [
+      0.2,
+      2.1,
+      30
+    ],
+    "fov": 44
+  },
+  "actors": {
+    "ari": {
+      "at": [
+        -0.55,
+        44.3
+      ],
+      "turn": 0.4,
+      "mood": "takut",
+      "torch": [
+        4.5,
+        0.2,
+        48
+      ],
+      "lookAt": [
+        3,
+        2.4,
+        49
+      ],
+      "lean": 0.12
+    },
+    "lina": {
+      "at": [
+        -1.95,
+        43.7
+      ],
+      "turn": 0.3,
+      "mood": "takut",
+      "lookAt": [
+        3,
+        8,
+        46
+      ],
+      "hold": {
+        "actor": "ari",
+        "joint": "RightUpperArm"
+      }
+    }
+  },
+  "silhouettes": [
+    [
+      9,
+      19.6,
+      16.2
+    ],
+    [
+      -9,
+      14.3,
+      16.2
+    ],
+    [
+      19.5,
+      9.7,
+      8.2
+    ],
+    [
+      29.5,
+      15.37,
+      8.2
+    ],
+    [
+      14.5,
+      15.37,
+      8.2
+    ],
+    [
+      3,
+      19.6,
+      16.2
+    ]
+  ],
+  "lights": [
+    {
+      "color": 16756316,
+      "intensity": 18,
+      "position": [
+        1.8,
+        3.2,
+        46.5
+      ]
+    },
+    {
+      "color": 6989055,
+      "intensity": 22,
+      "position": [
+        -4.5,
+        4.2,
+        42
+      ]
+    }
+  ],
+  "text": {
+    "title": [
+      "THE HOTEL",
+      "THAT NEVER",
+      "ENDS"
+    ],
+    "episode": "EPISODE 01",
+    "channel": "CINEMATIC VOXEL MYSTERY"
+  }
+}
