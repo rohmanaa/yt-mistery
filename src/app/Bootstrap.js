@@ -15,7 +15,7 @@ const director = new CameraDirector(engine);
 const timeline = new Timeline();
 const audio = new AudioManager({
   rain: Object.fromEntries(Object.entries(SCENES).map(([id, s]) => [id, s.rain])),
-  files: episode.audio,
+  ...episode.audio,
 });
 const app = createApp({ engine, stage, director, timeline, audio });
 
@@ -24,19 +24,24 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (now - last < 1000 / CONFIG.fps - 2) return;
   const dt = Math.min(0.05, (now - last) / 1000);
-  last = now; clock += dt;
+  last = now;
   if (!stage.world) return;
-  const lead = stage.actors.lina; // Jeda dan Kecepatan juga berlaku untuk cue cerita
-  const story = lead.paused ? 0 : dt * lead.speedScale;
-  timeline.update(story);
-  stage.update(dt, clock);
-  director.update(dt);
-  audio.sense(stage.sense.strength);
-  app.update(story);
-  audio.footsteps(dt, Object.values(stage.actors).some((a) => a.loco.speed > 0.2));
+  const lead = stage.actors.lina;
+  if (app.player.playing) app.player.update(dt); // cerita: langkah tetap, jam dari timeline
+  else {
+    clock += dt;
+    timeline.update(lead.paused ? 0 : dt * lead.speedScale);
+    stage.update(dt, clock);
+    director.update(dt);
+    app.update(lead.paused ? 0 : dt * lead.speedScale);
+  }
+  app.progress();
+  const held = app.player.playing && app.player.paused;
+  audio.sense(held ? 0 : stage.sense.strength);
+  audio.footsteps(dt, !held && Object.values(stage.actors).some((a) => a.loco.speed > 0.2));
   engine.render();
   $('#status').textContent = `${SCENES[stage.id].label} · ${SHOT_LABELS[app.shotName] ?? app.shotName}`;
 }
 app.load(CONFIG.startScene);
 requestAnimationFrame(frame);
-window.studio = { load: app.load, story: app.story, cut: app.cut, manager: stage };
+window.studio = { load: app.load, story: app.story, player: app.player, cut: app.cut, manager: stage, engine };

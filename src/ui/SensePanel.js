@@ -11,7 +11,9 @@ export function setupSensePanel(manager, timeline) {
   const sheet = document.createElement('div');
   sheet.id = 'page'; sheet.hidden = true; caption.parentElement.appendChild(sheet);
   let pageLeft = 0;
-  const page = ({ title, today, rows }, seconds) => {
+  const page = ({ title, today, rows, black, white }, seconds) => {
+    sheet.className = black ? 'black' : white ? 'white' : '';
+    if (black || white) { sheet.replaceChildren(); sheet.hidden = false; pageLeft = seconds; return; }
     const line = (text, tag = 'div') => Object.assign(document.createElement(tag), { textContent: text });
     sheet.replaceChildren(line(title, 'b'), line(today, 'small'), ...rows.map(([d, n]) => line(`${d}   ${n}`)));
     sheet.hidden = false; pageLeft = seconds;
@@ -44,7 +46,7 @@ export function setupSensePanel(manager, timeline) {
       // hanya pembicara yang menggerakkan mulut
       for (const [name, a] of Object.entries(manager.actors)) { a.ch.speech = null; if (name === (who === 'Petugas' ? 'attendant' : who.toLowerCase())) speak(a.ch, text); }
     },
-    sceneLoaded() { sheet.hidden = true; row.hidden = !manager.sense.get('pintu-tua'); caption.textContent = ''; apply(); },
+    sceneLoaded() { left = 0; pageLeft = 0; sheet.hidden = true; row.hidden = !manager.sense.get('pintu-tua'); caption.textContent = ''; apply(); },
     update(dt) {
       if (!sheet.hidden && (pageLeft -= dt) <= 0) sheet.hidden = true;
       if (left > 0 && (left -= dt) <= 0) caption.textContent = '';

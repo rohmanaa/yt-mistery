@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { Builder, rng, unitBox, mat } from '../../../core/AssetManager.js';
+import { createSilhouette } from '../entities/silhouette.js';
 import { createVoxelText, createVoxelWindow, createVoxelDoor, createVoxelLamp, createVoxelTree } from '../../../components/environment/builders.js';
 
 /** Satu massa bangunan: dinding, pilaster, pita lantai, jendela 4 sisi, parapet. */
@@ -64,6 +65,10 @@ export function buildExterior({ quality }) {
   // Pagar semak
   for (let x = -30; x <= 30; x += 2) if (Math.abs(x) > 6) b.box('leaf', 1.8, 0.8 + rand() * 0.5, 1.4, x, 0.6, front + 2);
   const group = b.build();
+  // jendela lantai tiga di sayap kanan bagian tengah: sosok yang dilihat Lina
+  const figure = createSilhouette({ scale: 0.62, backlight: { color: 0xffc978, w: 1.86, h: 1.86 } });
+  figure.position.set(9, 13.4, front + 0.4);
+  group.add(figure);
 
   if (quality === 'high') {
     const mirror = new Reflector(new THREE.PlaneGeometry(84, 34), { textureWidth: 640, textureHeight: 360, color: 0x3a4660 });
@@ -81,6 +86,7 @@ export function buildExterior({ quality }) {
   const ari = [-1.4, 0.05, 27], lina = [1.5, 0.05, 27.4];
   return {
     group, update,
+    story: { silhouetteShow: () => { figure.visible = true; }, silhouetteHide: () => { figure.visible = false; } },
     look: { faceFill: [0xffe6cc, 0.4], bg: 0x0d1a33, fog: [0x14264a, 0.0085], hemi: [0x7fa3e8, 0x181420, 2.0], sun: [0x9db8ff, 1.7, [-30, 45, 40]], exposure: 1.1, bloom: 0.5 },
     spawn: { ari: [...ari, Math.PI], lina: [...lina, Math.PI], attendant: [0, 0.6, 19, 0] },
     shots: {

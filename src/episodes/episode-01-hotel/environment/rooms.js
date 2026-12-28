@@ -4,6 +4,8 @@ import { Builder, textSign, rng, unitBox, mat } from '../../../core/AssetManager
 import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor, createInnerWall } from '../../../components/environment/builders.js';
 import { createVoxelProp as prop, createHotelBook, createAccessCard } from '../props/hotelProps.js';
 import { addRain } from './exterior.js';
+import { createOppositeWing } from './oppositeWing.js';
+import { createSilhouette } from '../entities/silhouette.js';
 import { anomalies307 } from '../scripts/anomalies.js';
 
 export function buildRoom307() {
@@ -149,12 +151,17 @@ export function buildRooftop() {
     city.setColorAt(i, c.setHex(r() > 0.25 ? 0xd99a45 : 0x6f9be0));
   }
   group.add(city);
+  const figure = createSilhouette({ backlight: { color: 0x5f7fbe, w: 1.3, h: 2.9, opacity: 0.05, soft: 5 } });
+  figure.position.set(2, 0, -11);
+  group.add(figure);
   const moon = new THREE.Mesh(unitBox, new THREE.MeshBasicMaterial({ color: 0xdbe8ff, fog: false }));
   moon.material.userData.owned = true;
   moon.scale.set(7, 7, 2); moon.position.set(20, 30, -90); group.add(moon);
-  const update = addRain(group, 700, 36, 22, 28, 0);
+  const wing = createOppositeWing(group);
+  const rain = addRain(group, 700, 36, 22, 28, 0);
   return {
-    group, update,
+    group, update: (dt, t) => { rain(dt, t); wing.tick(dt); },
+    story: { silhouetteShow: () => { figure.visible = true; }, wingLights: wing.light },
     look: { faceFill: [0xfff0dc, 0.45], bg: 0x0d1a35, fog: [0x14264a, 0.01], hemi: [0x6f93d8, 0x14121c, 1.6], sun: [0x9db8ff, 1.6, [14, 30, -20]], exposure: 1.1, bloom: 0.45 },
     spawn: { ari: [-1, 0, 3, Math.PI], lina: [1.2, 0, 4, Math.PI], attendant: [2, 0, -10, 0] },
     shots: {

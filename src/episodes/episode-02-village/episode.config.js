@@ -1,3 +1,4 @@
+import audio from './audio/manifest.js';
 // Belum diproduksi. Tambahkan scenes/, environment/, props/, lalu daftarkan adegannya di sini.
 import { ari, lina } from '../../characters/index.js';
 
@@ -8,7 +9,7 @@ export default {
   characters: [ari, lina],
   environment: [],
   scenes: {},
-  audio: {},
+  audio,
   timeline: [],
   storyEvents: [],
 };

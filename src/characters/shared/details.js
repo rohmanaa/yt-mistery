@@ -45,7 +45,7 @@ export function createFace(head, c, skin, f = ariAnatomy.face) {
   const face = { eyes: [], brows: [], pupils: [], mouths: {}, eyeX: f.eyeX };
   const iris = c.hairStyle === 'long' ? 0x4a2b1f : c.hairStyle === 'cap' ? 0x3a2a30 : 0x5a3318;
   const EW = f.eyeW, EH = f.eyeH;
-  face.irisMat = flat(iris).clone(); // milik karakter ini saja, supaya warnanya bisa berubah
+  face.irisMat = flat(iris).clone(); face.irisMat.userData.owned = true; // milik karakter ini saja, supaya warnanya bisa berubah
   for (const x of [-f.eyeX, f.eyeX]) {
     const side = Math.sign(x);
     const eye = group(head, x, 1.25, 1.21), open = group(eye, 0, 0, 0), closed = group(eye, 0, 0, 0);
