@@ -1,0 +1,63 @@
+import '../setup.mjs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+const { episode, SCENES } = await import('../../src/preview/scenes.js');
+const { toRoom307, toLobby, ROOF_DROP } = await import('../../src/episodes/episode-01-hotel/environment/hotelPlan.js');
+
+const engine = { quality: 'low' };
+const world = (id, story = []) => {
+  const w = SCENES[id].build(engine);
+  story.forEach((s) => w.story[s]());
+  w.update?.(5, 0);
+  w.group.updateMatrixWorld(true);
+  return w;
+};
+/** Benda padat pertama yang terkena sinar (kaca, hujan, dan bidang transparan diabaikan). */
+const hit = (w, from, to) => {
+  const dir = new THREE.Vector3(...to).sub(new THREE.Vector3(...from)), ray = new THREE.Raycaster(new THREE.Vector3(...from), dir.clone().normalize(), 0.05, dir.length());
+  const solid = [];
+  w.group.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && !o.isReflector && !o.material.transparent) solid.push(o); });
+  return ray.intersectObjects(solid, false)[0];
+};
+
+test('pintu 307: satu rencana, dan lewat bukaannya terlihat geometri tetangga yang asli', () => {
+  const [x, z] = toRoom307(-2, -23);
+  assert.ok(Math.abs(x - -3.99) < 0.5 && Math.abs(z - 3) < 0.01, `${x} ${z}`);
+  const corridor = world('corridor', ['doorOpen']);
+  for (const y of [0.6, 1.5, 2.4]) {
+    const h = hit(corridor, [1, y, -22.7], [-12, y, -22.7]);
+    assert.ok(!h || h.distance > 4, `lorong: tertutup pada ${h?.distance} (y ${y})`);
+  }
+  assert.ok(corridor.group.getObjectByName('kamar-307-di-balik-pintu'));
+  const room = world('room307', ['doorOpen']);
+  const far = hit(room, [-2, 1.5, 2.7], [-12, 1.5, 2.7]);
+  assert.ok(far && far.point.x < -8, 'kamar: di balik pintu harus sampai ke dinding seberang lorong, kena di ' + far?.point.x);
+});
+
+test('pintu utama: dari luar gedung, bukaan tembus sampai ke dalam lobi', () => {
+  const ext = world('exterior', ['doorOpen']);
+  for (const [x, y] of [[0, 1.8], [-0.8, 2.6], [0.8, 3.2]]) {
+    const h = hit(ext, [x, y, 24], [x, y, -30]);
+    assert.ok(h && h.point.z < -8, `terhalang di z=${h?.point.z} (x ${x}, y ${y})`);
+  }
+  assert.ok(ext.group.getObjectByName('lobi-di-dalam'));
+  assert.deepEqual(toLobby(0, 16), [0, 22.3], 'pintu depan sama di kedua koordinat');
+});
+
+test('rooftop berdiri di atas gedung Rivermist sampai ke tanah', () => {
+  const roof = world('rooftop');
+  assert.ok(roof.group.getObjectByName('gedung-hotel'));
+  for (const y of [-3, -8, -14, -20, -ROOF_DROP + 2]) for (const x of [-9, -4, 4, 9]) {
+    const h = hit(roof, [x, y, 60], [x, y, -5]);
+    assert.ok(h && h.point.z > 5, `fasad hilang pada x ${x}, y ${y}`);
+  }
+  const floor = hit(roof, [0, 3, 2], [0, -5, 2]);
+  assert.ok(Math.abs(floor.point.y) < 0.1, 'lantai atap di y=0');
+});
+
+test('sambungan antar-event: posisi akhir dan posisi awal sama', () => {
+  const places = (id) => Object.fromEntries(episode.timeline.find((e) => e.id === id).steps.filter((s) => s.place && s.at === 0).map((s) => [s.actor, s.place.slice(0, 2)]));
+  assert.deepEqual(places('EV-02').ari, toLobby(0.6, 8));
+  assert.deepEqual(places('EV-02').lina, toLobby(-0.6, 9.5));
+});

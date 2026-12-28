@@ -98,6 +98,8 @@ export function runStep(step, stage, io, hold, line) {
   if (step.page) io.page?.(step.page, step.for);
   // penempatan hanya untuk tokoh yang masih di luar pandangan (di balik pintu tertutup)
   if (step.place) a.ch.object.position.set(step.place[0], 0, step.place[1]);
+  // place: [x, z, arahHadap?] — arah diberikan bila event meneruskan posisi event sebelumnya
+  if (step.place?.length > 2) a.heading = a.loco.heading = a.ch.object.rotation.y = step.place[2];
   if (step.walk) a.walkTo(...step.walk);
   if (step.set) a.set(step.set);
   if (step.look) {

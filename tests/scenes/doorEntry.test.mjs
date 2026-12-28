@@ -7,6 +7,7 @@ import { Stage } from '../../src/app/Stage.js';
 import { Timeline } from '../../src/systems/TimelineController.js';
 import { playEvent } from '../../src/systems/StoryDirector.js';
 
+const { toRoom307 } = await import('../../src/episodes/episode-01-hotel/environment/hotelPlan.js');
 const DT = 1 / 30;
 const run = (id) => {
   const e = episode.timeline.find((x) => x.id === id);
@@ -16,10 +17,15 @@ const run = (id) => {
   return { e, step: (to, from = 0) => { for (let t = from + DT; t < to; t += DT) { timeline.update(DT); stage.update(DT, t); } }, at: (n) => stage.actors[n].ch.object.position };
 };
 
-test('EV-04 berakhir dengan keduanya masuk lewat pintu 307 (tanpa lompatan posisi)', () => {
-  const r = run('EV-04');
-  r.step(r.e.duration);
-  for (const n of ['ari', 'lina']) assert.ok(r.at(n).x < -2.5 && Math.abs(r.at(n).z + 23) < 0.6, `${n} ${r.at(n).toArray()}`);
+test('EV-04 berakhir di ambang pintu 307 dan EV-05 meneruskan dari titik yang sama persis', () => {
+  const a = run('EV-04');
+  a.step(a.e.duration);
+  const b = run('EV-05');
+  b.step(1 / 20);
+  for (const n of ['ari', 'lina']) {
+    const [x, z] = toRoom307(a.at(n).x, a.at(n).z);
+    assert.ok(Math.hypot(x - b.at(n).x, z - b.at(n).z) < 0.25, `${n}: ${a.at(n).toArray()} vs ${b.at(n).toArray()}`);
+  }
 });
 test('EV-05 dibuka dengan keduanya datang dari balik pintu ke posisi awal adegan', () => {
   const r = run('EV-05');
