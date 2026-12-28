@@ -124,6 +124,9 @@ export function shotLength(event, step) {
   return Math.min(event.duration, ...next) - step.at;
 }
 
+/** Id file voice baris indra keenam (tidak ada di timeline): sense_kamar-307_lina. */
+export const senseVoiceId = (anomalyId) => `sense_${anomalyId === 'story:otherPresence' ? 'other' : anomalyId}_lina`;
+
 /** Id file voice tiap baris dialog, berurutan menurut waktu: ev02_01_ari. */
 export function voiceLines(event) {
   const said = event.steps.filter((s) => s.say).sort((a, b) => a.at - b.at);
