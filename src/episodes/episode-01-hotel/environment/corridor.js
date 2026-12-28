@@ -57,10 +57,22 @@ export function buildCorridor() {
   haze.material.userData.owned = true;
   haze.position.set(0, 2.25, WATCHER_POSITION[2] - 1.2);
   group.add(haze);
+  // backlight tipis di belakang titik penampakan; selalu ada (intensitas 0) agar shader tidak dikompilasi ulang
+  const back = new THREE.PointLight(0xffb676, 0, 6, 1.4);
+  back.position.set(WATCHER_POSITION[0], 3, WATCHER_POSITION[2] - 0.8);
+  group.add(back);
+  let dim = 1;
   return {
     group, ceiling, extend, watcher,
+    channels: {
+      'light.hall': { rest: 1, set: (v) => { dim = v; } },
+      'light.end': { rest: 0, set: (v) => { back.intensity = v * 5; haze.material.opacity = 0.55 + v * 0.25; } },
+    },
     story: { watcherShow: () => { watcher.group.visible = true; }, watcherHide: () => { watcher.group.visible = false; } },
-    update: (dt, t) => { watcher.update(t); if (lights[2]) lights[2].intensity = Math.sin(t * 1.3) > 0.8 && Math.sin(t * 31) > 0 ? 0.6 : 4.5; },
+    update: (dt, t) => {
+      watcher.update(t);
+      lights.forEach((l, i) => { l.intensity = dim * (i === 2 && Math.sin(t * 1.3) > 0.8 && Math.sin(t * 31) > 0 ? 0.6 : 4.5); });
+    },
     look: { faceFill: [0xffead6, 0.45], bg: 0x040304, fog: [0x140a07, 0.028], hemi: [0xffd2a0, 0x140d14, 0.8], sun: null, exposure: 1.1, bloom: 0.28 },
     spawn: { ari: [-0.5, 0, -3, Math.PI], lina: [0.6, 0, -1.8, Math.PI], attendant: [0, 0, -22, 0] },
     shots: {

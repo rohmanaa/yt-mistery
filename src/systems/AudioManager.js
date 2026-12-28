@@ -14,7 +14,7 @@ export function placeSound(camera, from) {
 }
 
 export class AudioManager {
-  constructor({ rain = {}, files = {}, ambience = {}, voice = {}, sense = {}, music = {}, beds = {} } = {}) { this.tracks = music; this.beds = beds; this.faders = new Map(); this.song = [null, 0]; this.ducked = 0; this.ambience = ambience; this.voices = voice; this.senseOn = { tone: true, whisper: true, low: true, ...sense }; this.rain = rain; this.files = { ...AUDIO_FILES, ...files }; this.on = false; this.players = {}; this.step = 0; }
+  constructor({ rain = {}, files = {}, ambience = {}, voice = {}, sense = {}, music = {}, beds = {} } = {}) { this.tracks = music; this.beds = beds; this.faders = new Map(); this.song = [null, 0]; this.room = 1; this.ducked = 0; this.ambience = ambience; this.voices = voice; this.senseOn = { tone: true, whisper: true, low: true, ...sense }; this.rain = rain; this.files = { ...AUDIO_FILES, ...files }; this.on = false; this.players = {}; this.step = 0; }
   toggle() {
     this.on = !this.on;
     if (!this.ctx) {
@@ -29,7 +29,7 @@ export class AudioManager {
       src.connect(f).connect(this.rainGain).connect(this.ctx.destination); src.start();
     }
     this.ctx.resume();
-    if (!this.on) Object.values(this.players).forEach((p) => p.pause());
+    if (!this.on) { Object.values(this.players).forEach((p) => p.pause()); this.droneGain?.gain.setValueAtTime(0, this.ctx.currentTime); }
     this.scene(this.current);
     this.music(...this.song);
     return this.on;
@@ -103,12 +103,25 @@ export class AudioManager {
     p.play().catch(() => {});
     return true;
   }
+  /** Pengali volume ambience (0 = hening terarah). */
+  ambienceLevel(v) { this.room = v; }
+  /** Drone rendah sintetis, 0..1. */
+  drone(level) {
+    if (!this.ctx) return;
+    const v = this.on ? level * 0.11 : 0;
+    if (!this.droneGain) {
+      if (v <= 0) return;
+      this.droneGain = this.ctx.createGain(); this.droneGain.gain.value = 0; this.droneGain.connect(this.ctx.destination);
+      for (const hz of [55, 82.6, 110.7]) { const o = this.ctx.createOscillator(); o.frequency.value = hz; o.connect(this.droneGain); o.start(); }
+    }
+    this.droneGain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.2);
+  }
   /** Musik mengalah selama ada dialog. */
   duck(seconds) { this.ducked = seconds; }
   mix(dt) {
     this.ducked = Math.max(0, this.ducked - dt);
     for (const [p, f] of this.faders) {
-      const to = this.on ? f.to * (f.kind === 'music' && this.ducked > 0 ? 0.55 : 1) : 0;
+      const to = this.on ? f.to * (f.kind === 'bed' ? this.room : this.ducked > 0 ? 0.55 : 1) : 0;
       p.volume = Math.min(1, Math.max(0, p.volume + Math.sign(to - p.volume) * Math.min(Math.abs(to - p.volume), dt * 0.45)));
       if (to === 0 && p.volume === 0 && !p.paused) p.pause();
     }

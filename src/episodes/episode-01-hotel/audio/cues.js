@@ -16,7 +16,8 @@ export const cues = {
   'EV-01': [music(0, 'theme', 0.55), sfx(3, 'apparition', 0.35), music(6.8, 'theme', 0.25), music(36.8, null), sfx(37.6, 'wind-gust', 0.3, 5), music(42.8, 'theme', 0.2)],
   'EV-02': [music(0, 'explore', 0.3), sfx(20.5, 'bell', 0.35), music(24, 'tension', 0.22), music(43.3, 'tension', 0.32)],
   'EV-03': [music(0, null), music(15.8, 'explore', 0.2), sfx(31, 'elevator-door', 0.45, 4)],
-  'EV-04': [music(0, 'explore', 0.28), sfx(12.8, 'apparition', 0.25), music(16, null), music(23.3, 'tension', 0.28)],
+  'EV-04': [music(0, 'explore', 0.28), music(12.8, null), // penampakan sunyi: musik berhenti, tanpa stinger
+    music(23.3, 'tension', 0.28)],
   // pintu kedua muncul dalam hening, baru musik menyusul
   'EV-05': [music(0, null), music(8, 'tension', 0.2), music(15, null), sfx(16.5, 'door-creak', 0.7), sfx(17.6, 'stinger', 0.3, 6),
     music(24, 'tension', 0.35), music(68, null), music(84.5, 'presence', 0.3), music(99.8, 'explore', 0.2)],

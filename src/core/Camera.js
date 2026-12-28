@@ -42,9 +42,18 @@ export class CameraDirector {
       cam.position.set(...s.from);
       if (s.to) cam.position.lerp(this.a.set(...s.to), ease(Math.min(1, this.t / this.duration)));
       this.look.set(...s.look);
+      const k = ease(Math.min(1, this.t / this.duration));
+      if (s.lookTo) this.look.lerp(this.a.set(...s.lookTo), k); // pan
+      if (s.fovTo) { cam.fov = s.fov + (s.fovTo - s.fov) * k; cam.updateProjectionMatrix(); }
     }
     this.fresh = false;
     cam.lookAt(this.look);
-    if (this.engine.bokeh.enabled) this.engine.bokeh.uniforms.focus.value = cam.position.distanceTo(this.look);
+    if (!this.engine.bokeh.enabled) return;
+    let focus = cam.position.distanceTo(this.look);
+    if (s.focus) { // rack focus: titik pertama ke titik kedua, di bagian tengah shot
+      const k = ease(Math.min(1, Math.max(0, (this.t / this.duration - 0.2) / 0.4)));
+      focus = cam.position.distanceTo(this.a.set(...s.focus[0]).lerp(this.b.set(...s.focus[1]), k));
+    }
+    this.engine.bokeh.uniforms.focus.value = focus;
   }
 }

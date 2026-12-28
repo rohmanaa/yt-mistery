@@ -1,5 +1,6 @@
 // Menyambungkan panel kontrol HTML dengan panggung.
 import { $, buttons, press } from '../ui/PlayerControls.js';
+import { CinematicDirector } from '../cinematic/CinematicDirector.js';
 import { StoryPlayer } from '../cinematic/StoryPlayer.js';
 import { setupSensePanel } from '../ui/SensePanel.js';
 import { SCENES, episode } from '../preview/scenes.js';
@@ -27,7 +28,15 @@ export function createApp({ engine, stage: manager, director, timeline, audio })
     voice: (line) => audio.voice(line),
     page: (data, seconds) => sensePanel.page(data, seconds),
   };
+  const grade = (key) => ({ rest: 0, set: (v, t) => engine.quality === 'high' ? engine.distortion.grade(key, v, t) : engine.distortion.grade(key, 0) });
+  const cine = new CinematicDirector({ cues: episode.cinematics, channels: {
+    'audio.ambience': { rest: 1, set: (v) => audio.ambienceLevel(v) },
+    'audio.drone': { rest: 0, set: (v) => audio.drone(v) },
+    'post.vignette': grade('vignette'),
+    'post.grain': grade('grain'),
+  } });
   const player = new StoryPlayer({
+    cine,
     stage: manager, timeline, io,
     load: (id) => show(id, { fresh: true }),
     frame: (dt) => { director.update(dt); sensePanel.update(dt); },

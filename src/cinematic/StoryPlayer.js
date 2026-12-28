@@ -6,8 +6,8 @@ export const DT = 1 / 30;
 
 export class StoryPlayer {
   /** load(sceneId) sinkron dengan tokoh baru · frame(dt) = kamera dan UI · onEvent(event) */
-  constructor({ stage, timeline, io, load, frame = () => {}, onEvent = () => {}, onPause = () => {}, onCancel = () => {} }) {
-    Object.assign(this, { stage, timeline, io, load, frame, onEvent, onPause, onCancel });
+  constructor({ stage, timeline, io, load, frame = () => {}, onEvent = () => {}, onPause = () => {}, onCancel = () => {}, cine = null }) {
+    Object.assign(this, { stage, timeline, io, load, frame, onEvent, onPause, onCancel, cine });
     this.events = []; this.index = 0; this.cues = null; this.speed = 1; this.paused = false; this.acc = 0; this.muted = false;
   }
   /** Aktif selama Timeline masih memegang cue milik pemutar ini (kontrol lain cukup memanggil timeline.stop). */
@@ -17,7 +17,7 @@ export class StoryPlayer {
 
   play(events) { this.events = events; this.setPaused(false); this.open(0); }
   replay() { this.seek(0); }
-  stop() { if (this.playing) this.timeline.stop(); this.cues = null; this.setPaused(false); this.onCancel(); this.io.music?.(null); }
+  stop() { if (this.playing) this.timeline.stop(); this.cues = null; this.setPaused(false); this.onCancel(); this.io.music?.(null); this.cine?.reset(); }
   setPaused(on) { this.paused = on; this.onPause(on); }
 
   open(index) {
@@ -26,6 +26,7 @@ export class StoryPlayer {
     this.onCancel(); // bunyi yang terjadwal dari putaran sebelumnya tidak ikut terbawa
     this.timeline.stop();
     this.load(event.scene);
+    this.cine?.load(event, this.stage.world);
     // musik adalah keadaan, jadi tetap dicatat saat seek; bunyi sekali tidak
     const io = { ...this.io, sfx: (...a) => { if (!this.muted) this.io.sfx?.(...a); }, sound: (name) => { if (!this.muted) this.io.sound?.(name); },
       say: (who, text, line) => { this.io.say(who, text); if (!this.muted) this.io.voice?.(line); } };
@@ -37,6 +38,7 @@ export class StoryPlayer {
   step(dt) {
     this.time += dt;
     this.timeline.update(dt);
+    this.cine?.apply(this.time); // sebelum stage.update, supaya lampu adegan langsung memakai nilainya
     this.stage.update(dt, this.time); // jam adegan = waktu event, bukan jam aplikasi
     this.frame(dt);
   }
@@ -44,7 +46,7 @@ export class StoryPlayer {
   tick() {
     this.step(DT);
     if (this.ended && this.index + 1 < this.events.length) this.open(this.index + 1);
-    else if (this.ended) { this.cues = null; this.io.music?.(null); }
+    else if (this.ended) { this.cues = null; this.io.music?.(null); this.cine?.reset(); }
   }
   update(real) {
     if (!this.playing || this.paused) return;

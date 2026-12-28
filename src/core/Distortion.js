@@ -4,10 +4,10 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 export function createDistortionPass() {
   const pass = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, center: { value: new Vector2(0.5, 0.5) }, amount: { value: 0 }, time: { value: 0 } },
+    uniforms: { tDiffuse: { value: null }, center: { value: new Vector2(0.5, 0.5) }, amount: { value: 0 }, time: { value: 0 }, vignette: { value: 0 }, grain: { value: 0 }, grainTime: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `
-      uniform sampler2D tDiffuse; uniform vec2 center; uniform float amount, time; varying vec2 vUv;
+      uniform sampler2D tDiffuse; uniform vec2 center; uniform float amount, time, vignette, grain, grainTime; varying vec2 vUv;
       void main() {
         float near = 1.0 - smoothstep(0.05, 0.45, distance(vUv, center));
         vec2 wave = vec2(sin(vUv.y * 46.0 + time * 2.1), cos(vUv.x * 38.0 + time * 1.7)) * 0.0038 * amount * near;
@@ -15,14 +15,25 @@ export function createDistortionPass() {
         float grey = dot(c.rgb, vec3(0.299, 0.587, 0.114));
         c.rgb = mix(c.rgb, vec3(grey), 0.28 * amount * near);
         c.rgb *= 1.0 - 0.22 * amount * smoothstep(0.35, 0.8, distance(vUv, vec2(0.5)));
+        c.rgb *= 1.0 - vignette * smoothstep(0.3, 0.75, distance(vUv, vec2(0.5)));
+        float n = fract(sin(dot(vUv * vec2(1920.0, 1080.0) + grainTime, vec2(12.9898, 78.233))) * 43758.5453);
+        c.rgb *= 1.0 + (n - 0.5) * grain * 2.0;
         gl_FragColor = c;
       }`,
   });
   pass.enabled = false;
   const v = new Vector3();
+  const u = pass.uniforms, graded = () => u.vignette.value > 0 || u.grain.value > 0;
+  /** Grade sinematik: vignette dan grain; grainTime dari waktu event supaya bisa diulang persis. */
+  pass.grade = (key, value, time = 0) => {
+    u[key].value = value;
+    u.grainTime.value = Math.floor(time * 24) % 97;
+    pass.enabled = u.amount.value > 0.01 || graded();
+  };
   pass.set = (camera, strength, point, time = 0) => {
-    pass.enabled = strength > 0.01;
-    if (!pass.enabled) return;
+    u.amount.value = strength > 0.01 ? strength : 0;
+    pass.enabled = strength > 0.01 || graded();
+    if (!(strength > 0.01)) return;
     v.copy(point).project(camera);
     // sumber di belakang kamera: jangan memproyeksikan riak ke sisi yang salah
     pass.uniforms.center.value.set(v.z < 1 ? (v.x + 1) / 2 : -1, v.z < 1 ? (v.y + 1) / 2 : -1);
