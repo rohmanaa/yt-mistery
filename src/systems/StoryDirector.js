@@ -75,12 +75,19 @@ function faceShot(stage, { face, turn, distance, fov, rise = 0.05, toward }) {
   return { head: face, offset: [Math.sin(h) * distance, rise, Math.cos(h) * distance], fov };
 }
 
+/** POV dari balik bahu: tokoh tetap terlihat di tepi frame, pandangan ke `toward` [x, y, z]. side > 0 = kamera di kanan tokoh. */
+function shoulderShot(stage, { shoulder, toward, back = 1.5, side = -0.55, height = 2.3, fov = 42 }) {
+  const p = stage.actors[shoulder].ch.object.position, dx = toward[0] - p.x, dz = toward[2] - p.z, n = Math.hypot(dx, dz);
+  const from = [p.x - (dx / n) * back - (dz / n) * side, p.y + height, p.z - (dz / n) * back + (dx / n) * side];
+  return { from, look: toward, fov };
+}
+
 /** stage: panggung yang adegannya sudah dimuat · io: { cut(shot), say(who, text), sound(name), page(data, seconds) } */
 export function runStep(step, stage, io, hold, line) {
   const a = step.actor ? stage.actors[step.actor] : null;
   const shot = step.shot;
   // hold = lama shot ini bertahan, supaya gerak from -> to selesai tepat saat cut berikutnya
-  if (shot) io.cut(shot.face ? withFill(stage, faceShot(stage, shot)) : shot.front ? withFill(stage, frontShot(stage, shot)) : shot.follow ? withFill(stage, followShot(stage, shot)) : shot, hold);
+  if (shot) io.cut(shot.shoulder ? withFill(stage, shoulderShot(stage, shot)) : shot.face ? withFill(stage, faceShot(stage, shot)) : shot.front ? withFill(stage, frontShot(stage, shot)) : shot.follow ? withFill(stage, followShot(stage, shot)) : shot, hold);
   if (step.face) {
     const [from, to] = step.face.map((n) => stage.actors[n]), p = from.ch.object.position, q = to.ch.object.position;
     from.look(q.clone().setY(q.y + 1.6)); from.heading = Math.atan2(q.x - p.x, q.z - p.z);

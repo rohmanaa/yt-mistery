@@ -16,7 +16,8 @@ const beats = [
   cut(12.8, [1.35, 2.55, -12.8], [0.45, 1.8, -27], 34, { to: [1.1, 2.3, -16], fovTo: 29, dof: true, focus: [[-0.5, 2, -16], END] }),
   { at: 14.2, actor: L, set: 'idle' }, gaze(14.3, L), mood(14.5, L, 'curiga'), // Lina merasakannya lebih dulu
   { at: 14.8, shot: { face: L, turn: 0.35, distance: 2.3, rise: 0.05, fov: 40, toward: [END[0], END[2]] } }, mood(15.2, L, 'takut'),
-  cut(15.8, [0.8, 2.2, -16.4], [0.6, 1.8, -27], 32, { to: [0.8, 2.15, -17.6] }), // POV Lina: maju sedikit, sosoknya tetap samar
+  // POV Lina dari balik bahunya: Ari ikut terlihat, sosok di ujung lorong
+  { at: 15.8, shot: { shoulder: L, toward: [0.4, 1.45, END[2]], back: 1.35, side: -0.55, height: 1.95, fov: 46 } },
   world(17.5, 'watcherHide'), // hilang saat kamera sedang di wajah Lina
   gaze(20.6, A), mood(20.8, A, 'penasaran'),
   cut(20.9, [0.6, 2.5, -16.5], [0.5, 1.7, -27], 34, { to: [0.6, 2.35, -17.8] }), // Ari mengikuti arah pandang: lorong kosong
