@@ -7,13 +7,14 @@ const { playEvent } = await import('../../src/systems/StoryDirector.js');
 const { Stage } = await import('../../src/app/Stage.js');
 const { Timeline } = await import('../../src/systems/TimelineController.js');
 const DT = 1 / 30;
+import { ENTER } from '../../src/episodes/episode-01-hotel/scripts/doorEntry.js';
 const event = episode.timeline.find((e) => e.id === 'EV-05');
 
 test('EV-05: durasi dan dialog tidak berubah', () => {
-  assert.equal(event.duration, 122.5);
+  assert.equal(event.duration, 122.5 + ENTER); // +adegan masuk kamar
   const says = event.steps.filter((s) => s.say);
   assert.equal(says.length, 17);
-  assert.equal(says[0].at, 10);
+  assert.equal(says[0].at, 10 + ENTER);
   assert.equal(says.at(-1).say[1], 'Mungkin. Aku ikut.');
 });
 
@@ -49,9 +50,9 @@ test('EV-05: saat indra keenam memperingatkan (21,5-23,8 dtk), pandangan Lina te
   playEvent(event, { stage, timeline, io: { say: () => {}, sound: () => {}, cut: () => {} } });
   const lina = stage.actors.lina;
   let worst = 0;
-  for (let t = DT; t < 23.8; t += DT) {
+  for (let t = DT; t < 23.8 + ENTER; t += DT) {
     timeline.update(DT); stage.update(DT, t);
-    if (t < 21.8) continue;
+    if (t < 21.8 + ENTER) continue;
     lina.ch.object.updateMatrixWorld(true);
     const head = lina.ch.head, a = head.localToWorld(new THREE.Vector3(0, 1.3, 0)), f = head.localToWorld(new THREE.Vector3(0, 1.3, 1)).sub(a), p = lina.ch.object.position;
     const d = Math.atan2(f.x, f.z) - Math.atan2(-3.9 - p.x, -1.6 - p.z);

@@ -7,10 +7,11 @@ const { playEvent } = await import('../../src/systems/StoryDirector.js');
 const { Stage } = await import('../../src/app/Stage.js');
 const { Timeline } = await import('../../src/systems/TimelineController.js');
 const DT = 1 / 30;
+import { EXIT } from '../../src/episodes/episode-01-hotel/scripts/doorEntry.js';
 const event = episode.timeline.find((e) => e.id === 'EV-04');
 
 test('EV-04: durasi dan dialog tidak berubah', () => {
-  assert.equal(event.duration, 51.5);
+  assert.equal(event.duration, 51.5 + EXIT); // +berjalan ke pintu 307
   assert.deepEqual(event.steps.filter((s) => s.say).map((s) => s.say[1]), ['Lukisan itu sudah kita lewati.', 'Tunggu.', 'Ada apa?',
     'Udaranya berubah. Seperti ada yang menahan napas.', 'Aku senteri ujungnya.', 'Cuma lorong. Tapi panjangnya tidak cocok dengan denah.', 'Kamar 307 ada di sini. Tetap di belakangku.']);
 });

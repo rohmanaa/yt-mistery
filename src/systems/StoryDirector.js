@@ -1,7 +1,7 @@
 import { Raycaster, Vector3 } from 'three';
 // Penerjemah data kejadian menjadi cue untuk Timeline Controller. Tidak mengenal episode tertentu.
 import { setExpression } from '../characters/shared/CharacterBuilder.js';
-export const OPS = ['press', 'card', 'shot', 'say', 'walk', 'set', 'look', 'pick', 'tryDoor', 'visible', 'sense', 'otherPresence', 'world', 'sound', 'face', 'mood', 'book', 'page', 'music', 'sfx'];
+export const OPS = ['press', 'card', 'shot', 'say', 'walk', 'set', 'look', 'pick', 'tryDoor', 'visible', 'sense', 'otherPresence', 'world', 'sound', 'face', 'mood', 'book', 'page', 'music', 'sfx', 'place'];
 
 /** Isian wajah per adegan: look.faceFill = [warna, intensitas]; bawaannya hangat dan halus. */
 const withFill = (stage, shot) => ({ ...shot, fill: stage.world.look?.faceFill ?? [0xffe2c4, 0.45] });
@@ -96,6 +96,8 @@ export function runStep(step, stage, io, hold, line) {
   if (step.mood) setExpression(stage.actors[step.mood[0]].ch, step.mood[1]);
   if (step.say) io.say(...step.say, line);
   if (step.page) io.page?.(step.page, step.for);
+  // penempatan hanya untuk tokoh yang masih di luar pandangan (di balik pintu tertutup)
+  if (step.place) a.ch.object.position.set(step.place[0], 0, step.place[1]);
   if (step.walk) a.walkTo(...step.walk);
   if (step.set) a.set(step.set);
   if (step.look) {
