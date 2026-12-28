@@ -2,11 +2,14 @@ import * as THREE from 'three';
 import { rng, unitBox } from '../../../core/AssetManager.js';
 
 /** Hujan dengan InstancedMesh. */
-export function addRain(group, count, w, h, d, zOffset) {
+/** keepOut(x, z): daerah tanpa tetes (mis. tepat di depan kamera). */
+export function addRain(group, count, w, h, d, zOffset, ...rest) {
+  const keepOut = rest.find((a) => typeof a === 'function');
   const material = new THREE.MeshBasicMaterial({ color: 0x8fb4ee, transparent: true, opacity: 0.35, depthWrite: false });
   material.userData.owned = true;
   const rain = new THREE.InstancedMesh(unitBox, material, count);
   const rand = rng(99), drops = Array.from({ length: count }, () => [(rand() - 0.5) * w, rand() * h, (rand() - 0.5) * d + zOffset]);
+  if (keepOut) for (const p of drops) if (keepOut(p[0], p[2])) p[0] += 4.5;
   const m = new THREE.Matrix4();
   rain.frustumCulled = false;
   group.add(rain);

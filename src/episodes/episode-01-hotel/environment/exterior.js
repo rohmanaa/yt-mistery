@@ -46,7 +46,7 @@ export function buildExterior({ quality }) {
   lobby.group.name = 'lobi-di-dalam';
   group.add(placeAt(lobby.group, LOBBY_PLAN));
   // jendela lantai tiga di sayap kanan bagian tengah: sosok yang dilihat Lina
-  const figure = createSilhouette({ scale: 0.62, backlight: { color: 0xffc978, w: 1.86, h: 1.86 } });
+  const figure = createSilhouette({ scale: 0.72, bust: true, backlight: { color: 0xffc978, w: 1.86, h: 1.86 } });
   figure.position.set(9, 13.4, front + 0.4);
   group.add(figure);
 

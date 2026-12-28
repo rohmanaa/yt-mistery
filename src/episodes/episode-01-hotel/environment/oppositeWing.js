@@ -25,7 +25,7 @@ export function createOppositeWing(parent) {
     room.name = 'kamar-seberang';
     const pane = box(1.66, 1.96, 0.04, owned(i === LIT.length - 1 ? 0x8a1a14 : 0x9a6a2c), x, y, WING_Z + 0.09);
     pane.castShadow = false;
-    const figure = createSilhouette({ scale: 0.6 });
+    const figure = createSilhouette({ scale: 0.72, bust: true });
     figure.position.set(x, y - 0.98, WING_Z + 0.3);
     figure.visible = true;
     room.add(pane, figure);
