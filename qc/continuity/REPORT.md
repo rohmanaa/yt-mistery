@@ -30,7 +30,7 @@ Durasi: EV-01 +16 dtk, EV-02 +8 dtk. Cerita dan dialog tidak berubah. Close-up d
 - Kartu tetap dipasang pada Ari di EV-03 dan EV-04 (belum dicek secara visual di dua event itu).
 - Debu: 240 partikel, sebagian di sekitar bel, dengan insert saat Ari membicarakannya (EV-02_debu.jpg).
 - Framing: shot masuk lobi dan penutup EV-01 dimundurkan.
-- EV-02 +18 dtk, total episode sekitar 10:27.
+- EV-02 +18 dtk, total episode 10:18.
 
 ## Belum diverifikasi
 - GIF belum ditonton pada kecepatan normal; suara belum didengar; mode kualitas rendah dan HP belum diuji.
