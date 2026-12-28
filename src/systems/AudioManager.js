@@ -167,9 +167,9 @@ export class AudioManager {
     o.connect(g).connect(c.destination); o.start(t); o.stop(t + len + 0.02);
   }
   liftButton() { this.tone('square', 880, 0, 0.09, 0.08); }
-  liftMotor() { this.tone('sawtooth', 62, 0, 5.8, 0.06, 74); this.tone('sine', 124, 0, 5.8, 0.05, 148); this.tone('sine', 196, 0.5, 5, 0.018, 185); }
+  liftMotor() { if (this.sfx('lift-motor', 0.5)) return; this.tone('sawtooth', 62, 0, 5.8, 0.06, 74); this.tone('sine', 124, 0, 5.8, 0.05, 148); this.tone('sine', 196, 0.5, 5, 0.018, 185); }
   liftDoor() { this.tone('sawtooth', 190, 0, 1.3, 0.035, 120); this.tone('sine', 70, 1.2, 0.18, 0.14); }
-  liftDing() { this.tone('sine', 1318, 0, 0.9, 0.14); this.tone('sine', 1760, 0.18, 0.9, 0.09); }
+  liftDing() { if (this.sfx('lift-ding', 0.45)) return; this.tone('sine', 1318, 0, 0.9, 0.14); this.tone('sine', 1760, 0.18, 0.9, 0.09); }
   knock(listener, from = KNOCK_SOURCE) {
     if (!this.on || !this.ctx) return;
     const c = this.ctx, { gain: near, pan } = placeSound(listener, from);
