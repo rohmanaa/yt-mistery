@@ -1,2 +1,6 @@
 page.html
 node_modules
+
+# hasil produksi (besar, tidak masuk Git)
+output/
+package-lock.json

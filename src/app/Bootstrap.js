@@ -20,16 +20,16 @@ const audio = new AudioManager({
 });
 const app = createApp({ engine, stage, director, timeline, audio });
 
+// ?render: produksi offline. Tidak ada loop waktu nyata; production/ memajukan bingkai satu per satu.
+const offline = new URLSearchParams(location.search).has('render');
+
 let last = performance.now(), clock = 0;
-function frame(now) {
-  requestAnimationFrame(frame);
-  if (now - last < 1000 / CONFIG.fps - 2) return;
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
+/** Satu bingkai tanpa menggambar. step = false bila pemutar cerita sudah dimajukan lewat tick(). */
+function advance(dt, step = true) {
   if (!stage.world) return;
   const lead = stage.actors.lina;
-  if (app.player.playing) app.player.update(dt); // cerita: langkah tetap, jam dari timeline
-  else {
+  if (app.player.playing) { if (step) app.player.update(dt); } // cerita: langkah tetap, jam dari timeline
+  else if (step) {
     clock += dt;
     timeline.update(lead.paused ? 0 : dt * lead.speedScale);
     stage.update(dt, clock);
@@ -41,9 +41,17 @@ function frame(now) {
   audio.mix(held ? 0 : dt);
   audio.sense(held ? 0 : stage.sense.strength);
   audio.footsteps(dt, !held && Object.values(stage.actors).some((a) => a.loco.speed > 0.2));
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (now - last < 1000 / CONFIG.fps - 2) return;
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (!stage.world) return;
+  advance(dt);
   engine.render();
   $('#status').textContent = `${SCENES[stage.id].label} · ${SHOT_LABELS[app.shotName] ?? app.shotName}`;
 }
 app.load(CONFIG.startScene);
-requestAnimationFrame(frame);
-window.studio = { load: app.load, story: app.story, player: app.player, cut: app.cut, manager: stage, engine };
+if (!offline) requestAnimationFrame(frame);
+window.studio = { load: app.load, story: app.story, player: app.player, cut: app.cut, manager: stage, engine, audio, advance, episode };

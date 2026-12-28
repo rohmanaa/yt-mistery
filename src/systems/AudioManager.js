@@ -14,7 +14,7 @@ export function placeSound(camera, from) {
 }
 
 export class AudioManager {
-  constructor({ rain = {}, files = {}, ambience = {}, voice = {}, sense = {}, music = {}, beds = {} } = {}) { this.tracks = music; this.beds = beds; this.faders = new Map(); this.song = [null, 0]; this.room = 1; this.ducked = 0; this.ambience = ambience; this.voices = voice; this.senseOn = { tone: true, whisper: true, low: true, ...sense }; this.rain = rain; this.files = { ...AUDIO_FILES, ...files }; this.on = false; this.players = {}; this.step = 0; }
+  constructor({ rain = {}, files = {}, ambience = {}, voice = {}, sense = {}, music = {}, beds = {}, mixing = {} } = {}) { this.mixing = { duck: 0.55, attack: 0.45, release: 0.45, ...mixing }; this.tracks = music; this.beds = beds; this.faders = new Map(); this.song = [null, 0]; this.room = 1; this.ducked = 0; this.ambience = ambience; this.voices = voice; this.senseOn = { tone: true, whisper: true, low: true, ...sense }; this.rain = rain; this.files = { ...AUDIO_FILES, ...files }; this.on = false; this.players = {}; this.step = 0; }
   toggle() {
     this.on = !this.on;
     if (!this.ctx) {
@@ -121,8 +121,9 @@ export class AudioManager {
   mix(dt) {
     this.ducked = Math.max(0, this.ducked - dt);
     for (const [p, f] of this.faders) {
-      const to = this.on ? f.to * (f.kind === 'bed' ? this.room : this.ducked > 0 ? 0.55 : 1) : 0;
-      p.volume = Math.min(1, Math.max(0, p.volume + Math.sign(to - p.volume) * Math.min(Math.abs(to - p.volume), dt * 0.45)));
+      const to = this.on ? f.to * (f.kind === 'bed' ? this.room : this.ducked > 0 ? this.mixing.duck : 1) : 0;
+      const rate = to < p.volume ? this.mixing.attack : this.mixing.release; // volume per detik
+      p.volume = Math.min(1, Math.max(0, p.volume + Math.sign(to - p.volume) * Math.min(Math.abs(to - p.volume), dt * rate)));
       if (to === 0 && p.volume === 0 && !p.paused) p.pause();
     }
     for (const [key, p] of Object.entries(this.players)) {

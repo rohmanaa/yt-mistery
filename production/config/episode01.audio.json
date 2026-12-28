@@ -1,0 +1,6 @@
+{
+  "sampleRate": 48000,
+  "mixing": { "duck": 0.45, "attack": 0.9, "release": 0.3 },
+  "master": { "loudness": -16, "truePeak": -1.5, "range": 11 },
+  "note": "Waktu dan volume tiap cue musik/SFX/ambience: src/episodes/episode-01-hotel/audio/cues.js. Voice otomatis dipakai bila ada file di audio/voice/ (lihat DAFTAR-VOICE.md), lalu npm run audio."
+}
