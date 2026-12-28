@@ -180,14 +180,19 @@ export class AnimationController {
   walkTo(x, z, action = 'jalan') { this.commands++; this.cancel(); this.action = action; this.loco.go(GAIT[action] ?? 'walk', { x, z }); this.play(action === 'lari' ? 'Running' : 'Walking', {}, { force: true }); }
 
   /** Tekan tombol dengan tangan kiri (IK), lalu turunkan lagi. */
-  press(point) { this.pressing = { point: this.ch.object.position.clone().set(...point), t: 0 }; }
+  press([x, y, z, hold = 1.1]) { this.pressing = { point: this.ch.object.position.clone().set(x, y, z), t: 0, hold }; }
   /** Kartu kunci 307 di tangan kiri. */
   holdCard() {
     const hand = this.ch.rig.LeftHand;
     if (hand.getObjectByName('Card307')) return;
-    const card = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.62, 0.42), new THREE.MeshStandardMaterial({ color: 0xd9b25a, emissive: 0x3a2a08 }));
-    card.name = 'Card307'; card.position.set(0, -0.4, 0.25); hand.add(card);
+    // ukuran lokal; tokoh diskalakan 0,25, jadi di dunia sekitar 22 x 15 cm agar terbaca di kamera
+    const card = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.62, 0.9), new THREE.MeshStandardMaterial({ color: 0xf2ead2, emissive: 0x6a6248 }));
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.9), new THREE.MeshStandardMaterial({ color: 0xb3121d, emissive: 0x4a0508 }));
+    stripe.position.y = 0.12; card.add(stripe);
+    card.name = 'Card307'; card.position.set(0, -0.52, 0.42); hand.add(card);
   }
+
+  dropCard() { const card = this.ch.rig.LeftHand.getObjectByName('Card307'); card?.removeFromParent(); }
 
   update(rawDt) {
     const dt = this.paused ? 0 : Math.min(0.1, rawDt * this.speedScale);
@@ -295,8 +300,8 @@ function pressLayer(a, pose, dt) {
   const p = a.pressing, rig = a.ch.rig;
   p.t += dt;
   const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
-  const w = ease(p.t / 0.5) * (1 - ease((p.t - 1.1) / 0.5));
+  const w = ease(p.t / 0.5) * (1 - ease((p.t - p.hold) / 0.5));
   const target = rig.LeftShoulder.worldToLocal(p.point.clone()).sub(rig.LeftUpperArm.position);
   reachArm(pose, 'Left', target, w);
-  if (p.t > 1.6) a.pressing = null;
+  if (p.t > p.hold + 0.5) a.pressing = null;
 }

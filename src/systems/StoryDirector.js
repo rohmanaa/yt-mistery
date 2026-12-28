@@ -107,7 +107,7 @@ export function runStep(step, stage, io, hold, line) {
   }
   if (step.pick) a.pickUp(stage.world.item);
   if (step.press) a.press(step.press);
-  if (step.card) a.holdCard();
+  if (step.card !== undefined) step.card ? a.holdCard() : a.dropCard();
   if (step.tryDoor) a.tryDoor(stage.world.doors[0]);
   if (step.visible) stage.actors[step.visible[0]].ch.object.visible = step.visible[1];
   if (step.sense) stage.sense.configure(step.sense, step.patch);

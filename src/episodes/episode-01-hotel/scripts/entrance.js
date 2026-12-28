@@ -5,8 +5,9 @@ const cut = (at, from, look, fov) => ({ at, shot: { from, look, fov } });
 
 export function directEntrance(e) {
   const t = e.duration;
+  const last = e.steps.filter((s) => s.shot?.front).sort((a, b) => b.at - a.at)[0]; // close-up penutup -> dua tokoh
   // beri ruang pada shot dialog: di teras, close-up memotong kepala dan tangan
-  const roomy = e.steps.map((s) => (s.shot?.front ? { ...s, shot: { ...s.shot, distance: Math.max(3.6, s.shot.distance) } } : s));
+  const roomy = e.steps.map((s) => (s === last ? { ...s, shot: { from: [3.8, 3, 25.2], look: [0.1, 1.7, 21.2], fov: 40 } } : s.shot?.front ? { ...s, shot: { ...s.shot, distance: Math.max(3.6, s.shot.distance) } } : s));
   return { ...e, duration: t + 16, steps: [...roomy,
     cut(t, [5.5, 3.8, 29], [0, 2.3, 17.5], 40),
     walk(t + 0.2, A, 0.75, 16.95), walk(t + 0.8, L, -1.1, 19.2),
@@ -23,7 +24,7 @@ export function directEntrance(e) {
 export function directArrival(e) {
   const lead = 8;
   return { ...e, duration: e.duration + lead, steps: [
-    cut(0, [-1.4, 3, 4.4], [0.1, 1.5, 11.5], 46),
+    cut(0, [-2.6, 3.3, -0.8], [0.1, 1.5, 9.5], 44),
     { at: 0.2, world: 'doorOpen', sfx: ['door-creak', 0.5] },
     walk(0.8, A, -1, 2), walk(2.2, L, 1.2, 3),
     { at: 6.6, world: 'doorClose', sfx: ['door-handle', 0.6] },

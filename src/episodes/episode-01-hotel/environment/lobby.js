@@ -1,4 +1,5 @@
-import { Builder, textSign } from '../../../core/AssetManager.js';
+import * as THREE from 'three';
+import { Builder, textSign, unitBox, rng } from '../../../core/AssetManager.js';
 import { createSwingDoors } from './swingDoors.js';
 import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createVoxelWall as wall } from '../../../components/environment/builders.js';
 import { createVoxelProp as prop, createTrolley, createHotelBook, createAccessCard } from '../props/hotelProps.js';
@@ -50,10 +51,25 @@ export function buildLobby() {
   const group = b.build(), ceiling = top.build();
   group.add(ceiling);
   group.add(...doors.meshes);
+  // debu halus: kubus voxel kecil melayang pelan; posisinya hanya bergantung pada waktu event
+  const dustMat = new THREE.MeshBasicMaterial({ color: 0xd9a96a, transparent: true, opacity: 0.38, depthWrite: false });
+  dustMat.userData.owned = true;
+  const DUST = 240, dust = new THREE.InstancedMesh(unitBox, dustMat, DUST), rand = rng(51), m = new THREE.Matrix4();
+  // sepertiga terkumpul di berkas cahaya sekitar bel, tempat Ari membicarakannya
+  const motes = Array.from({ length: DUST }, (_, i) => (i % 3 === 0
+    ? [0.4 + rand() * 2.2, 1.5 + rand() * 1.1, -7.8 + rand() * 1.9, rand() * 6.28, 0.0035 + rand() * 0.0045]
+    : [(rand() - 0.5) * 11, 0.8 + rand() * 3, -9 + rand() * 13, rand() * 6.28, 0.008 + rand() * 0.01]));
+  dust.frustumCulled = false; dust.name = 'debu';
+  const drift = (t) => {
+    motes.forEach(([x, y, z, p, k], i) => dust.setMatrixAt(i, m.makeScale(k, k, k).setPosition(x + Math.sin(t * 0.21 + p) * 0.22, y + Math.sin(t * 0.13 + p * 2) * 0.28, z + Math.cos(t * 0.17 + p) * 0.3)));
+    dust.instanceMatrix.needsUpdate = true;
+  };
+  drift(0);
+  group.add(dust);
   return {
     group, ceiling,
     story: { doorOpen: doors.open, doorClose: doors.close }, doors: [],
-    update: (dt, t) => { doors.update(dt); main.intensity = 38 * (Math.sin(t * 0.7) > 0.97 ? 0.55 + 0.45 * Math.sin(t * 40) : 1); },
+    update: (dt, t) => { doors.update(dt); drift(t); main.intensity = 38 * (Math.sin(t * 0.7) > 0.97 ? 0.55 + 0.45 * Math.sin(t * 40) : 1); },
     look: { faceFill: [0xffe6cc, 0.6], bg: 0x07060a, fog: [0x1a100a, 0.012], hemi: [0xffd9ae, 0x1a1420, 0.85], sun: [0x8fa8e8, 0.7, [-20, 14, 6]], exposure: 1.1, bloom: 0.45 },
     spawn: { ari: [-0.6, 0, 13.2, Math.PI], lina: [0.6, 0, 14.4, Math.PI], attendant: [0, 0, -9.2, 0] },
     shots: {

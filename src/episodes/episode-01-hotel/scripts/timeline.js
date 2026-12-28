@@ -9,6 +9,7 @@ import { bridge } from './bridges.js';
 import { expand } from './expansion.js';
 import { directRoom307 } from './room307Lina.js';
 import { directHallway } from './hallwayWatcher.js';
+import { directKeyHandoff, keepCard } from './keyHandoff.js';
 import { withAudio } from '../audio/cues.js';
 const say = (at, who, text) => ({ at, say: [who, text] });
 const walk = (at, actor, x, z, gait = 'jalan') => ({ at, actor, walk: [x, z, gait] });
@@ -67,4 +68,5 @@ const base = [
 const directed = base.map(expand).map((e) => (e.id === 'EV-01' ? directEntrance(e) : e.id === 'EV-02' ? directArrival(e) : e.id === 'EV-04' ? directHallway(e) : e.id === 'EV-05' ? directRoom307(e) : e.id === 'EV-09' ? directEnding(e) : e.id === 'EV-03' ? directLift(e) : e)).map(bridge);
 // Petugas hanya hadir di lobi.
 export const timeline = directed.map((e) => (e.scene === 'lobby' ? e : { ...e, steps: [{ at: 0, visible: ['attendant', false] }, ...e.steps] })).map(withAudio)
-  .map((e) => (e.id === 'EV-04' ? directLeaveCorridor(e) : e.id === 'EV-05' ? directEnterRoom(e) : e));
+  .map((e) => (e.id === 'EV-04' ? directLeaveCorridor(e) : e.id === 'EV-05' ? directEnterRoom(e) : e))
+  .map((e) => (e.id === 'EV-02' ? directKeyHandoff(e) : e.id === 'EV-03' || e.id === 'EV-04' ? keepCard(e) : e));

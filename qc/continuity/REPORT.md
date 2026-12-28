@@ -24,9 +24,17 @@ environment/swingDoors.js (baru), exterior.js (ceruk, pintu bergerak, tinggi pij
 scripts/entrance.js (baru), scripts/timeline.js, audio/cues.js (cue EV-02 digeser 8 dtk), app/Stage.js (tinggi pijakan).
 Durasi: EV-01 +16 dtk, EV-02 +8 dtk. Cerita dan dialog tidak berubah. Close-up dialog EV-01 dimundurkan.
 
+## 4. EV-02: penyerahan kartu 307 dan debu lobi: PASS berdasarkan frame
+- Attendant memutar ke ujung kiri meja (meja 1,43 lebih tinggi daripada bahu tokoh 1,3, serah terima lewat atas meja mustahil).
+- Frame: kartu di tangan Attendant, lalu di tangan Ari (EV-02_kunci.jpg). Kedua tangan tidak bersentuhan; kartu berpindah melewati celah kecil.
+- Kartu tetap dipasang pada Ari di EV-03 dan EV-04 (belum dicek secara visual di dua event itu).
+- Debu: 240 partikel, sebagian di sekitar bel, dengan insert saat Ari membicarakannya (EV-02_debu.jpg).
+- Framing: shot masuk lobi dan penutup EV-01 dimundurkan.
+- EV-02 +18 dtk, total episode sekitar 10:27.
+
 ## Belum diverifikasi
 - GIF belum ditonton pada kecepatan normal; suara belum didengar; mode kualitas rendah dan HP belum diuji.
 - Tangan Ari di depan wajah saat dialog "Mungkin tirai" (pose lama) masih ada.
 
 ## Belum dikerjakan
-EV-02 kunci dan debu; EV-05→06→07; EV-07→08; cek EV-08→09; playback penuh.
+EV-05→06→07; EV-07→08; cek EV-08→09; playback penuh.
