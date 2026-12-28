@@ -32,9 +32,13 @@ Durasi: EV-01 +16 dtk, EV-02 +8 dtk. Cerita dan dialog tidak berubah. Close-up d
 - Framing: shot masuk lobi dan penutup EV-01 dimundurkan.
 - EV-02 +18 dtk, total episode 10:18.
 
+## 5. EV-07 → EV-08 (menuju pintu putih): PASS berdasarkan frame
+- Sebelum: menjauh dari 404, Lina menoleh ke cahaya. Saat: keduanya berbalik dan berjalan menyusuri lorong. Setelah: EV-08 dibuka dengan keduanya masih berjalan ke pintu. Pintu 404 tetap tertutup.
+- Gambar: EV-07_EV-08.jpg (uji 480p, hanya EV-07 dan EV-08). EV-07 +12,5 dtk.
+
 ## Belum diverifikasi
 - GIF belum ditonton pada kecepatan normal; suara belum didengar; mode kualitas rendah dan HP belum diuji.
 - Tangan Ari di depan wajah saat dialog "Mungkin tirai" (pose lama) masih ada.
 
 ## Belum dikerjakan
-EV-05→06→07; EV-07→08; cek EV-08→09; playback penuh.
+EV-05→06→07 (perjalanan lift); cek EV-08→09; playback penuh.
