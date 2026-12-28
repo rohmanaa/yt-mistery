@@ -10,7 +10,7 @@ const owned = (m) => { m.userData.owned = true; return m; };
 
 export function buildLift() {
   // satu set menerus: lobi/ruang lift (z > -5), kabin (z -5.3..-8.8), lalu koridor lantai 3 menggantikan lobi saat pintu tertutup
-  const f = new Builder(), b = new Builder(), c = new Builder(), k = new Builder(), top = new Builder();
+  const f = new Builder(), b = new Builder(), c = new Builder(), top = new Builder();
   for (const s of [-1, 1]) f.box('metal', 0.35, 4.3, 0.6, s * 2.25, 2.15, -4.9).box('wallpaper', 5.9, 6, 0.5, s * 5.05, 3, -5);
   f.box('wallpaper', 4.2, 1.7, 0.5, 0, 5.15, -5).box('metal', 4.85, 0.35, 0.6, 0, 4.45, -4.9).box('black', 1.1, 0.8, 0.2, 0, 5.15, -4.7);
   b.box('tile', 16.4, 0.4, 18.4, 0, -0.2, 4.2).box('carpet', 3, 0.05, 17, 0, 0.025, 4.2).box('wallpaper', 16.4, 6, 0.5, 0, 3, 13.4);
@@ -30,16 +30,12 @@ export function buildLift() {
   c.box('metal', 0.1, 1.3, 0.7, 2.56, 1.6, -5.9);
   createVoxelLamp(c, 'ceiling', 0, 4.4, -7, { intensity: 11, distance: 7 });
 
-  k.box('floorWood', 5.4, 0.4, 19, 0, -0.2, 4.5).box('carpet', 2.6, 0.05, 19, 0, 0.025, 4.5).box('black', 5.4, 6, 0.3, 0, 3, 14);
-  for (const s of [-1, 1]) k.box('wallpaper', 0.4, 6, 19, s * 2.9, 3, 4.5);
-  [[-1, 0, 305], [1, 3, 306], [-1, 7, 307], [1, 10, 308]].forEach(([s, z, n]) => {
-    k.box('woodDark', 0.15, 3.4, 1.6, s * 2.65, 1.7, z);
-    const tag = textSign([String(n)], 0.7, 0.35); tag.position.set(s * 2.54, 3.7, z); tag.rotation.y = -s * Math.PI / 2; k.add(tag);
-  });
-  for (const z of [0, 7]) createVoxelLamp(k, 'ceiling', 0, 5.9, z, { intensity: 9, distance: 9 });
-
-  const group = f.build(), hall = b.build(), cabin = c.build(), corridor = k.build(), ceiling = top.build();
-  hall.add(ceiling); corridor.visible = false; group.add(hall, cabin, corridor);
+  const group = f.build(), hall = b.build(), cabin = c.build(), ceiling = top.build();
+  hall.add(ceiling); // koridor lantai 3 = modul yang sama dengan EV-04, diputar: ujung z=+4 koridor bertemu pintu lift di z=-5
+  const corridor = new THREE.Group();
+  for (let i = 0; i < 3; i++) corridor.add(corridorModule(i, { lamps: i < 2 }).group);
+  corridor.rotation.y = Math.PI; corridor.position.z = -1;
+  corridor.visible = false; group.add(hall, cabin, corridor);
 
   // indikator luar (menghadap lobi) dan dalam (menghadap kabin)
   const digits = [[-4.55, 0, 5.15], [-5.42, Math.PI, 4.1]].flatMap(([z, ry, y]) => [1, 2, 3].map((n) => {

@@ -8,7 +8,7 @@ export function directLift(e) {
   const said = e.steps.filter((s) => s.say).map((s) => s.say);
   const say = (at, i) => ({ at, say: said[i] });
   const inOut = [[-0.3, 2.5, -8.6], [0.2, 1.4, -2], 62];
-  return { ...e, duration: 52, steps: [
+  return { ...e, duration: 54.5, steps: [
     { at: 0, visible: ['attendant', false] }, { at: 0, actor: A, card: true },
     cut(0, [0, 3.8, 13], [0, 0.9, -1], 48, [0, 3.2, 5.5]),
     walk(0.3, A, 2.95, -4.15), walk(0.8, L, 0.6, -2.4),
@@ -25,7 +25,7 @@ export function directLift(e) {
     world(36, 'liftRide', 'liftMotor'), cut(36, [0, 2.3, -5.35], [0.4, 1.6, -7], 66), say(37, 3),
     cut(40, [-0.4, 2.2, -8.4], [0, 4, -5.3], 45),
     world(43, 'liftFloor3', 'liftDing'), cut(43.6, ...inOut), world(44, 'liftOpen'),
-    walk(45.4, A, 0.5, -4), walk(46.4, L, -0.2, -4.6), walk(47, A, 0.4, 3.5), walk(48.4, L, -0.4, 2),
+    walk(45.4, A, 0.5, -4), walk(46.4, L, -0.2, -4.6), walk(47, A, 0.5, 2), walk(48.4, L, -0.6, 0.8), // = posisi awal EV-04 di koordinat koridor
     cut(48, [1.2, 2.6, -5.6], [0, 1.5, 4], 56),
   ] };
 }

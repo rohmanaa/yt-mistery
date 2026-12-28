@@ -15,6 +15,10 @@
 - Berkas: environment/roomDoor.js, corridor.js, rooms.js, scripts/doorEntry.js. Durasi EV-04 +15 dtk, EV-05 +9 dtk.
 - Total episode 9:58, batas tes 10:00.
 
+## 3. EV-03 → EV-04 (koridor): PASS berdasarkan frame
+- Koridor setelah lift kini memakai corridorModule yang sama (301, 302, ...); pintu lift dipasang di ujung koridor EV-04.
+- EV-03 berakhir di posisi awal EV-04 (diuji). EV-03 +2,5 dtk. Batas tes durasi dinaikkan ke 11 menit (disetujui).
+
 ## Perubahan
 environment/swingDoors.js (baru), exterior.js (ceruk, pintu bergerak, tinggi pijakan), lobby.js (dinding depan dilubangi),
 scripts/entrance.js (baru), scripts/timeline.js, audio/cues.js (cue EV-02 digeser 8 dtk), app/Stage.js (tinggi pijakan).
@@ -25,4 +29,4 @@ Durasi: EV-01 +16 dtk, EV-02 +8 dtk. Cerita dan dialog tidak berubah. Close-up d
 - Tangan Ari di depan wajah saat dialog "Mungkin tirai" (pose lama) masih ada.
 
 ## Belum dikerjakan
-EV-02 kunci dan debu; EV-03→04; EV-05→06→07; EV-07→08; cek EV-08→09; playback penuh.
+EV-02 kunci dan debu; EV-05→06→07; EV-07→08; cek EV-08→09; playback penuh.

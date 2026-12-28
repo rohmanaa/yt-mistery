@@ -29,3 +29,13 @@ test('EV-05 dibuka dengan keduanya datang dari balik pintu ke posisi awal adegan
   assert.ok(r.at('ari').distanceTo(new THREE.Vector3(1.1, 0, 1.4)) < 0.4, 'ari ' + r.at('ari').toArray());
   assert.ok(r.at('lina').distanceTo(new THREE.Vector3(-0.8, 0, 2)) < 0.4, 'lina ' + r.at('lina').toArray());
 });
+
+test('EV-03 berakhir di posisi awal EV-04 pada koridor yang sama', () => {
+  const a = run('EV-03');
+  a.step(a.e.duration);
+  const b = run('EV-04');
+  for (const n of ['ari', 'lina']) {
+    const p = a.at(n), q = b.at(n); // koridor di set lift diputar 180 derajat: x' = -x, z' = -z - 1
+    assert.ok(Math.hypot(-p.x - q.x, -p.z - 1 - q.z) < 0.3, `${n}: ${p.toArray()} vs ${q.toArray()}`);
+  }
+});

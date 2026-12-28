@@ -57,6 +57,11 @@ export function buildCorridor() {
   group.add(end);
   createInnerWall(group, 4.4, 4.5, 4);
   extend(10);
+  // pintu lift di ujung belakang: lorong ini sambungan langsung dari lift (EV-03)
+  const liftDoor = new Builder();
+  for (const s of [-1, 1]) liftDoor.box('metal', 1.05, 3.6, 0.12, s * 0.54, 1.8, 3.84).box('gold', 0.14, 3.8, 0.18, s * 1.16, 1.9, 3.84);
+  liftDoor.box('gold', 2.46, 0.16, 0.18, 0, 3.72, 3.84).box('black', 0.7, 0.45, 0.14, 0, 4.1, 3.84);
+  group.add(liftDoor.build());
   const door = createRoomDoor({ x: -2, z: -ROOM_307 * MODULE_LENGTH + 1, ry: Math.PI / 2, number: 307 });
   group.add(door.group);
   const watcher = createHallwayWatcher();
