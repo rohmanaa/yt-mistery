@@ -68,6 +68,10 @@ export const voice = {
   "ev08_06_lina": url("voice/ev08_06_lina.mp3"),
   "ev09_01_ari": url("voice/ev09_01_ari.mp3"),
   "ev09_02_lina": url("voice/ev09_02_lina.mp3"),
+  "sense_kamar-307_lina": url("voice/sense_kamar-307_lina.mp3"),
+  "sense_other_lina": url("voice/sense_other_lina.mp3"),
+  "sense_pintu-404-dekat_lina": url("voice/sense_pintu-404-dekat_lina.mp3"),
+  "sense_pintu-404-sentuh_lina": url("voice/sense_pintu-404-sentuh_lina.mp3"),
 };
 export const music = {
   "ending": url("music/ending.mp3"),
