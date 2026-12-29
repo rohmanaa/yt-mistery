@@ -7,11 +7,12 @@ const { playEvent } = await import('../../src/systems/StoryDirector.js');
 const { Stage } = await import('../../src/app/Stage.js');
 const { Timeline } = await import('../../src/systems/TimelineController.js');
 const DT = 1 / 30;
+import { LEAD } from '../../src/episodes/episode-01-hotel/scripts/corridorEntry.js';
 import { EXIT } from '../../src/episodes/episode-01-hotel/scripts/doorEntry.js';
 const event = episode.timeline.find((e) => e.id === 'EV-04');
 
 test('EV-04: durasi dan dialog tidak berubah', () => {
-  assert.equal(event.duration, 51.5 + EXIT); // +berjalan ke pintu 307
+  assert.equal(event.duration, 51.5 + EXIT + LEAD); // +keluar lift dan berjalan ke pintu 307
   assert.deepEqual(event.steps.filter((s) => s.say).map((s) => s.say[1]), ['Lukisan itu sudah kita lewati.', 'Tunggu.', 'Ada apa?',
     'Udaranya berubah. Seperti ada yang menahan napas.', 'Aku senteri ujungnya.', 'Cuma lorong. Tapi panjangnya tidak cocok dengan denah.', 'Kamar 307 ada di sini. Tetap di belakangku.']);
 });
@@ -28,8 +29,8 @@ test('Hallway Watcher: tampil singkat, Lina menoleh lebih dulu, hilang sebelum A
     timeline.update(DT); stage.update(DT, now);
     if (watcher.visible) { shown ??= now; assert.equal(hidden, null, 'tidak muncul lagi'); }
     else if (shown !== null) hidden ??= now;
-    if (now > 14 && facingEnd(lina)) linaLooks ??= now;
-    if (now > 14 && facingEnd(ari)) ariLooks ??= now;
+    if (now > 14 + LEAD && facingEnd(lina)) linaLooks ??= now;
+    if (now > 14 + LEAD && facingEnd(ari)) ariLooks ??= now;
   }
   assert.ok(hidden - shown > 3 && hidden - shown < 6, `tampil ${(hidden - shown).toFixed(1)} dtk`);
   assert.ok(linaLooks > shown && linaLooks < hidden, 'Lina melihat saat sosok masih ada');

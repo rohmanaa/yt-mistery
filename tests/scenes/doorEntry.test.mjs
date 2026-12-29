@@ -36,12 +36,19 @@ test('EV-05 dibuka dengan keduanya datang dari balik pintu ke posisi awal adegan
   assert.ok(r.at('lina').distanceTo(new THREE.Vector3(-0.8, 0, 2)) < 0.4, 'lina ' + r.at('lina').toArray());
 });
 
-test('EV-03 berakhir di posisi awal EV-04 pada koridor yang sama', () => {
-  const a = run('EV-03');
-  a.step(a.e.duration);
-  const b = run('EV-04');
-  for (const n of ['ari', 'lina']) {
-    const p = a.at(n), q = b.at(n); // koridor di set lift diputar 180 derajat: x' = -x, z' = -z - 1
-    assert.ok(Math.hypot(-p.x - q.x, -p.z - 1 - q.z) < 0.3, `${n}: ${p.toArray()} vs ${q.toArray()}`);
+test('EV-03 -> EV-04: keluar lift dan berjalan dalam satu adegan, tanpa berhenti sampai lukisan', () => {
+  const lift = episode.timeline.find((e) => e.id === 'EV-03');
+  assert.ok(!lift.steps.some((s) => s.world === 'liftOpen' && s.at > 40), 'pintu di lantai 3 baru terbuka di EV-04');
+  const r = run('EV-04');
+  r.step(0.1);
+  for (const n of ['ari', 'lina']) assert.ok(r.at(n).z > 4.2, n + ' mulai di dalam kabin');
+  let from = 0.1, last = { ari: r.at('ari').z, lina: r.at('lina').z };
+  for (let t = 3; t <= 16; t += 1) {
+    r.step(t, from); from = t;
+    for (const n of ['ari', 'lina']) {
+      if (t > 3) assert.ok(last[n] - r.at(n).z > 1, `${n} berhenti atau melompat di detik ${t}`);
+      assert.ok(t === 3 || last[n] - r.at(n).z < 1.6, `${n} melompat di detik ${t}`);
+      last[n] = r.at(n).z;
+    }
   }
 });

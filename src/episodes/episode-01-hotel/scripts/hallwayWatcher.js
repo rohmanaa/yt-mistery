@@ -9,8 +9,8 @@ const mood = (at, who, m) => ({ at, mood: [who, m] });
 const beats = [
   { at: 0, visible: ['attendant', false] }, // lorong harus kosong: petugas tidak boleh tertukar dengan sosok ini
   world(0, 'watcherHide'),
-  cut(9.7, [-0.5, 2.3, -9.2], [1.97, 2.4, -11], 34, { to: [0.15, 2.35, -9.9] }), // lukisan yang sama, lagi
-  { at: 12.4, actor: A, look: [1.97, 2.2, -11] }, // Ari masih menoleh ke lukisan selama sosok itu ada
+  cut(9.7, [-0.9, 2.3, -15.4], [1.97, 2.4, -19], 36, { to: [-0.3, 2.35, -16.6] }), // lukisan yang sama, lagi
+  { at: 12.4, actor: A, look: [1.97, 2.2, -19] }, // Ari masih menoleh ke lukisan selama sosok itu ada
   world(12.8, 'watcherShow'), // sosok diam di ujung: tanpa bunyi, tanpa penekanan
   // push-in melewati bahu Ari, fokus berpindah dari dia ke ujung lorong
   cut(12.8, [1.35, 2.55, -12.8], [0.45, 1.8, -27], 34, { to: [1.1, 2.3, -16], fovTo: 29, dof: true, focus: [[-0.5, 2, -16], END] }),

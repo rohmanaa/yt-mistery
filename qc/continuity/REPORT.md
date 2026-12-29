@@ -64,3 +64,10 @@ Durasi: EV-01 +16 dtk, EV-02 +8 dtk. Cerita dan dialog tidak berubah. Close-up d
 - Sekarang: dari luar terlihat lobi (karpet, meja, papan RESEPSIONIS); dari lobi terlihat teras malam dan hujan. Dinding depan lobi diberi jendela, lampu, dan lis.
 - PASS berdasarkan frame: EV-01_EV-02-pintu.jpg.
 - Revisi: isi lobi di balik pintu depan diganti lorong masuk panjang (environment/entryHall.js, dipakai kedua set) dengan pintu dalam tertutup. Resepsionis baru terlihat setelah masuk lobi. PASS berdasarkan frame.
+
+## EV-03 → EV-04 (menggantikan bagian sebelumnya): PASS berdasarkan frame
+- EV-03 berakhir di indikator 3; pintu lift terbuka di awal EV-04, pada geometri koridor itu sendiri (tanpa muat ulang saat berjalan).
+- Ari dan Lina berjalan 1,3 satuan/dtk tanpa berhenti dari kabin sampai dekat lukisan (diuji).
+- Lukisan yang sama (diperjelas) dilewati di z=-3, lalu terlihat lagi di z=-19 saat dialog. Ceiling Crawler terlihat di plafon di belakang mereka.
+- Belum: diputar pada kecepatan normal dengan audio; langkah kaki dan ambience belum diperiksa telinga.
+- Belum: penyerahan kartu dan debu (cabang lokal wip/ev02-kartu), EV-07→08, EV-08→09, full playback.
