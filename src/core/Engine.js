@@ -31,7 +31,7 @@ export class Engine {
   }
   resize() {
     const w = this.stage.clientWidth, h = Math.round(w * 9 / 16);
-    const ratio = this.quality === 'high' ? Math.min(2, devicePixelRatio) : 1;
+    const ratio = Math.min({ high: 2, medium: 1.25, low: 1 }[this.quality], Math.max(1, devicePixelRatio));
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(w, h, false);
     this.composer.setPixelRatio(ratio);

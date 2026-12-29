@@ -128,10 +128,10 @@ export function createApp({ engine, stage: manager, director, timeline, audio })
   $('#extend').onclick = () => manager.world.extend(4);
   $('#sound').onclick = () => { $('#sound').setAttribute('aria-pressed', audio.toggle()); };
   $('#quality').onclick = () => {
-    engine.quality = engine.quality === 'high' ? 'low' : 'high';
-    $('#quality').textContent = engine.quality === 'high' ? 'Kualitas: tinggi' : 'Kualitas: hemat';
-    engine.bloom.enabled = engine.quality === 'high';
-    engine.renderer.shadowMap.enabled = engine.quality === 'high';
+    engine.quality = { high: 'medium', medium: 'low', low: 'high' }[engine.quality];
+    $('#quality').textContent = `Kualitas: ${{ high: 'tinggi', medium: 'sedang', low: 'hemat' }[engine.quality]}`;
+    engine.bloom.enabled = engine.quality !== 'low';
+    engine.renderer.shadowMap.enabled = engine.quality !== 'low';
     engine.scene.traverse((o) => [o.material].flat().forEach((m) => m && (m.needsUpdate = true)));
     engine.resize(); load(manager.id);
   };

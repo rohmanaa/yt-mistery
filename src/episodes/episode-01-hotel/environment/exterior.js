@@ -67,9 +67,9 @@ export function buildExterior({ quality }) {
   group.add(moon);
   // teras beratap: tidak ada hujan maupun cipratan di bawahnya
   const porch = (x, z) => Math.abs(x) < 6.5 && z > 15 && z < 21;
-  const rain = addRain(group, quality === 'high' ? 2200 : 900, 90, 40, 70, 10, {
+  const rain = addRain(group, { high: 2200, medium: 1500, low: 900 }[quality] ?? 2200, 90, 40, 70, 10, {
     shelter: (x, z) => (porch(x, z) ? 8 : 0),
-    splash: { y: 0.045, count: quality === 'high' ? 700 : 220, allow: (x, z) => z > 16.5 && !(Math.abs(x) < 7 && z < 23.5) },
+    splash: { y: 0.045, count: { high: 700, medium: 420, low: 220 }[quality] ?? 700, allow: (x, z) => z > 16.5 && !(Math.abs(x) < 7 && z < 23.5) },
   });
   const update = (dt, t) => { rain(dt, t); doors.update(dt); };
   // tinggi pijakan: teras dan tiga anak tangga

@@ -105,7 +105,7 @@ export function buildBasement({ quality = 'high' } = {}) {
   group.add(ceiling);
   lights.forEach((l) => group.attach(l)); // lampu tetap menyala saat plafon disembunyikan
   createInnerWall(group, 22, 5, 8.95, { material: 'concrete', trim: null });
-  const shafts = createLightShafts(quality === 'high' ? [[0, -5], [-6, 2], [6, 2]].map(([x, z]) => (
+  const shafts = createLightShafts(quality !== 'low' ? [[0, -5], [-6, 2], [6, 2]].map(([x, z]) => (
     { at: [x, 4.2, z], height: 4.2, top: 0.6, bottom: 1.8, color: 0xa9cdf5, strength: 0.11 })) : []);
   group.add(shafts.group);
   return {

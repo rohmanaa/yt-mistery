@@ -114,7 +114,7 @@ export function buildCorridor({ quality = 'high' } = {}) {
   rim.position.set(0.5, 3.5, 0);
   group.add(rim);
   // berkas tipis di bawah lampu plafon, berselang satu modul agar lorong tetap berlapis gelap-terang
-  const shafts = createLightShafts(quality === 'high' ? [0, 2, 4].map((i) => (
+  const shafts = createLightShafts(quality !== 'low' ? [0, 2, 4].map((i) => (
     { at: [0, 4.25, -i * MODULE_LENGTH - 2], height: 4.25, top: 0.22, bottom: 1.05, color: 0xffbe78, strength: 0.1 })) : []);
   group.add(shafts.group);
   let dim = 1;
