@@ -14,6 +14,13 @@ export class Scene {
     this.world.update(dt, t);
     this.world.doors?.forEach((d) => d.update(dt));
   }
+  /** Ganti cahaya/grading tanpa membangun ulang set (kamera pindah dari luar ke dalam ruangan). */
+  relight(look) {
+    if (!look || !this.lights) return;
+    this.engine.scene.remove(this.lights); disposeScene(this.lights);
+    this.lights = this.engine.applyLook(look); this.engine.scene.add(this.lights);
+    this.world.look = look;
+  }
   exit() { this.engine.scene.remove(this.world.group, this.lights); }
   dispose() {
     if (!this.world) return;

@@ -1,3 +1,5 @@
+import { LOBBY_LOOK } from '../environment/lobby.js';
+import { LOBBY_PLAN } from '../environment/hotelPlan.js';
 import { directCrawler } from './ceilingCrawler.js';
 import { guestBookScene } from './guestBookScene.js';
 // Timeline Episode 01: data saja. Dijalankan oleh systems/StoryDirector.js di atas Timeline Controller.
@@ -87,3 +89,13 @@ for (const s of timeline.find((e) => e.id === 'EV-07').steps) if (s.say && LATER
 
 // tidak ada kartu HUD: petunjuk harus berupa benda di adegan (kilatan putih/layar hitam tetap)
 for (const e of timeline) e.steps = e.steps.filter((s) => !s.page?.title);
+
+// EV-01: saat kamera masuk ke lorong pintu, lobi yang terlihat harus sama dengan EV-02 (cahaya + Attendant di meja)
+for (const e of timeline) if (e.id === 'EV-01') {
+  const inside = e.steps.find((s) => s.shot?.to?.[2] === 11.3)?.at;
+  e.steps = e.steps.concat([
+    { at: inside, relight: LOBBY_LOOK },
+    { at: inside, actor: 'attendant', place: [0, -9.2 + LOBBY_PLAN.z, 0], floor: LOBBY_PLAN.y },
+    { at: inside, visible: ['attendant', true] },
+  ]).sort((a, b) => a.at - b.at);
+}

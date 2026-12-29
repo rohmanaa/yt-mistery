@@ -6,7 +6,7 @@ import { createSilhouette } from '../entities/silhouette.js';
 import { createEntryHall, HALL_LENGTH } from './entryHall.js';
 import { createHotelShell, createFrontYard, createVoxelBuilding, FRONT } from './hotelMass.js';
 import { LOBBY_PLAN, placeAt } from './hotelPlan.js';
-import { buildLobby } from './lobby.js';
+import { buildLobby, LOBBY_LOOK } from './lobby.js';
 import { addRain, addEaveDrips } from './rain.js';
 import { addGroundMist } from './mist.js';
 import { createWetGround } from './wetGround.js';

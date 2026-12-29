@@ -10,6 +10,8 @@ import { LOBBY_PLAN, LIFT_PLAN, placeAt } from './hotelPlan.js';
 import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createVoxelWall as wall } from '../../../components/environment/builders.js';
 import { createVoxelProp as prop, createTrolley, createHotelBook, createAccessCard } from '../props/hotelProps.js';
 
+export const LOBBY_LOOK = { grade: { tint: [1.05, 1, 0.93], saturation: 0.96, contrast: 1.04 }, faceFill: [0xffe6cc, 0.6], bg: 0x07060a, fog: [0x1a100a, 0.016], hemi: [0xffd9ae, 0x1a1420, 0.85], sun: [0x8fa8e8, 0.7, [-20, 14, 6]], exposure: 1.1, bloom: 0.45 };
+
 /** embedded: lobi dipasang di dalam gedung pada set eksterior (tanpa teras tiruan, hujan, dan debu). */
 /** liftSet: lobi dilihat dari set lift (pintu lift dibuat oleh set itu, tanpa debu). */
 export function buildLobby({ embedded = false, liftSet = false, quality = 'high' } = {}) {
@@ -47,7 +49,7 @@ export function buildLobby({ embedded = false, liftSet = false, quality = 'high'
   for (const s of [-1, 1]) {
     b.box('woodDark', 13, 2.2, 0.2, s * 8.5, 1.1, 11.9);
     for (const x of [6, 11]) createVoxelWindow(b, s * x, 4.6, 11.95, { w: 2, h: 2.8, lit: false, ry: Math.PI });
-    createVoxelLamp(b, 'wall', s * 3, 3.6, 11.75, { intensity: 6, light: !embedded && !liftSet });
+    createVoxelLamp(b, 'wall', s * 3, 3.6, 11.75, { intensity: 6, light: !liftSet });
   }
   b.box('woodDark', 15 + liftL, 2.2, 0.2, (liftL - 15) / 2, 1.1, -11.9).box('woodDark', 15 - liftR, 2.2, 0.2, (liftR + 15) / 2, 1.1, -11.9);
   for (const s of [-1, 1]) b.box('woodDark', 0.2, 2.2, 24, s * 14.9, 1.1, 0);
@@ -55,7 +57,7 @@ export function buildLobby({ embedded = false, liftSet = false, quality = 'high'
   // Meja resepsionis dan papan
   furn(b, 'reception', 0, -7.5);
   prop(b, 'bell', 1.4, 1.43, -7.2);
-  createVoxelLamp(b, 'table', -2.2, 1.43, -7.5, { intensity: 5, distance: 7, light: !embedded });
+  createVoxelLamp(b, 'table', -2.2, 1.43, -7.5, { intensity: 5, distance: 7 });
   const sign = textSign(['RESEPSIONIS'], 4.6, 0.9);
   sign.position.set(0, 4.3, -11.8); b.add(sign);
   prop(b, 'clock', 0, 6.3, -11.85);
@@ -85,9 +87,9 @@ export function buildLobby({ embedded = false, liftSet = false, quality = 'high'
   const doors = createSwingDoors({ y: 0, z: 11.95, w: 1.8, h: 3.8, ry: Math.PI });
   createVoxelDoor(b, -11, 0, -11.95);
   for (const z of [-6, 6]) createVoxelWindow(b, -14.95, 5, z, { w: 2, h: 3, lit: false, ry: Math.PI / 2 });
-  const main = createVoxelLamp(top, 'chandelier', 0, 7.2, -1, { intensity: embedded ? 30 : 38, distance: embedded ? 14 : 26 });
-  for (const x of [-9, 9]) createVoxelLamp(b, 'wall', x, 4, -4.3, { intensity: 8, light: !embedded && !liftSet });
-  createVoxelLamp(b, 'wall', -5, 4, -11.7, { intensity: 6, light: !embedded && !liftSet }); if (!liftSet) createVoxelLamp(b, 'wall', 2.8, 3.6, -11.7, { intensity: 6, light: !embedded });
+  const main = createVoxelLamp(top, 'chandelier', 0, 7.2, -1, { intensity: 38, distance: 26 });
+  for (const x of [-9, 9]) createVoxelLamp(b, 'wall', x, 4, -4.3, { intensity: 8, light: !liftSet });
+  createVoxelLamp(b, 'wall', -5, 4, -11.7, { intensity: 6, light: !liftSet }); if (!liftSet) createVoxelLamp(b, 'wall', 2.8, 3.6, -11.7, { intensity: 6 });
   top.box('woodDark', 31, 0.4, 25, 0, 10.2, 0);
   for (const z of [-7, 0, 7]) top.box('wood', 30, 0.5, 0.6, 0, 9.8, z);
 
@@ -137,7 +139,7 @@ export function buildLobby({ embedded = false, liftSet = false, quality = 'high'
       main.intensity = 38 * (Math.sin(t * 0.7) > 0.97 ? 0.55 + 0.45 * Math.sin(t * 40) : 1);
       shafts.update(t, (i) => (i === 0 ? Math.max(0, main.intensity / 38) : 1));
     },
-    look: { grade: { tint: [1.05, 1, 0.93], saturation: 0.96, contrast: 1.04 }, faceFill: [0xffe6cc, 0.6], bg: 0x07060a, fog: [0x1a100a, 0.016], hemi: [0xffd9ae, 0x1a1420, 0.85], sun: [0x8fa8e8, 0.7, [-20, 14, 6]], exposure: 1.1, bloom: 0.45 },
+    look: LOBBY_LOOK,
     spawn: { ari: [-0.6, 0, 13.2, Math.PI], lina: [0.6, 0, 14.4, Math.PI], attendant: [0, 0, -9.2, 0] },
     shots: {
       establishing: { from: [0, 6.5, 11], to: [0, 5.5, 9], look: [0, 2.5, -8], fov: 55 },
