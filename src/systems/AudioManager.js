@@ -170,6 +170,14 @@ export class AudioManager {
   liftMotor() { if (this.sfx('lift-motor', 0.5)) return; this.tone('sawtooth', 62, 0, 5.8, 0.06, 74); this.tone('sine', 124, 0, 5.8, 0.05, 148); this.tone('sine', 196, 0.5, 5, 0.018, 185); }
   liftDoor() { this.tone('sawtooth', 190, 0, 1.3, 0.035, 120); this.tone('sine', 70, 1.2, 0.18, 0.14); }
   liftDing() { if (this.sfx('lift-ding', 0.45)) return; this.tone('sine', 1318, 0, 0.9, 0.14); this.tone('sine', 1760, 0.18, 0.9, 0.09); }
+  /** Gesekan kertas: derau pendek tersaring. */
+  pageTurn() {
+    if (!this.on || !this.ctx || !this.noise) return;
+    const c = this.ctx, n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
+    n.buffer = this.noise; f.type = 'bandpass'; f.frequency.setValueAtTime(1800, t); f.frequency.linearRampToValueAtTime(4200, t + 0.35);
+    g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.07); g.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+    n.connect(f).connect(g).connect(c.destination); n.start(t); n.stop(t + 0.42);
+  }
   knock(listener, from = KNOCK_SOURCE) {
     if (!this.on || !this.ctx) return;
     const c = this.ctx, { gain: near, pan } = placeSound(listener, from);

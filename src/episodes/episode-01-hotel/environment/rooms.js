@@ -1,8 +1,9 @@
+import { createGuestBook } from '../props/guestBook.js';
 // Kamar 307, basement, rooftop.
 import * as THREE from 'three';
 import { Builder, textSign, rng, unitBox, mat } from '../../../core/AssetManager.js';
 import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor, createInnerWall } from '../../../components/environment/builders.js';
-import { createVoxelProp as prop, createHotelBook, createAccessCard } from '../props/hotelProps.js';
+import { createVoxelProp as prop, createAccessCard } from '../props/hotelProps.js';
 import { addRain } from './rain.js';
 import { createRoomDoor } from './roomDoor.js';
 import { corridorModule } from './corridor.js';
@@ -16,13 +17,11 @@ import { anomalies307 } from '../scripts/anomalies.js';
 export function buildRoom307() {
   const b = new Builder(), top = new Builder();
   room307Static(b);
-  // Buku 307: benda terpisah agar bisa diambil
-  const bookParts = new Builder();
-  createHotelBook(bookParts, 0, 0, 0);
-  const book = bookParts.build();
-  book.position.set(3.4, 1.09, 0);
-  book.userData.approach = Math.PI / 2;
-  b.add(book);
+  // Buku tamu 307: tetap di meja, dibuka di tempat
+  const guest = createGuestBook();
+  guest.group.position.set(3.35, 1.09, 0);
+  guest.group.userData.approach = Math.PI / 2;
+  b.add(guest.group);
   // Petunjuk: denah lantai yang menggambar 307 berulang, lalu 404
   const plan = textSign(['DENAH LANTAI 3', '305  306  307', '307  307  307', '        >> 404'], 1.5, 1, { glow: false, bg: '#d9cba6', color: '#2b1a10' });
   plan.position.set(3.94, 2.2, 0.3); plan.rotation.y = -Math.PI / 2; b.add(plan);
@@ -57,8 +56,8 @@ export function buildRoom307() {
   const spill = new THREE.PointLight(0xffc48a, 4, 4.5, 1.4);
   spill.position.set(-3.3, 3, 3); group.add(spill);
   return {
-    group, ceiling: [ceiling, ...hallCeilings], update: (dt) => door.update(dt), item: book,
-    story: { secondDoor: () => { extra.visible = true; }, doorOpen: door.open, doorClose: door.close, doorIsOpen: () => door.set(1) },
+    group, ceiling: [ceiling, ...hallCeilings], update: (dt) => { door.update(dt); guest.update(dt); }, item: guest.group,
+    story: { bookOpen: guest.open, bookFlip: guest.flip, secondDoor: () => { extra.visible = true; }, doorOpen: door.open, doorClose: door.close, doorIsOpen: () => door.set(1) },
     anomalies: anomalies307,
     look: { faceFill: [0xffdcc0, 0.55], bg: 0x050407, fog: [0x140c0a, 0.008], hemi: [0xffd2a8, 0x181226, 0.75], sun: null, exposure: 1.1, bloom: 0.4 },
     spawn: { ari: [1.1, 0, 1.4, 2.2], lina: [-0.8, 0, 2, Math.PI], attendant: [-3.2, 0, 3.1, 2.1] },

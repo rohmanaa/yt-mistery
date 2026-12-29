@@ -1,0 +1,22 @@
+// EV-05: Ari mendekati buku, membuka sampul, membalik halaman, membaca. Tanpa kartu di layar.
+export function guestBookScene(e) {
+  const from = 78, to = 99;
+  // posisi baca yang sama dengan saat buku dulu diambil, agar langkah sesudahnya tidak berubah
+  const steps = e.steps.map((s) => (s.pick ? { at: s.at, actor: 'ari', walk: [2.4, 0] } : s)).filter((s) => !(s.at >= from && s.at < to && (s.shot || (s.actor === 'ari' && (s.walk || s.look)))));
+  const cut = (at, f, look, fov) => ({ at, shot: { from: f, look, fov } });
+  const touch = (at, x, z, extra) => ({ at, actor: 'ari', press: [x, 1.24, z], ...extra });
+  steps.push(
+    // Ari tetap di sisi aman ranjang; perintah ini juga mencegah reaksi otomatis membawanya menembus kasur
+    { at: 29.2, actor: 'ari', walk: [2.2, 0.7] },
+    // denah dinding diperlihatkan sebelum Ari menyimpulkan apa pun
+    cut(22.6, [2.3, 2.4, 0.9], [3.94, 2.2, 0.3], 36),
+    cut(78, [0.6, 2.7, 2.6], [3.2, 1.2, 0], 44), { at: 78.2, actor: 'ari', walk: [2.55, 0.1] },
+    { at: 82.2, actor: 'ari', look: [3.4, 1.1, 0.1] },
+    cut(83, [3.2, 2.35, 1.45], [3.15, 1.15, 0], 38), touch(83.3, 3.15, 0.4), { at: 84, world: 'bookOpen', sound: 'pageTurn' },
+    touch(85.8, 3.2, 0.3), { at: 86.3, world: 'bookFlip', sound: 'pageTurn' }, { at: 87.4, world: 'bookFlip', sound: 'pageTurn' },
+    cut(89.2, [3.55, 2.5, -1.1], [3.2, 1.25, 0], 42),
+    cut(92.4, [3.2, 2.45, 1.4], [3.3, 1.12, 0], 32),
+    cut(96.4, [3.6, 2.0, 1.9], [1.6, 1.4, 0.3], 46),
+  );
+  return { ...e, steps: steps.sort((a, b) => a.at - b.at) };
+}

@@ -1,3 +1,4 @@
+import { guestBookScene } from './guestBookScene.js';
 // Timeline Episode 01: data saja. Dijalankan oleh systems/StoryDirector.js di atas Timeline Controller.
 // `at` = detik sejak awal kejadian. Posisi dalam koordinat dunia adegan.
 import { guestBookPage } from './guestBook.js';
@@ -68,6 +69,11 @@ const base = [
 
 const directed = base.map(expand).map((e) => (e.id === 'EV-01' ? directEntrance(e) : e.id === 'EV-02' ? directArrival(e) : e.id === 'EV-04' ? directHallway(e) : e.id === 'EV-05' ? directRoom307(e) : e.id === 'EV-09' ? directEnding(e) : e.id === 'EV-03' ? directLift(e) : e)).map(bridge);
 // Petugas hanya hadir di lobi.
-export const timeline = directed.map((e) => (e.scene === 'lobby' ? e : { ...e, steps: [{ at: 0, visible: ['attendant', false] }, ...e.steps] })).map(withAudio)
+const staged = directed.map((e) => (e.scene === 'lobby' ? e : { ...e, steps: [{ at: 0, visible: ['attendant', false] }, ...e.steps] })).map(withAudio)
   .map((e) => (e.id === 'EV-04' ? directLeaveCorridor(e) : e.id === 'EV-05' ? directLeaveRoom(directEnterRoom(e)) : e.id === 'EV-06' ? directBasementTrip(e) : e.id === 'EV-07' ? directFloor4(e) : e))
   .map((e) => (e.id === 'EV-02' ? directKeyHandoff(e) : e.id === 'EV-03' || e.id === 'EV-04' ? keepCard(e) : e));
+
+export const timeline = staged.map((e) => (e.id === 'EV-05' ? guestBookScene(e) : e));
+
+// tidak ada kartu HUD: petunjuk harus berupa benda di adegan (kilatan putih/layar hitam tetap)
+for (const e of timeline) e.steps = e.steps.filter((s) => !s.page?.title);

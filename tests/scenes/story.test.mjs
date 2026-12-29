@@ -61,9 +61,9 @@ test('404: deteksi lemah, sedang, lalu Other Presence hanya setelah langkahnya',
   assert.equal(r.stage.world.doors[0].value, 0, 'pintu tetap tertutup');
 });
 
-test('307: Ari memegang buku, pintu kedua muncul, reaksi kuat', () => {
+test('307: buku di meja, pintu kedua muncul, reaksi kuat', () => {
   const r = play('EV-05');
-  assert.ok(r.stage.actors.ari.held, 'buku diambil');
+  assert.ok(!r.stage.actors.ari.held, 'buku tetap di meja, dibuka di tempat');
   assert.ok(r.stage.world.group.getObjectByName('pintu-307-kedua').visible);
   assert.deepEqual(r.log.filter((x) => x.type === 'detect').map((x) => x.level), ['strong']);
 });

@@ -3,11 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { episode } from '../../src/preview/scenes.js';
 
-test('halaman buku tamu diperlihatkan di cold open dan Kamar 307, memuat nama mereka', () => {
-  for (const id of ['EV-00', 'EV-05']) {
-    const event = episode.timeline.find((e) => e.id === id);
-    const step = event.steps.find((s) => s.page);
-    assert.ok(step && step.for >= 3 && step.at + step.for <= event.duration, id);
-    assert.ok(step.page.rows.some(([, n]) => n === 'Ari & Lina'), id);
-  }
+test('buku tamu dibuka di adegan, bukan lewat kartu di layar', () => {
+  const steps = episode.timeline.find((e) => e.id === 'EV-05').steps;
+  const at = (w) => steps.find((s) => s.world === w)?.at;
+  const name = steps.find((s) => s.say?.[1].startsWith('Nama kita')).at;
+  assert.ok(at('bookOpen') < at('bookFlip') && at('bookFlip') < name);
+  assert.ok(steps.some((s) => s.press && s.at < at('bookOpen')), 'tangan menyentuh buku');
+  assert.ok(episode.timeline.every((e) => e.steps.every((s) => !s.page?.title)));
 });
