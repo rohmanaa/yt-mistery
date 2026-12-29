@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { floorReflection } from './floorReflection.js';
+import { floorReflection, glassReflection } from './floorReflection.js';
 import { Builder, textSign, unitBox, rng } from '../../../core/AssetManager.js';
 import { createEntryHall, HALL_LENGTH } from './entryHall.js';
 import { createLightShafts } from './lightShafts.js';
@@ -89,7 +89,12 @@ export function buildLobby({ embedded = false, liftSet = false, quality = 'high'
   const openInner = () => { doors.open(); doors.update(9); };
   if (embedded) { openInner(); return { group, ceiling }; } // pintu lobi terbuka: isi lobi terlihat dari teras
   group.add(yard, ...front.meshes);
-  if (quality === 'high' && !liftSet) group.add(floorReflection(30, 24));
+  if (quality === 'high' && !liftSet) {
+    group.add(floorReflection(30, 24));
+    // jendela depan (menghadap -z) dan jendela samping (menghadap +x): satu cermin per dinding
+    group.add(glassReflection([0, 0, 11.893], Math.PI, [-11, -6, 6, 11].map((x) => ({ x: -x, y: 4.6, w: 2, h: 2.8 }))));
+    group.add(glassReflection([-14.893, 0, 0], Math.PI / 2, [-6, 6].map((z) => ({ x: -z, y: 5, w: 2, h: 3 }))));
+  }
   const rain = addRain(group, 130, 9, 6, 5, 12.3 + HALL_LENGTH + 3.5); // hujan hanya di luar pintu
   const glass = addGlassRain(group, [
     ...[-11, -6, 6, 11].map((x) => ({ at: [x, 4.6, 11.885], ry: Math.PI, w: 2, h: 2.8 })),

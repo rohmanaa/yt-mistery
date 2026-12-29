@@ -6,6 +6,7 @@ import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurnitu
 import { createVoxelProp as prop, createAccessCard } from '../props/hotelProps.js';
 import { createLightShafts } from './lightShafts.js';
 import { addRain, addGlassRain } from './rain.js';
+import { glassReflection } from './floorReflection.js';
 import { createWetGround } from './wetGround.js';
 import { createRoomDoor } from './roomDoor.js';
 import { corridorModule } from './corridor.js';
@@ -16,7 +17,7 @@ import { createOppositeWing, WING_Z } from './oppositeWing.js';
 import { createSilhouette } from '../entities/silhouette.js';
 import { anomalies307 } from '../scripts/anomalies.js';
 
-export function buildRoom307() {
+export function buildRoom307({ quality = 'high' } = {}) {
   const b = new Builder(), top = new Builder();
   room307Static(b);
   // Buku tamu 307: tetap di meja, dibuka di tempat
@@ -39,6 +40,7 @@ export function buildRoom307() {
   const moonlight = new THREE.PointLight(0x5a86ff, 6, 8, 1.3);
   moonlight.position.set(2.6, 2.6, -3.3); group.add(moonlight);
   const glass = addGlassRain(group, [{ at: [2.6, 2.4, -3.885], w: 1.6, h: 1.8 }]);
+  if (quality === 'high') group.add(glassReflection([2.6, 2.4, -3.893], 0, [{ x: 0, y: 0, w: 1.6, h: 1.8 }]));
   // Pintu "307" kedua: belum ada saat masuk; muncul saat tidak sedang dilihat kamera
   const extra = new THREE.Group();
   const eb = new Builder();
