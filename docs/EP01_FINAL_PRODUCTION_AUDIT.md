@@ -122,3 +122,11 @@ Urutan (detik mulai): EV-00 0 · disclaimer 10 · judul 19 · EV-01 28 · EV-02 
 - **C1 / AU1 selesai:** `production/harness.js` kini memanggil `footsteps()`. Dibuktikan dengan membandingkan dua master audio: langkah tiap ±0,5 dtk, puncak median sekitar -17 dBFS.
 - **AU3 selesai:** jeda hening di dalam `sense_pintu-404-dekat_lina` dan `sense_other_lina` dipendekkan (5,04→3,76 dan 5,85→4,26 dtk), dan dua baris Ari di EV-07 dimundurkan 0,75 dtk. Durasi film tetap 719 dtk.
 - Belum dinilai dengan pendengaran: kekerasan langkah dan tempo dua baris indra keenam yang jedanya dipendekkan.
+
+## Progres Stage 02 (bagian 2)
+
+- C3: brosur diambil Ari, dibawa di saku, dibandingkan dengan peta 307 (EV-05).
+- V2: telusur garis pada peta dengan tangan.
+- C5: EV-08 kini memperlihatkan mereka masuk dan menaiki tangga sebelum kilatan putih (`scripts/whiteStairs.js`); dialog penutup maju 4 dtk.
+- Durasi timeline tidak berubah. Tes 133/133. EV-02, EV-05, EV-08 diputar di aplikasi tanpa error konsol.
+- Belum diperiksa: full playback video dan pendengaran audio.
