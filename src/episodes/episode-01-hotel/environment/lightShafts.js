@@ -16,11 +16,12 @@ const fragmentShader = `
   varying vec2 vUv; varying vec3 vWorld; varying vec3 vNormalW;
   void main() {
     vec3 view = cameraPosition - vWorld;
-    float edge = pow(abs(dot(normalize(vNormalW.xz), normalize(view.xz))), 2.0);
-    float fall = smoothstep(0.0, 0.45, vUv.y) * (0.35 + 0.65 * vUv.y);
+    float edge = pow(abs(dot(normalize(vNormalW.xz), normalize(view.xz))), 3.5);
+    float fall = smoothstep(0.0, 0.6, vUv.y) * (0.3 + 0.7 * vUv.y) * (1.0 - 0.6 * smoothstep(0.8, 1.0, vUv.y));
     float near = smoothstep(1.0, 4.0, length(view));
     float haze = 0.85 + 0.15 * sin(vWorld.x * 2.3 + time * 0.37) * sin(vWorld.y * 1.7 - time * 0.23) * sin(vWorld.z * 2.9 + time * 0.19);
-    gl_FragColor = vec4(color, strength * edge * fall * near * haze);
+    float fibre = 0.8 + 0.2 * sin(vUv.x * 75.398 + time * 0.11) * sin(vUv.x * 31.416 - time * 0.07);
+    gl_FragColor = vec4(color, strength * edge * fall * near * haze * fibre);
   }`;
 
 /** shafts: [{ at: [x, yAtas, z], height, top, bottom, color, strength }] */

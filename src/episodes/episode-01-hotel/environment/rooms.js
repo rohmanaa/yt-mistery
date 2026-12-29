@@ -61,7 +61,7 @@ export function buildRoom307() {
     group, ceiling: [ceiling, ...hallCeilings], update: (dt) => { door.update(dt); guest.update(dt); }, item: guest.group,
     story: { bookOpen: guest.open, bookFlip: guest.flip, secondDoor: () => { extra.visible = true; }, doorOpen: door.open, doorClose: door.close, doorIsOpen: () => door.set(1) },
     anomalies: anomalies307,
-    look: { faceFill: [0xffdcc0, 0.55], bg: 0x050407, fog: [0x140c0a, 0.008], hemi: [0xffd2a8, 0x181226, 0.75], sun: null, exposure: 1.1, bloom: 0.4 },
+    look: { faceFill: [0xffdcc0, 0.75], bg: 0x050407, fog: [0x140c0a, 0.008], hemi: [0xffd2a8, 0x241c38, 1.15], sun: null, exposure: 1.16, bloom: 0.4 },
     spawn: { ari: [1.1, 0, 1.4, 2.2], lina: [-0.8, 0, 2, Math.PI], attendant: [-3.2, 0, 3.1, 2.1] },
     shots: {
       establishing: { from: [0, 3.8, 8.5], to: [0, 3.2, 7.6], look: [0, 1.5, -1], fov: 44 },
@@ -106,7 +106,7 @@ export function buildBasement({ quality = 'high' } = {}) {
   lights.forEach((l) => group.attach(l)); // lampu tetap menyala saat plafon disembunyikan
   createInnerWall(group, 22, 5, 8.95, { material: 'concrete', trim: null });
   const shafts = createLightShafts(quality === 'high' ? [[0, -5], [-6, 2], [6, 2]].map(([x, z]) => (
-    { at: [x, 4.2, z], height: 4.2, top: 0.6, bottom: 1.8, color: 0xa9cdf5, strength: 0.085 })) : []);
+    { at: [x, 4.2, z], height: 4.2, top: 0.6, bottom: 1.8, color: 0xa9cdf5, strength: 0.11 })) : []);
   group.add(shafts.group);
   return {
     group, ceiling,
@@ -183,7 +183,7 @@ export function buildRooftop() {
   return {
     group, update: (dt, t) => { rain(dt, t); wing.tick(dt); },
     story: { silhouetteShow: () => { figure.visible = true; }, wingLights: wing.light },
-    look: { faceFill: [0xfff0dc, 0.45], bg: 0x0d1a35, fog: [0x14264a, 0.01], hemi: [0x6f93d8, 0x14121c, 1.6], sun: [0x9db8ff, 1.6, [14, 30, -20]], exposure: 1.1, bloom: 0.45 },
+    look: { faceFill: [0xfff0dc, 0.45], bg: 0x0d1a35, fog: [0x14264a, 0.01], hemi: [0x7fa0dc, 0x1c1a28, 2.1], sun: [0x9db8ff, 1.6, [14, 30, -20]], exposure: 1.1, bloom: 0.45 },
     spawn: { ari: [-1, 0, 3, Math.PI], lina: [1.2, 0, 4, Math.PI], attendant: [2, 0, -10, 0] },
     shots: {
       establishing: { from: [28, 14, 30], to: [22, 12, 33], look: [0, 1, -2], fov: 44 },

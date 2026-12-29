@@ -115,7 +115,7 @@ export function buildCorridor({ quality = 'high' } = {}) {
   group.add(rim);
   // berkas tipis di bawah lampu plafon, berselang satu modul agar lorong tetap berlapis gelap-terang
   const shafts = createLightShafts(quality === 'high' ? [0, 2, 4].map((i) => (
-    { at: [0, 4.25, -i * MODULE_LENGTH - 2], height: 4.25, top: 0.22, bottom: 1.05, color: 0xffbe78, strength: 0.055 })) : []);
+    { at: [0, 4.25, -i * MODULE_LENGTH - 2], height: 4.25, top: 0.22, bottom: 1.05, color: 0xffbe78, strength: 0.1 })) : []);
   group.add(shafts.group);
   let dim = 1;
   return {
@@ -134,7 +134,7 @@ export function buildCorridor({ quality = 'high' } = {}) {
       rim.position.z = crawler.body.position.z + 1.3; // menerangi plafon di belakangnya, bukan badannya
       lights.forEach((l, i) => { l.intensity = dim * (i === 2 && Math.sin(t * 1.3) > 0.8 && Math.sin(t * 31) > 0 ? 0.6 : 4.5); });
     },
-    look: { faceFill: [0xffead6, 0.45], bg: 0x040304, fog: [0x140a07, 0.028], hemi: [0xffd2a0, 0x140d14, 0.8], sun: null, exposure: 1.1, bloom: 0.28 },
+    look: { faceFill: [0xffead6, 0.75], bg: 0x040304, fog: [0x140a07, 0.028], hemi: [0xffd2a0, 0x2a2436, 1.6], sun: null, exposure: 1.24, bloom: 0.28 },
     spawn: { ari: [-0.5, 0, -3, Math.PI], lina: [0.6, 0, -1.8, Math.PI], attendant: [0, 0, -22, 0] },
     shots: {
       establishing: { from: [0, 3.4, 3.6], look: [0, 1.6, -30], fov: 50 },

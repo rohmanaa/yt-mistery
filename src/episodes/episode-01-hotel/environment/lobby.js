@@ -105,7 +105,7 @@ export function buildLobby({ embedded = false, liftSet = false, quality = 'high'
   drift(0);
   if (!liftSet) group.add(dust);
   const shafts = createLightShafts(quality === 'high' && !liftSet ? [
-    { at: [0, 7.1, -1], height: 7.1, top: 0.7, bottom: 3.4, color: 0xffc27a, strength: 0.2 },
+    { at: [0, 7.1, -1], height: 7.1, top: 0.7, bottom: 3.4, color: 0xffc27a, strength: 0.13 },
     { at: [-2.2, 2.2, -7.5], height: 0.8, top: 0.2, bottom: 0.65, color: 0xffb45a, strength: 0.14 },
   ] : []);
   group.add(shafts.group);

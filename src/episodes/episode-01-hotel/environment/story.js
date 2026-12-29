@@ -140,7 +140,7 @@ export function buildSecret404() {
   const red = owned(new THREE.MeshStandardMaterial({ color: 0x5a0d0d, emissive: 0x3a0303, roughness: 0.6 }));
   const glow = owned(new THREE.MeshStandardMaterial({ color: 0x200000, emissive: 0xff5a3a, emissiveIntensity: 0.9 }));
   const door = createSwingDoor(group, 0, 0, z + 0.3, { w: 1.8, h: 3.1, material: red, label: '404', labelColor: glow });
-  const lights = [[-2, 4.5], [-8, 6], [-18.6, 16]].map(([lz, i]) => { const l = new THREE.PointLight(0xff2418, i, 11, 1.3); l.position.set(0, 3.4, lz); group.add(l); return l; });
+  const lights = [[-2, 4.5], [-8, 6], [-18.6, 16]].map(([lz, i]) => { const l = new THREE.PointLight(0xe83a2c, i, 11, 1.3); l.position.set(0, 3.4, lz); group.add(l); return l; });
   // tanda halus: cahaya dingin di celah bawah pintu, padahal di balik dinding tidak ada jendela
   const seepMat = owned(new THREE.MeshStandardMaterial({ color: 0x0a1014, emissive: 0x9fd4ff, emissiveIntensity: 0.18 }));
   const seep = box(1.6, 0.03, 0.05, seepMat, 0, 0.02, z + 0.42);
@@ -170,7 +170,7 @@ export function buildSecret404() {
       door.handle.rotation.z = -0.8 * Math.sin((Math.PI * (2.4 - knock)) / 2.4);
       seepMat.emissiveIntensity = hit ? 0.7 : 0.18;
     },
-    look: { faceFill: [0xe8ecff, 0.9], bg: 0x050000, fog: [0x1c0303, 0.04], hemi: [0xff6a58, 0x0c0306, 0.55], sun: null, exposure: 1.1, bloom: 0.55 },
+    look: { faceFill: [0xe8ecff, 0.9], bg: 0x050000, fog: [0x1c0303, 0.04], hemi: [0xd19a92, 0x221a26, 1.35], sun: null, exposure: 1.2, bloom: 0.4 },
     spawn: { ari: [-0.5, 0, -12, Math.PI], lina: [0.7, 0, -10.6, Math.PI], attendant: null },
     shots: {
       establishing: { from: [0, 2.6, 3], look: [0, 1.6, -20], fov: 40 },
