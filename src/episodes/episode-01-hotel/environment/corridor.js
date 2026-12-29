@@ -6,6 +6,8 @@ import { createRoom307Shell } from './room307Shell.js';
 import { ROOM307_PLAN, placeAt } from './hotelPlan.js';
 import { createHallwayWatcher, WATCHER_POSITION } from '../entities/hallwayWatcher.js';
 
+import { createCeilingCrawler } from '../entities/ceilingCrawler.js';
+
 export const MODULE_LENGTH = 8;
 const ROOM_307 = 3; // modul tempat pintu 307 (di z = -23)
 
@@ -89,6 +91,12 @@ export function buildCorridor() {
   const back = new THREE.PointLight(0xffb676, 0, 6, 1.4);
   back.position.set(WATCHER_POSITION[0], 3, WATCHER_POSITION[2] - 0.8);
   group.add(back);
+  const crawler = createCeilingCrawler();
+  group.add(crawler.group);
+  // pendar lampu redup di plafon agar siluet kakinya terbaca; selalu ada (intensitas 0) agar shader tidak dikompilasi ulang
+  const rim = new THREE.PointLight(0xffc48a, 0, 7, 1.2);
+  rim.position.set(0.5, 3.5, 0);
+  group.add(rim);
   let dim = 1;
   return {
     group, ceiling, extend, watcher,
@@ -96,10 +104,12 @@ export function buildCorridor() {
       'light.hall': { rest: 1, set: (v) => { dim = v; } },
       'light.end': { rest: 0, set: (v) => { back.intensity = v * 5; haze.material.opacity = 0.55 + v * 0.25; } },
     },
-    story: { watcherShow: () => { watcher.group.visible = true; }, watcherHide: () => { watcher.group.visible = false; }, doorOpen: door.open, doorClose: door.close, doorIsOpen: () => door.set(1) },
+    story: { crawlerShow: () => { crawler.show(); rim.intensity = 9; }, crawlerHide: () => { crawler.hide(); rim.intensity = 0; }, watcherShow: () => { watcher.group.visible = true; }, watcherHide: () => { watcher.group.visible = false; }, doorOpen: door.open, doorClose: door.close, doorIsOpen: () => door.set(1) },
     update: (dt, t) => {
       door.update(dt);
       watcher.update(t);
+      crawler.update(dt);
+      rim.position.z = crawler.body.position.z + 1.3; // menerangi plafon di belakangnya, bukan badannya
       lights.forEach((l, i) => { l.intensity = dim * (i === 2 && Math.sin(t * 1.3) > 0.8 && Math.sin(t * 31) > 0 ? 0.6 : 4.5); });
     },
     look: { faceFill: [0xffead6, 0.45], bg: 0x040304, fog: [0x140a07, 0.028], hemi: [0xffd2a0, 0x140d14, 0.8], sun: null, exposure: 1.1, bloom: 0.28 },

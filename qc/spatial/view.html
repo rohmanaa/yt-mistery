@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,">
+<div id="stage" style="width:640px;height:360px"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+// Audit lip-sync per baris dialog: apakah mulut pembicara berubah, dan apakah terlihat kamera.
+import * as THREE from 'three';
+import { Engine } from '../../src/core/Engine.js';
+import { CameraDirector } from '../../src/core/Camera.js';
+import { Timeline } from '../../src/systems/TimelineController.js';
+import { playEvent } from '../../src/systems/StoryDirector.js';
+import { Stage } from '../../src/app/Stage.js';
+import { speak } from '../../src/characters/shared/speech.js';
+import { SCENES, episode } from '../../src/preview/scenes.js';
+const engine = new Engine(document.getElementById('stage'));
+const stage = new Stage(engine, SCENES, episode.characters), director = new CameraDirector(engine), timeline = new Timeline();
+const cut = (s) => { stage.setCeiling(true); director.cut(typeof s === 'string' ? stage.world.shots[s] : s, stage.actors, 6); };
+// Putar dua event berurutan dan ambil frame tiap 1/fps detik dalam rentang yang diminta.
+window.play = (id, from, to, fps = 8) => {
+  const e = episode.timeline.find((x) => x.id === id); stage.load(e.scene); cut(Object.keys(stage.world.shots)[0]);
+  playEvent(e, { stage, timeline, io: { cut, say() {}, sound() {}, music() {}, sfx() {}, page() {} } });
+  const out = []; let c = 0, next = from; const end = Math.min(to, e.duration);
+  while (c < end - 0.01) { c += 1 / 30; timeline.update(1 / 30); stage.update(1 / 30, c); director.update(1 / 30);
+    if (c >= next) { next += 1 / fps; engine.render(); out.push({ t: +c.toFixed(2), img: engine.renderer.domElement.toDataURL('image/jpeg', 0.85), pos: ['ari', 'lina'].map((n) => stage.actors[n].ch.object.position.toArray().map((v) => +v.toFixed(2))) }); } }
+  timeline.stop(); return { duration: e.duration, out };
+};
+// Tampilan bebas: muat set sebuah event, jalankan langkah sampai detik `at`, lalu kamera dari `from` ke `look`.
+window.view = (id, at, from, look, fov = 50, open = false) => {
+  const e = episode.timeline.find((x) => x.id === id); stage.load(e.scene); cut(Object.keys(stage.world.shots)[0]);
+  playEvent(e, { stage, timeline, io: { cut, say() {}, sound() {}, music() {}, sfx() {}, page() {} } });
+  let c = 0; while (c < at) { c += 1 / 30; timeline.update(1 / 30); stage.update(1 / 30, c); director.update(1 / 30); }
+  timeline.stop();
+  if (open) { stage.world.story.doorOpen(); for (let i = 0; i < 90; i++) stage.world.update(1 / 30, c); }
+  if (from) { cut({ from, look, fov }); if (from[1] > 6) stage.setCeiling(false); director.update(1 / 30); }
+  engine.render(); return engine.renderer.domElement.toDataURL('image/jpeg', 0.9);
+};
+window.ready = true;
+</script>
