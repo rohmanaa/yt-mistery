@@ -8,6 +8,6 @@ test('buku tamu dibuka di adegan, bukan lewat kartu di layar', () => {
   const at = (w) => steps.find((s) => s.world === w)?.at;
   const name = steps.find((s) => s.say?.[1].startsWith('Nama kita')).at;
   assert.ok(at('bookOpen') < at('bookFlip') && at('bookFlip') < name);
-  assert.ok(steps.some((s) => s.press && s.at < at('bookOpen')), 'tangan menyentuh buku');
+  assert.ok(steps.some((s) => s.actor === 'ari' && s.trace && s.at < at('bookOpen')), 'tangan menyentuh buku');
   assert.ok(episode.timeline.every((e) => e.steps.every((s) => !s.page?.title)));
 });

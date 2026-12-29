@@ -130,3 +130,10 @@ Urutan (detik mulai): EV-00 0 · disclaimer 10 · judul 19 · EV-01 28 · EV-02 
 - C5: EV-08 kini memperlihatkan mereka masuk dan menaiki tangga sebelum kilatan putih (`scripts/whiteStairs.js`); dialog penutup maju 4 dtk.
 - Durasi timeline tidak berubah. Tes 133/133. EV-02, EV-05, EV-08 diputar di aplikasi tanpa error konsol.
 - Belum diperiksa: full playback video dan pendengaran audio.
+
+## Progres Stage 03
+
+- A1: bahu Lina tidak lagi terangkat setinggi pipi (angkatan bahu dikurangi, leher sedikit lebih tinggi, batas tunduk 0,3→0,2). Tampak samping: kepala tidak menembus badan; sisa tumpang tindih dagu–bahu berasal dari proporsi chibi dan sudut kamera. Postur bahu tidak diubah karena membuat tangan menembus pintu (tes).
+- A2: tangan Ari mengikuti busur sampul dan lembar buku (`trace`), bukan hanya menekan satu titik.
+- A3: lip-sync berbasis audio tidak ada di sistem; tidak ditambahkan. Mulut bergerak mengikuti durasi teks.
+- Gambar: `qc/stage-03/`.

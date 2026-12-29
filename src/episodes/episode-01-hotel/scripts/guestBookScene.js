@@ -1,4 +1,7 @@
 // EV-05: Ari mendekati buku, membuka sampul, membalik halaman, membaca. Tanpa kartu di layar.
+// tepi bebas sampul (engsel di z=0, buku di [3.35, 1.09, 0]): naik setengah lingkaran dari +z ke -z
+const arc = (y, r, x) => [0, 0.25, 0.5, 0.75, 1].map((k) => [x, y + Math.sin(Math.PI * k) * r * 0.8, Math.cos(Math.PI * k) * r]);
+const COVER_ARC = arc(1.24, 0.46, 3.22), LEAF_ARC = arc(1.23, 0.42, 3.25);
 export function guestBookScene(e) {
   const from = 78, to = 99;
   // posisi baca yang sama dengan saat buku dulu diambil, agar langkah sesudahnya tidak berubah
@@ -7,7 +10,6 @@ export function guestBookScene(e) {
   const kept = steps.filter((s) => !(s.shot && s.at >= 66.9 && s.at < 74.4));
   steps.length = 0; steps.push(...kept);
   const cut = (at, f, look, fov) => ({ at, shot: { from: f, look, fov } });
-  const touch = (at, x, z, extra) => ({ at, actor: 'ari', press: [x, 1.24, z], ...extra });
   steps.push(
     cut(66.9, [-0.6, 2.3, 0.9], [-3.9, 1.5, -1.6], 46),
     cut(68.6, [1.9, 2.5, -0.6], [3.94, 2.2, -1.9], 36),
@@ -18,8 +20,9 @@ export function guestBookScene(e) {
     cut(22.6, [1.9, 2.5, -0.6], [3.94, 2.2, -1.9], 36),
     cut(78, [0.6, 2.7, 2.6], [3.2, 1.2, 0], 44), { at: 78.2, actor: 'ari', walk: [2.55, 0.1] },
     { at: 82.2, actor: 'ari', look: [3.4, 1.1, 0.1] },
-    cut(83, [3.2, 2.35, 1.45], [3.15, 1.15, 0], 38), touch(83.3, 3.15, 0.4), { at: 84, world: 'bookOpen', sound: 'pageTurn' },
-    touch(85.8, 3.2, 0.3), { at: 86.3, world: 'bookFlip', sound: 'pageTurn' }, { at: 87.4, world: 'bookFlip', sound: 'pageTurn' },
+    cut(83, [3.2, 2.35, 1.45], [3.15, 1.15, 0], 38), // tangan memegang tepi sampul dan mengikutinya sampai rebah, lalu membalik lembar
+    { at: 83.3, actor: 'ari', trace: { path: COVER_ARC, seconds: 1.7 } }, { at: 84, world: 'bookOpen', sound: 'pageTurn' },
+    { at: 85.8, actor: 'ari', trace: { path: LEAF_ARC, seconds: 1.3 } }, { at: 86.3, world: 'bookFlip', sound: 'pageTurn' }, { at: 87.4, world: 'bookFlip', sound: 'pageTurn' },
     cut(89.2, [3.55, 2.5, -1.1], [3.2, 1.25, 0], 42),
     cut(92.4, [3.2, 2.45, 1.4], [3.3, 1.12, 0], 32),
     cut(96.4, [3.6, 2.0, 1.9], [1.6, 1.4, 0.3], 46),

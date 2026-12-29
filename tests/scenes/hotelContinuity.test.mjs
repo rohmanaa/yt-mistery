@@ -109,7 +109,7 @@ test('brosur punya asal: diambil di resepsionis, disimpan, lalu dibandingkan den
   assert.equal(places('EV-02')[0], 'hand');
   assert.ok(of('EV-02').some((s) => s.world === 'takeBrochure'));
   for (const id of ['EV-03', 'EV-04', 'EV-06', 'EV-07', 'EV-08', 'EV-09']) assert.deepEqual(places(id), ['pocket'], id);
-  const open = of('EV-05').find((s) => s.prop?.[2] === 'hand').at, trace = of('EV-05').find((s) => s.trace).at;
+  const open = of('EV-05').find((s) => s.prop?.[2] === 'hand').at, trace = of('EV-05').find((s) => s.trace && s.at > 100).at;
   assert.ok(open < trace, 'brosur dibandingkan dulu, baru denah ditelusuri');
 });
 
