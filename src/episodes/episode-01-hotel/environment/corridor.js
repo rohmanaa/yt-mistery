@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Builder, flat, textSign } from '../../../core/AssetManager.js';
+import { createLightShafts } from './lightShafts.js';
 import { createVoxelDoor, createVoxelWindow, createVoxelLamp } from '../../../components/environment/builders.js';
 import { createRoomDoor } from './roomDoor.js';
 import { createRoom307Shell } from './room307Shell.js';
@@ -50,7 +51,7 @@ export function corridorModule(index, { lamps = true, liftRight = false, openLef
   return { group, ceiling, light };
 }
 
-export function buildCorridor() {
+export function buildCorridor({ quality = 'high' } = {}) {
   const group = new THREE.Group(), ceiling = [], lights = [];
   let count = 0;
   const extend = (n = 1) => {
@@ -112,6 +113,10 @@ export function buildCorridor() {
   const rim = new THREE.PointLight(0xffc48a, 0, 7, 1.2);
   rim.position.set(0.5, 3.5, 0);
   group.add(rim);
+  // berkas tipis di bawah lampu plafon, berselang satu modul agar lorong tetap berlapis gelap-terang
+  const shafts = createLightShafts(quality === 'high' ? [0, 2, 4].map((i) => (
+    { at: [0, 4.25, -i * MODULE_LENGTH - 2], height: 4.25, top: 0.22, bottom: 1.05, color: 0xffbe78, strength: 0.055 })) : []);
+  group.add(shafts.group);
   let dim = 1;
   return {
     group, ceiling, extend, watcher,
@@ -123,6 +128,7 @@ export function buildCorridor() {
     update: (dt, t) => {
       door.update(dt);
       slideLift(dt);
+      shafts.update(t, () => dim); // ikut meredup bersama lampu lorong
       watcher.update(t);
       crawler.update(dt);
       rim.position.z = crawler.body.position.z + 1.3; // menerangi plafon di belakangnya, bukan badannya

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Builder, textSign, unitBox, rng } from '../../../core/AssetManager.js';
 import { createEntryHall, HALL_LENGTH } from './entryHall.js';
+import { createLightShafts } from './lightShafts.js';
 import { addRain } from './rain.js';
 import { createSwingDoors } from './swingDoors.js';
 import { createFrontYard } from './hotelMass.js';
@@ -10,7 +11,7 @@ import { createVoxelProp as prop, createTrolley, createHotelBook, createAccessCa
 
 /** embedded: lobi dipasang di dalam gedung pada set eksterior (tanpa teras tiruan, hujan, dan debu). */
 /** liftSet: lobi dilihat dari set lift (pintu lift dibuat oleh set itu, tanpa debu). */
-export function buildLobby({ embedded = false, liftSet = false } = {}) {
+export function buildLobby({ embedded = false, liftSet = false, quality = 'high' } = {}) {
   const b = new Builder(), top = new Builder();
   b.box('tile', 30, 0.4, 24, 0, -0.2, 0);
   b.box('carpet', 4, 0.06, 18, 0, 0.03, 2).box('carpetGold', 0.25, 0.08, 18, -2, 0.04, 2).box('carpetGold', 0.25, 0.08, 18, 2, 0.04, 2);
@@ -103,10 +104,19 @@ export function buildLobby({ embedded = false, liftSet = false } = {}) {
   };
   drift(0);
   if (!liftSet) group.add(dust);
+  const shafts = createLightShafts(quality === 'high' && !liftSet ? [
+    { at: [0, 7.1, -1], height: 7.1, top: 0.7, bottom: 3.4, color: 0xffc27a, strength: 0.2 },
+    { at: [-2.2, 2.2, -7.5], height: 0.8, top: 0.2, bottom: 0.65, color: 0xffb45a, strength: 0.14 },
+  ] : []);
+  group.add(shafts.group);
   return {
     group, ceiling,
     story: { doorOpen: doors.open, doorIsOpen: openInner, doorClose: doors.close }, doors: [],
-    update: (dt, t) => { doors.update(dt); rain(dt); drift(t); main.intensity = 38 * (Math.sin(t * 0.7) > 0.97 ? 0.55 + 0.45 * Math.sin(t * 40) : 1); },
+    update: (dt, t) => {
+      doors.update(dt); rain(dt); drift(t);
+      main.intensity = 38 * (Math.sin(t * 0.7) > 0.97 ? 0.55 + 0.45 * Math.sin(t * 40) : 1);
+      shafts.update(t, (i) => (i === 0 ? Math.max(0, main.intensity / 38) : 1));
+    },
     look: { faceFill: [0xffe6cc, 0.6], bg: 0x07060a, fog: [0x1a100a, 0.012], hemi: [0xffd9ae, 0x1a1420, 0.85], sun: [0x8fa8e8, 0.7, [-20, 14, 6]], exposure: 1.1, bloom: 0.45 },
     spawn: { ari: [-0.6, 0, 13.2, Math.PI], lina: [0.6, 0, 14.4, Math.PI], attendant: [0, 0, -9.2, 0] },
     shots: {

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Builder, textSign, rng, unitBox, mat } from '../../../core/AssetManager.js';
 import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor, createInnerWall } from '../../../components/environment/builders.js';
 import { createVoxelProp as prop, createAccessCard } from '../props/hotelProps.js';
+import { createLightShafts } from './lightShafts.js';
 import { addRain } from './rain.js';
 import { createWetGround } from './wetGround.js';
 import { createRoomDoor } from './roomDoor.js';
@@ -76,7 +77,7 @@ export function buildRoom307() {
   };
 }
 
-export function buildBasement() {
+export function buildBasement({ quality = 'high' } = {}) {
   const b = new Builder(), top = new Builder();
   b.box('concrete', 22, 0.4, 18, 0, -0.2, 0);
   b.box('concrete', 22, 5, 0.5, 0, 2.5, -9).box('concrete', 0.5, 5, 18, -11, 2.5, 0).box('concrete', 0.5, 5, 18, 11, 2.5, 0);
@@ -104,9 +105,15 @@ export function buildBasement() {
   group.add(ceiling);
   lights.forEach((l) => group.attach(l)); // lampu tetap menyala saat plafon disembunyikan
   createInnerWall(group, 22, 5, 8.95, { material: 'concrete', trim: null });
+  const shafts = createLightShafts(quality === 'high' ? [[0, -5], [-6, 2], [6, 2]].map(([x, z]) => (
+    { at: [x, 4.2, z], height: 4.2, top: 0.6, bottom: 1.8, color: 0xa9cdf5, strength: 0.085 })) : []);
+  group.add(shafts.group);
   return {
     group, ceiling,
-    update: (dt, t) => { lights[0].intensity = Math.sin(t * 2.1) > 0.7 && Math.sin(t * 43) > 0.2 ? 1.5 : 10; },
+    update: (dt, t) => {
+      lights[0].intensity = Math.sin(t * 2.1) > 0.7 && Math.sin(t * 43) > 0.2 ? 1.5 : 10;
+      shafts.update(t, (i) => (i === 0 ? lights[0].intensity / 10 : 1)); // berkas ikut berkedip
+    },
     look: { faceFill: [0xd6e4ff, 0.35], bg: 0x03050a, fog: [0x0a1018, 0.03], hemi: [0x9fbbe0, 0x0c0c10, 0.75], sun: null, exposure: 1.15, bloom: 0.35 },
     spawn: { ari: [-1, 0, 1, Math.PI], lina: [1, 0, 2.4, Math.PI], attendant: [0, 0, -7.6, 0] },
     shots: {
