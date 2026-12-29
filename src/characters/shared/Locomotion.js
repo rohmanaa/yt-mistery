@@ -86,6 +86,12 @@ export class Locomotion {
     return this;
   }
 
+  /** Kaki menapak: satu-satunya sumber bunyi langkah. */
+  contact(f, soft = false) {
+    const q = (this.contacts ??= []);
+    q.push({ side: f.side, run: this.run ?? 0, soft });
+    if (q.length > 8) q.shift();
+  }
   walkFeet(dist) {
     const { stride, duty, lift } = this.params, cycle = stride / duty, o = this.object;
     if (!this.walking) { this.walking = true; this.phase = duty; this.feet.forEach((f) => { f.lag = true; f.swing = false; f.step = 0; f.goal = f.dur = null; }); }
@@ -104,7 +110,7 @@ export class Locomotion {
         f.yaw = f.fromYaw + wrap(o.rotation.y - f.fromYaw) * e;
         f.pitch = Math.sin(Math.PI * 2 * p) * (0.25 + 0.35 * this.run);
       } else {
-        if (f.swing) { f.swing = false; f.y = 0; }
+        if (f.swing) { f.swing = false; f.y = 0; this.contact(f); }
         f.y = 0;
         // dorongan: di akhir tumpuan lari, tumit naik dan ujung kaki mendorong
         f.pitch = 0.5 * this.run * smoothstep(u / duty, 0.6, 1);
@@ -125,7 +131,7 @@ export class Locomotion {
         f.pos.lerpVectors(f.from, rest, e);
         f.y = f.startY * (1 - e) + Math.sin(Math.PI * f.step) * 0.2;
         f.yaw = f.fromYaw + wrap(o.rotation.y - f.fromYaw) * e;
-        if (f.step >= 1) { f.step = 0; f.y = 0; f.goal = f.dur = null; }
+        if (f.step >= 1) { f.step = 0; f.y = 0; f.goal = f.dur = null; this.contact(f, true); }
       } else if (this.hold) { // koreografi memegang pijakan: tidak ada langkah otomatis
       } else if (f.pos.distanceTo(rest) > 1 * this.S) this.beginStep(f); // tertinggal jauh: jangan tunggu kaki satunya
       else if (!this.feet.some((other) => other.step > 0 && other.step < 0.7)) {

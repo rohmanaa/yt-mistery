@@ -1,3 +1,4 @@
+import { takeContacts, SURFACES } from '../systems/footsteps.js';
 // Titik masuk: membuat engine dan layanan, lalu menjalankan loop.
 import { Engine } from '../core/Engine.js';
 import { CameraDirector, SHOT_LABELS } from '../core/Camera.js';
@@ -24,6 +25,8 @@ const app = createApp({ engine, stage, director, timeline, audio });
 const offline = new URLSearchParams(location.search).has('render');
 
 let last = performance.now(), clock = 0;
+let stepClock = 0;
+const lastStep = {};
 /** Satu bingkai tanpa menggambar. step = false bila pemutar cerita sudah dimajukan lewat tick(). */
 function advance(dt, step = true) {
   if (!stage.world) return;
@@ -40,7 +43,8 @@ function advance(dt, step = true) {
   const held = app.player.playing && app.player.paused;
   audio.mix(held ? 0 : dt);
   audio.sense(held ? 0 : stage.sense.strength);
-  audio.footsteps(dt, !held && Object.values(stage.actors).some((a) => a.loco.speed > 0.2));
+  stepClock += dt;
+  for (const c of takeContacts(stage.actors, stepClock, lastStep)) if (!held) audio.footstep(c, SURFACES[stage.id], engine.camera.position.distanceTo(c.at));
 }
 function frame(now) {
   requestAnimationFrame(frame);

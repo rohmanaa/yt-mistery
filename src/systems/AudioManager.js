@@ -1,3 +1,4 @@
+import { SURFACES, WALKERS } from './footsteps.js';
 // Audio Manager. Semua opsional: isi `audio` di episode.config.js (mis. 'public/assets/audio/vo.mp3').
 // Tanpa file, hujan dan langkah kaki disintesis dengan WebAudio.
 export const AUDIO_FILES = { voiceover: '', ambience: '', rain: '', footstep: '', door: '', interact: '', senseTone: '', senseWhisper: '', senseLow: '' };
@@ -219,14 +220,24 @@ export class AudioManager {
     this.hall = c.createConvolver(); this.hall.buffer = buffer;
     return this.hall;
   }
-  footsteps(dt, walking) {
-    if (!this.on || !walking) return;
-    if ((this.step -= dt) > 0) return;
-    this.step = 0.48;
+  /** Satu kaki menapak. Serangan 8 ms (tanpa klik), badan nada rendah, gesekan tersaring sesuai lantai. */
+  footstep({ name, run, soft }, surface = SURFACES.lobby, distance = 5) {
+    if (!this.on || !this.ctx) return;
     if (this.play('footstep')) return;
-    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), f = this.ctx.createBiquadFilter(), t = this.ctx.currentTime;
-    s.buffer = this.noise; f.type = 'lowpass'; f.frequency.value = 500;
-    g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-    s.connect(f).connect(g).connect(this.ctx.destination); s.start(t, Math.random()); s.stop(t + 0.12);
+    const c = this.ctx, t = c.currentTime, who = WALKERS[name] ?? WALKERS.ari;
+    const level = who.gain * (soft ? 0.5 : 1 + 0.35 * run) * Math.max(0.35, Math.min(1, 5 / distance));
+    const out = c.createGain(); out.gain.value = level; out.connect(c.destination);
+    if (surface.room) { const wet = c.createGain(); wet.gain.value = surface.room; out.connect(wet).connect(this.corridor()).connect(c.destination); }
+    const shape = (node, peak, len) => {
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+      node.connect(g).connect(out); return g;
+    };
+    const o = c.createOscillator(), hz = surface.body * who.pitch * (0.95 + Math.random() * 0.1);
+    o.frequency.setValueAtTime(hz * 1.5, t); o.frequency.exponentialRampToValueAtTime(hz * 0.75, t + 0.11);
+    shape(o, 0.2, 0.14); o.start(t); o.stop(t + 0.16);
+    const n = c.createBufferSource(), f = c.createBiquadFilter();
+    n.buffer = this.noise; f.type = 'lowpass'; f.frequency.value = surface.lowpass * who.pitch; f.Q.value = 0.4;
+    n.connect(f); shape(f, 0.22, 0.11); n.start(t, Math.random()); n.stop(t + 0.13);
   }
 }
