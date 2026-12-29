@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { floorReflection, glassReflection } from './floorReflection.js';
-import { Builder, textSign, unitBox, rng } from '../../../core/AssetManager.js';
+import { Builder, textSign, unitBox, rng, flat } from '../../../core/AssetManager.js';
 import { createEntryHall, HALL_LENGTH } from './entryHall.js';
 import { createLightShafts } from './lightShafts.js';
 import { addRain, addGlassRain } from './rain.js';
@@ -63,6 +63,14 @@ export function buildLobby({ embedded = false, liftSet = false, quality = 'high'
   createTrolley(b, -11, -6);
   createHotelBook(b, -0.6, 1.43, -7.3);
   createAccessCard(b, 0.5, 1.46, -7.15);
+  // register resepsionis (bukan buku tamu kamar 307): nama sudah tertulis, tintanya masih basah
+  b.box('woodDark', 0.9, 0.04, 0.66, -1.45, 1.45, -7.02);
+  const register = textSign(['REGISTER TAMU', 'KAMAR 307', 'ARI & LINA'], 0.82, 0.58, { glow: false, bg: '#a8987a', color: '#14206b' });
+  register.position.set(-1.45, 1.475, -7.02); register.rotation.x = -Math.PI / 2; b.add(register);
+  for (const [x, z, s] of [[-1.19, -6.87, 0.035], [-1.62, -6.85, 0.022]]) b.box(flat(0x0b1450, 1), s, 0.006, s * 0.8, x, 1.48, z);
+  // brosur hotel: hanya tiga lantai
+  const brochure = textSign(['RIVERMIST', 'LANTAI 3', 'LANTAI 2', 'LANTAI 1'], 0.46, 0.5, { glow: false, bg: '#d9cba6', color: '#2b1a10' });
+  brochure.position.set(0.98, 1.45, -6.98); brochure.rotation.x = -Math.PI / 2; b.add(brochure);
   // Tangga kayu di kanan
   for (let i = 0; i < 12; i++) {
     b.box('wood', 4, 0.42 * (i + 1), 0.75, 12.6, 0.21 * (i + 1), 2 - i * 0.75).box('carpet', 2, 0.06, 0.75, 12.6, 0.42 * (i + 1) + 0.03, 2 - i * 0.75);

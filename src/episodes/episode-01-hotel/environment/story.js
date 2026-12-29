@@ -146,12 +146,16 @@ export function buildSecret404() {
   const seep = box(1.6, 0.03, 0.05, seepMat, 0, 0.02, z + 0.42);
   seep.castShadow = false;
   group.add(seep);
+  // sesudah ketukan: dua bayangan kaki lewat di celah bawah pintu
+  const shade = owned(new THREE.MeshStandardMaterial({ color: 0x000000, roughness: 1 }));
+  const feet = [-0.17, 0.17].map((dx) => { const m = box(0.2, 0.1, 0.02, shade, dx, 0.05, z + 0.455); m.castShadow = false; m.visible = false; group.add(m); return [m, dx]; });
+  let passing = 0;
   const restZ = door.pivot.position.z;
   let knock = 0, opening = 0;
   return {
     group, ceiling, doors: [door],
     story: {
-      knock: () => { knock = 2.4; },
+      knock: () => { knock = 2.4; passing = 4.4; },
       // pemicu: lampu ujung lorong meredup, lalu pintu putih di sana terbuka pelan
       whiteGlow: () => { opening = 1.6; white.openTo(0.6); },
     },
@@ -163,12 +167,20 @@ export function buildSecret404() {
         opening = Math.max(0, opening - dt);
         farRed.intensity = opening > 0 && Math.sin(opening * 29) > 0 ? 5 : 0.4;
       }
+      if (passing > 0) {
+        passing = Math.max(0, passing - dt);
+        const age = 4.4 - passing, on = age > 0.5 && passing > 0;
+        seep.scale.y = on ? 0.12 : 0.03; seep.position.y = on ? 0.06 : 0.02;
+        if (on) seepMat.emissiveIntensity = 1.1;
+        feet.forEach(([m, dx], i) => { m.visible = on; m.position.x = -0.55 + dx + Math.min(1, age / 3.6) * 1.1 + Math.sin(age * 5 + i * Math.PI) * 0.03; });
+        if (!on && knock <= 0) seepMat.emissiveIntensity = 0.18;
+      }
       if (knock <= 0) return;
       knock = Math.max(0, knock - dt);
       const hit = knock > 0 && (2.4 - knock) % 0.8 < 0.18; // tiga ketukan dari dalam
       door.pivot.position.z = restZ + (hit ? 0.035 : 0);
       door.handle.rotation.z = -0.8 * Math.sin((Math.PI * (2.4 - knock)) / 2.4);
-      seepMat.emissiveIntensity = hit ? 0.7 : 0.18;
+      if (passing <= 0 || 4.4 - passing <= 0.5) seepMat.emissiveIntensity = hit ? 0.7 : 0.18;
     },
     look: { grade: { tint: [1, 0.99, 0.99], saturation: 0.86, contrast: 1.05 }, faceFill: [0xe8ecff, 0.9], bg: 0x050000, fog: [0x1c0303, 0.04], hemi: [0xd19a92, 0x221a26, 1.35], sun: null, exposure: 1.2, bloom: 0.4 },
     spawn: { ari: [-0.5, 0, -12, Math.PI], lina: [0.7, 0, -10.6, Math.PI], attendant: null },

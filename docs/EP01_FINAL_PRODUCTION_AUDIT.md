@@ -108,3 +108,11 @@ Urutan (detik mulai): EV-00 0 · disclaimer 10 · judul 19 · EV-01 28 · EV-02 
 **Keputusan yang tidak diambil sepihak:** tidak ada aset dihapus, cerita tidak diubah, model Ari/Lina tidak didesain ulang.
 
 **Batas:** QC playback di sini hanya bisa lewat pemeriksaan frame; audio tidak bisa saya dengarkan, jadi penilaian suara akhir perlu didengar oleh manusia.
+
+## Progres Stage 02 (bagian 1)
+
+- C2: register resepsionis "ARI & LINA / KAMAR 307" ditambahkan di meja, dengan insert di EV-02 (±40 dtk). Diperiksa lewat frame.
+- C3 (sebagian): brosur tiga lantai ada di meja dengan insert (±48 dtk). Belum dibawa Ari dan belum dibandingkan dengan peta 307.
+- C4: sesudah ketukan, shot rendah memperlihatkan celah 404 bercahaya dan dua bayangan lewat; pintu tetap tertutup (`scripts/doorGap.js`). Diperiksa lewat frame.
+- Durasi timeline tidak berubah.
+- Sisa Stage 02: C3 (dibawa dan dibandingkan), V2 (telusur peta), C5 (tangga White Door).

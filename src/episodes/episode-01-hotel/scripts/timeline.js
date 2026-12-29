@@ -11,6 +11,7 @@ import { directLeaveRoom, directBasementTrip, directFloor4 } from './liftTrips.j
 import { directCorridorEntry } from './corridorEntry.js';
 import { bridge } from './bridges.js';
 import { expand } from './expansion.js';
+import { directDoorGap } from './doorGap.js';
 import { directRoom307 } from './room307Lina.js';
 import { directHallway } from './hallwayWatcher.js';
 import { directKeyHandoff, keepCard } from './keyHandoff.js';
@@ -75,7 +76,7 @@ const staged = directed.map((e) => (e.scene === 'lobby' ? e : { ...e, steps: [{ 
   .map((e) => (e.id === 'EV-04' ? directCorridorEntry(directLeaveCorridor(e)) : e.id === 'EV-05' ? directLeaveRoom(directEnterRoom(e)) : e.id === 'EV-06' ? directBasementTrip(e) : e.id === 'EV-07' ? directFloor4(e) : e))
   .map((e) => (e.id === 'EV-02' ? directKeyHandoff(e) : e.id === 'EV-03' || e.id === 'EV-04' ? keepCard(e) : e));
 
-export const timeline = staged.map((e) => (e.id === 'EV-05' ? guestBookScene(e) : e));
+export const timeline = staged.map((e) => (e.id === 'EV-05' ? guestBookScene(e) : e.id === 'EV-07' ? directDoorGap(e) : e));
 
 // tidak ada kartu HUD: petunjuk harus berupa benda di adegan (kilatan putih/layar hitam tetap)
 for (const e of timeline) e.steps = e.steps.filter((s) => !s.page?.title);
