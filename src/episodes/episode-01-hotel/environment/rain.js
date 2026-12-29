@@ -56,13 +56,26 @@ function createSplashes(group, { y = 0.04, count = 260, allow = () => true }, w,
   rings.name = 'cipratan';
   rings.frustumCulled = false;
   group.add(rings);
+  // butiran voxel yang terpental dari tiap titik jatuh, melengkung lalu hilang
+  const BEADS = 3, beads = new THREE.InstancedMesh(unitBox, material, count * BEADS);
+  beads.name = 'butiran-cipratan';
+  beads.frustumCulled = false;
+  group.add(beads);
   const m = new THREE.Matrix4();
   return (time) => {
+    beads.instanceMatrix.needsUpdate = true;
     for (let i = 0; i < count; i++) {
       const t = time * (1.6 + hash(i) * 1.2) + hash(i + 0.5), age = frac(t), id = i + Math.floor(t) * count;
       const x = (hash(id + 0.13) - 0.5) * w, z = (hash(id + 0.77) - 0.5) * d + zOffset;
       const size = allow(x, z) ? (0.04 + age * 0.22) * (1 - age * age) : 0;
       rings.setMatrixAt(i, m.makeScale(size, 1, size).setPosition(x, y, z));
+      const flight = age / 0.38;
+      for (let k = 0; k < BEADS; k++) {
+        const angle = hash(id + k * 3.1) * 6.283, reach = (0.06 + hash(id + k) * 0.1) * flight;
+        const bead = size && flight < 1 ? 0.022 * (1 - flight * 0.6) : 0;
+        beads.setMatrixAt(i * BEADS + k, m.makeScale(bead, bead, bead)
+          .setPosition(x + Math.cos(angle) * reach, y + 4 * flight * (1 - flight) * (0.07 + hash(id + k + 0.5) * 0.09), z + Math.sin(angle) * reach));
+      }
     }
     rings.instanceMatrix.needsUpdate = true;
   };
