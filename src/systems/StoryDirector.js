@@ -67,12 +67,34 @@ function followShot(stage, shot) {
   return facing > 0.5 ? headShot(shot) : frontShot(stage, { front: shot.follow, distance: Math.hypot(x, z) });
 }
 
-/** Shot wajah yang ditentukan sutradara: sudut relatif terhadap arah hadap tokoh, tanpa pencarian otomatis. */
+/** Seberapa jauh tokoh lain masuk ke garis pandang wajah → kamera (0 = bersih). */
+function blocking(stage, actor, head, [x, , z], width) {
+  let worst = 0;
+  for (const other of Object.values(stage.actors)) {
+    if (other === actor || !other.ch.object.visible) continue;
+    const p = other.ch.object.position, k = Math.max(0, Math.min(1, ((p.x - head.x) * x + (p.z - head.z) * z) / (x * x + z * z)));
+    if (k > 0.2) worst = Math.max(worst, width - Math.hypot(p.x - head.x - x * k, p.z - head.z - z * k));
+  }
+  return worst;
+}
+
+/** Shot wajah yang ditentukan sutradara: sudut relatif terhadap arah hadap tokoh. Sudutnya hanya digeser bila tokoh lain menutupi wajah. */
 function faceShot(stage, { face, turn, distance, fov, rise = 0.05, toward }) {
   // `toward` [x, z]: patok ke arah pandang akhir, untuk tokoh yang masih berputar saat cut
   const actor = stage.actors[face], p = actor.ch.object.position;
-  const h = (toward ? Math.atan2(toward[0] - p.x, toward[1] - p.z) : actor.heading) + turn;
-  return { head: face, offset: [Math.sin(h) * distance, rise, Math.cos(h) * distance], fov };
+  const yaw = toward ? Math.atan2(toward[0] - p.x, toward[1] - p.z) : actor.heading;
+  const at = (t, lift) => [Math.sin(yaw + t) * distance, rise + lift, Math.cos(yaw + t) * distance];
+  actor.ch.object.updateMatrixWorld(true);
+  const head = actor.ch.head.localToWorld(new Vector3(0, 1.3, 0));
+  // geser ke sisi yang sama dengan pilihan sutradara dulu, supaya garis pandang antar-shot tidak melompat
+  const side = Math.sign(turn) || 1;
+  let best = null;
+  for (const [extra, lift] of [[0, 0], [0.3, 0], [0.55, 0], [0.55, 0.35], [0.85, 0.35], [-0.3, 0], [-0.55, 0.35]]) {
+    const offset = at(turn + side * extra, lift), cover = blocking(stage, actor, head, offset, 0.9);
+    if (!best || cover < best.cover - 0.05) best = { offset, cover };
+    if (cover === 0) break;
+  }
+  return { head: face, offset: best.offset, fov };
 }
 
 /** POV dari balik bahu: tokoh tetap terlihat di tepi frame, pandangan ke `toward` [x, y, z]. side > 0 = kamera di kanan tokoh. */
