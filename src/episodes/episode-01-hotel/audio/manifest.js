@@ -35,6 +35,7 @@ export const voice = {
   "ev05_05_lina": url("voice/ev05_05_lina.mp3"),
   "ev05_06_ari": url("voice/ev05_06_ari.mp3"),
   "ev05_07_lina": url("voice/ev05_07_lina.mp3"),
+  "ev05_08_ari": url("voice/ev05_08_ari.mp3"),
   "ev05_09_lina": url("voice/ev05_09_lina.mp3"),
   "ev05_10_ari": url("voice/ev05_10_ari.mp3"),
   "ev05_11_lina": url("voice/ev05_11_lina.mp3"),
