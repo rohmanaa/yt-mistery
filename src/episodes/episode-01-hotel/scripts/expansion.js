@@ -6,7 +6,7 @@ const A = 'ari', L = 'lina', P = 'attendant';
 export const expansion = {
   'EV-01': [
     [L, '', 'melihat sekitar', 'penasaran'], [A, 'Alamatnya cocok dengan foto di arsip.'], [L, 'Arsip itu bilang hotel ini tutup dua puluh tahun lalu.', null, 'khawatir'],
-    [A, 'Kalau tutup, siapa yang menyalakan lampunya?', 'berpikir'], [L, 'Jendela lantai tiga… tadi ada bayangan.', 'menunjuk', 'curiga'], [A, 'Mungkin tirai. Kita cek dari dalam.', null, 'serius'] ],
+    [A, 'Kalau tutup, siapa yang menyalakan lampunya?', 'berpikir'], [L, 'Jendela lantai tiga… tadi ada bayangan.', 'menunjuk', 'curiga'], [A, 'Mungkin tirai. Kita cek dari dalam.', 'idle', 'serius'] ],
   'EV-02': [
     [A, '', 'melihat sekitar', 'penasaran'], [A, 'Debunya tebal, tapi belnya bersih.', 'berpikir'],
     [P, 'Selamat malam, Mas Ari. Mbak Lina.'], [L, 'Kita belum menyebut nama.', null, 'takut'], [A, 'Anda kenal kami?', null, 'kaget'],
