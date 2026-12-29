@@ -62,11 +62,12 @@
     c.style.opacity = opacity;
   }
 
-  let seg, index, total;
+  let seg, index, total, steps, lastStep;
   async function begin(next, order) {
-    seg = next; index = 0; total = frames(seg);
+    seg = next; index = 0; total = frames(seg); lastStep = {};
+    if (!steps) { const m = await import(new URL('src/systems/footsteps.js', location.href).href); steps = { take: m.takeContacts, surfaces: m.SURFACES }; }
     seed(order + 1);
-    s.audio.step = 0; // irama langkah dimulai sama di setiap putaran
+    for (const a of Object.values(s.manager.actors ?? {})) a.loco.contacts?.splice(0); // sisa putaran sebelumnya dibuang
     window.pv.card.style.opacity = 0;
     s.player.stop();
     document.querySelector('#caption').textContent = '';
@@ -94,9 +95,8 @@
     const t = index * DT;
     if (seg.type === 'event') {
       if (index) s.player.tick(); s.advance(DT, false);
-      // langkah kaki, sama dengan aplikasi live (Bootstrap.js). Diam bila tidak ada tokoh tampak yang berjalan
-      // atau bila audio mati (putaran gambar).
-      s.audio.footsteps(DT, Object.values(s.manager.actors).some((a) => a.ch.object.visible && a.loco.speed > 0.2));
+      // langkah kaki, sama dengan aplikasi live (Bootstrap.js): dipicu kontak telapak. Diam bila audio mati.
+      for (const c of steps.take(s.manager.actors, t, lastStep)) s.audio.footstep(c, steps.surfaces[s.manager.id], s.engine.camera.position.distanceTo(c.at));
     }
     else if (seg.type === 'title') { s.advance(DT); card(seg, ramp(t, seg.titleAt, seg.titleAt + 1.4) * (1 - ramp(t, seg.seconds - 1.4, seg.seconds - 0.2))); }
     else {
