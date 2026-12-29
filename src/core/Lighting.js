@@ -7,6 +7,7 @@ export function applyLook(engine, look) {
   engine.scene.fog = engine.fog;
   engine.renderer.toneMappingExposure = look.exposure;
   engine.bloom.strength = look.bloom;
+  engine.distortion.look(look.grade);
   const lights = new THREE.Group();
   lights.add(new THREE.HemisphereLight(...look.hemi));
   if (look.sun) {

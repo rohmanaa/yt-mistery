@@ -117,7 +117,7 @@ export function buildLobby({ embedded = false, liftSet = false, quality = 'high'
       main.intensity = 38 * (Math.sin(t * 0.7) > 0.97 ? 0.55 + 0.45 * Math.sin(t * 40) : 1);
       shafts.update(t, (i) => (i === 0 ? Math.max(0, main.intensity / 38) : 1));
     },
-    look: { faceFill: [0xffe6cc, 0.6], bg: 0x07060a, fog: [0x1a100a, 0.012], hemi: [0xffd9ae, 0x1a1420, 0.85], sun: [0x8fa8e8, 0.7, [-20, 14, 6]], exposure: 1.1, bloom: 0.45 },
+    look: { grade: { tint: [1.05, 1, 0.93], saturation: 0.96, contrast: 1.04 }, faceFill: [0xffe6cc, 0.6], bg: 0x07060a, fog: [0x1a100a, 0.016], hemi: [0xffd9ae, 0x1a1420, 0.85], sun: [0x8fa8e8, 0.7, [-20, 14, 6]], exposure: 1.1, bloom: 0.45 },
     spawn: { ari: [-0.6, 0, 13.2, Math.PI], lina: [0.6, 0, 14.4, Math.PI], attendant: [0, 0, -9.2, 0] },
     shots: {
       establishing: { from: [0, 6.5, 11], to: [0, 5.5, 9], look: [0, 2.5, -8], fov: 55 },

@@ -71,7 +71,7 @@ export function buildLift() {
       liftFloor3: () => { ride = -1; show(3); light(keys[2], false); hall.visible = false; corridor.visible = true; },
     },
     update: (dt, t) => { lobby.update(dt, t); if (ride >= 0) { ride += dt; show(ride < 2 ? 1 : ride < 4.5 ? 2 : 3); } },
-    look: { faceFill: [0xffe6cc, 0.5], bg: 0x07060a, fog: [0x140c08, 0.014], hemi: [0xffd9ae, 0x1a1420, 0.75], sun: null, exposure: 1.1, bloom: 0.3 },
+    look: { grade: { tint: [1.03, 1, 0.95], saturation: 0.93, contrast: 1.04 }, faceFill: [0xffe6cc, 0.5], bg: 0x07060a, fog: [0x140c08, 0.014], hemi: [0xffd9ae, 0x1a1420, 0.75], sun: null, exposure: 1.1, bloom: 0.3 },
     spawn: { ari: [1, 0, 6.8, Math.PI], lina: [-0.7, 0, 8, Math.PI], attendant: [0, 0, 11, Math.PI] },
     shots: {
       establishing: { from: [0, 3.6, 12], to: [0, 3.2, 8.5], look: [0, 2.4, -5], fov: 48 },
@@ -170,7 +170,7 @@ export function buildSecret404() {
       door.handle.rotation.z = -0.8 * Math.sin((Math.PI * (2.4 - knock)) / 2.4);
       seepMat.emissiveIntensity = hit ? 0.7 : 0.18;
     },
-    look: { faceFill: [0xe8ecff, 0.9], bg: 0x050000, fog: [0x1c0303, 0.04], hemi: [0xd19a92, 0x221a26, 1.35], sun: null, exposure: 1.2, bloom: 0.4 },
+    look: { grade: { tint: [1, 0.99, 0.99], saturation: 0.86, contrast: 1.05 }, faceFill: [0xe8ecff, 0.9], bg: 0x050000, fog: [0x1c0303, 0.04], hemi: [0xd19a92, 0x221a26, 1.35], sun: null, exposure: 1.2, bloom: 0.4 },
     spawn: { ari: [-0.5, 0, -12, Math.PI], lina: [0.7, 0, -10.6, Math.PI], attendant: null },
     shots: {
       establishing: { from: [0, 2.6, 3], look: [0, 1.6, -20], fov: 40 },
@@ -194,7 +194,7 @@ export function buildEnding() {
     group, ceiling,
     story: { whiteOpen: () => white.openTo(1, { rate: 0.2 }) },
     update: (dt) => white.update(dt),
-    look: { faceFill: [0xcfe0ff, 0.35], bg: 0x040102, fog: [0x14060a, 0.035], hemi: [0xb46a72, 0x0a0508, 0.5], sun: null, exposure: 1.05, bloom: 0.45 },
+    look: { grade: { tint: [0.97, 0.99, 1.03], saturation: 0.85, contrast: 1.03 }, faceFill: [0xcfe0ff, 0.35], bg: 0x040102, fog: [0x14060a, 0.035], hemi: [0xb46a72, 0x0a0508, 0.5], sun: null, exposure: 1.05, bloom: 0.45 },
     spawn: { ari: [-0.5, 0, 4, Math.PI], lina: [0.9, 0, 4.6, Math.PI], attendant: null },
     shots: {
       static: { from: [0, 1.7, 8], look: [0, 1.7, -6], fov: 36 },

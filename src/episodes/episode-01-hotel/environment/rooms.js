@@ -61,7 +61,7 @@ export function buildRoom307() {
     group, ceiling: [ceiling, ...hallCeilings], update: (dt) => { door.update(dt); guest.update(dt); }, item: guest.group,
     story: { bookOpen: guest.open, bookFlip: guest.flip, secondDoor: () => { extra.visible = true; }, doorOpen: door.open, doorClose: door.close, doorIsOpen: () => door.set(1) },
     anomalies: anomalies307,
-    look: { faceFill: [0xffdcc0, 0.75], bg: 0x050407, fog: [0x140c0a, 0.008], hemi: [0xffd2a8, 0x241c38, 1.15], sun: null, exposure: 1.16, bloom: 0.4 },
+    look: { grade: { tint: [1.02, 0.99, 0.97], saturation: 0.9, contrast: 1.04 }, faceFill: [0xffdcc0, 0.75], bg: 0x050407, fog: [0x140c0a, 0.012], hemi: [0xffd2a8, 0x241c38, 1.15], sun: null, exposure: 1.16, bloom: 0.4 },
     spawn: { ari: [1.1, 0, 1.4, 2.2], lina: [-0.8, 0, 2, Math.PI], attendant: [-3.2, 0, 3.1, 2.1] },
     shots: {
       establishing: { from: [0, 3.8, 8.5], to: [0, 3.2, 7.6], look: [0, 1.5, -1], fov: 44 },
@@ -114,7 +114,7 @@ export function buildBasement({ quality = 'high' } = {}) {
       lights[0].intensity = Math.sin(t * 2.1) > 0.7 && Math.sin(t * 43) > 0.2 ? 1.5 : 10;
       shafts.update(t, (i) => (i === 0 ? lights[0].intensity / 10 : 1)); // berkas ikut berkedip
     },
-    look: { faceFill: [0xd6e4ff, 0.35], bg: 0x03050a, fog: [0x0a1018, 0.03], hemi: [0x9fbbe0, 0x0c0c10, 0.75], sun: null, exposure: 1.15, bloom: 0.35 },
+    look: { grade: { tint: [0.94, 1, 1.05], saturation: 0.82, contrast: 1.06 }, faceFill: [0xd6e4ff, 0.35], bg: 0x03050a, fog: [0x0a1018, 0.03], hemi: [0x9fbbe0, 0x0c0c10, 0.75], sun: null, exposure: 1.15, bloom: 0.35 },
     spawn: { ari: [-1, 0, 1, Math.PI], lina: [1, 0, 2.4, Math.PI], attendant: [0, 0, -7.6, 0] },
     shots: {
       establishing: { from: [0, 3.8, 11], to: [0, 3.2, 9], look: [0, 1.8, -6], fov: 52 },
@@ -183,7 +183,7 @@ export function buildRooftop() {
   return {
     group, update: (dt, t) => { rain(dt, t); wing.tick(dt); },
     story: { silhouetteShow: () => { figure.visible = true; }, wingLights: wing.light },
-    look: { faceFill: [0xfff0dc, 0.45], bg: 0x0d1a35, fog: [0x14264a, 0.01], hemi: [0x7fa0dc, 0x1c1a28, 2.1], sun: [0x9db8ff, 1.6, [14, 30, -20]], exposure: 1.1, bloom: 0.45 },
+    look: { grade: { tint: [0.93, 0.98, 1.09], saturation: 0.92, contrast: 1.04 }, faceFill: [0xfff0dc, 0.45], bg: 0x0d1a35, fog: [0x14264a, 0.013], hemi: [0x7fa0dc, 0x1c1a28, 2.1], sun: [0x9db8ff, 1.6, [14, 30, -20]], exposure: 1.1, bloom: 0.45 },
     spawn: { ari: [-1, 0, 3, Math.PI], lina: [1.2, 0, 4, Math.PI], attendant: [2, 0, -10, 0] },
     shots: {
       establishing: { from: [28, 14, 30], to: [22, 12, 33], look: [0, 1, -2], fov: 44 },

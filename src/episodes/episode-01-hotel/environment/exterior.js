@@ -79,7 +79,7 @@ export function buildExterior({ quality }) {
   return {
     group, update, ground: stepHeight, doors: [],
     story: { doorOpen: doors.open, doorClose: doors.close, silhouetteShow: () => { figure.visible = true; }, silhouetteHide: () => { figure.visible = false; } },
-    look: { faceFill: [0xffe6cc, 0.4], bg: 0x0d1a33, fog: [0x14264a, 0.0085], hemi: [0x7fa3e8, 0x181420, 2.0], sun: [0x9db8ff, 1.7, [-30, 45, 40]], exposure: 1.1, bloom: 0.5 },
+    look: { grade: { tint: [0.93, 0.98, 1.1], saturation: 0.94, contrast: 1.05 }, faceFill: [0xffe6cc, 0.4], bg: 0x0d1a33, fog: [0x14264a, 0.012], hemi: [0x7fa3e8, 0x181420, 2.0], sun: [0x9db8ff, 1.7, [-30, 45, 40]], exposure: 1.1, bloom: 0.5 },
     spawn: { ari: [...ari, Math.PI], lina: [...lina, Math.PI], attendant: [0, 0.6, 19, 0] },
     shots: {
       establishing: { from: [-20, 7, 62], to: [-12, 6.5, 57], look: [0, 11, 4], fov: 44 },
