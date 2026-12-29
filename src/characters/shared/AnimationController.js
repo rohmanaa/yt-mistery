@@ -17,6 +17,7 @@ import { EyeController } from './EyeController.js';
 import { solveArm } from './JointController.js';
 import { setBook, releaseBook, applyBook } from './bookHold.js';
 import { otherPresenceArgs, beginReturn } from './otherPresenceState.js';
+import { setProp, clearProps, applyProps } from './pocketProps.js';
 import { openDoor, closeDoor, tryDoor, pickUp, aimTorch } from './Interaction.js';
 
 const { clamp, damp } = THREE.MathUtils;
@@ -61,6 +62,8 @@ export class AnimationController {
     this.cancel();
     this.drop();
     releaseBook(this);
+    clearProps(this);
+    this.climb = null;
     this.eyes?.reset();
     this.hand = { point: new THREE.Vector3(), w: 0, grip: 0, twist: 0 };
     this.body = { crouch: 0, lean: 0 };
@@ -181,6 +184,9 @@ export class AnimationController {
 
   /** Tekan tombol dengan tangan kiri (IK), lalu turunkan lagi. */
   press([x, y, z, hold = 1.1]) { this.pressing = { point: this.ch.object.position.clone().set(x, y, z), t: 0, hold }; }
+  /** Telusuri garis dengan tangan kiri: titik-titik dunia dilalui dalam `seconds`. */
+  trace({ path, seconds }) { this.press([...path[0], seconds]); this.pressing.path = path.map((p) => this.pressing.point.clone().set(...p)); }
+  setProp(name, where) { setProp(this, name, where); }
   /** Kartu kunci 307 di tangan kiri. */
   holdCard() {
     const hand = this.ch.rig.LeftHand;
@@ -268,6 +274,7 @@ export class AnimationController {
       for (const [joint, lowest] of CARRY_LIMIT) { const r = pose.r[joint]; if (r) r[0] = Math.max(r[0], lowest); }
     }
     applyBook(this, pose, dt);
+    applyProps(this, pose);
     pose.add('Spine', 0.95 * crouch + lean).add('Neck', -0.35 * crouch).move('Hips', 0, -1.2 * crouch, -0.3 * crouch);
     loco.solveFeet(pose, dt);
     this.joints.apply(pose);
@@ -299,6 +306,10 @@ function limitHead(pose, limit) {
 function pressLayer(a, pose, dt) {
   const p = a.pressing, rig = a.ch.rig;
   p.t += dt;
+  if (p.path) { // bergerak menyusuri titik-titik setelah tangan sampai di titik pertama
+    const k = Math.max(0, Math.min(0.999, (p.t - 0.5) / (p.hold - 0.5))) * (p.path.length - 1), i = Math.floor(k);
+    p.point.lerpVectors(p.path[i], p.path[i + 1], k - i);
+  }
   const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
   const w = ease(p.t / 0.5) * (1 - ease((p.t - p.hold) / 0.5));
   const target = rig.LeftShoulder.worldToLocal(p.point.clone()).sub(rig.LeftUpperArm.position);

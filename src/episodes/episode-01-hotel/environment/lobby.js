@@ -70,7 +70,7 @@ export function buildLobby({ embedded = false, liftSet = false, quality = 'high'
   for (const [x, z, s] of [[-1.19, -6.87, 0.035], [-1.62, -6.85, 0.022]]) b.box(flat(0x0b1450, 1), s, 0.006, s * 0.8, x, 1.48, z);
   // brosur hotel: hanya tiga lantai
   const brochure = textSign(['RIVERMIST', 'LANTAI 3', 'LANTAI 2', 'LANTAI 1'], 0.46, 0.5, { glow: false, bg: '#d9cba6', color: '#2b1a10' });
-  brochure.position.set(0.98, 1.45, -6.98); brochure.rotation.x = -Math.PI / 2; b.add(brochure);
+  brochure.position.set(-2.7, 1.45, -6.98); brochure.rotation.x = -Math.PI / 2; brochure.name = 'brosur-meja'; b.add(brochure);
   // Tangga kayu di kanan
   for (let i = 0; i < 12; i++) {
     b.box('wood', 4, 0.42 * (i + 1), 0.75, 12.6, 0.21 * (i + 1), 2 - i * 0.75).box('carpet', 2, 0.06, 0.75, 12.6, 0.42 * (i + 1) + 0.03, 2 - i * 0.75);
@@ -130,7 +130,8 @@ export function buildLobby({ embedded = false, liftSet = false, quality = 'high'
   group.add(shafts.group);
   return {
     group, ceiling,
-    story: { doorOpen: doors.open, doorIsOpen: openInner, doorClose: doors.close }, doors: [],
+    story: { doorOpen: doors.open, doorIsOpen: openInner, doorClose: doors.close,
+      takeBrochure: () => { const sheet = group.getObjectByName('brosur-meja'); if (sheet) sheet.visible = false; } }, doors: [],
     update: (dt, t) => {
       doors.update(dt); rain(dt); glass(dt); drift(t);
       main.intensity = 38 * (Math.sin(t * 0.7) > 0.97 ? 0.55 + 0.45 * Math.sin(t * 40) : 1);

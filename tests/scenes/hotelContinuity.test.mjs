@@ -102,3 +102,19 @@ test('"Ada cahaya putih" diucapkan sesudah pintunya mulai terbuka', () => {
   const line = steps.find((s) => s.say?.[1] === 'Ada cahaya putih di ujung sana.').at;
   assert.ok(click < glow && glow < line);
 });
+
+test('brosur punya asal: diambil di resepsionis, disimpan, lalu dibandingkan dengan denah 307', () => {
+  const of = (id) => episode.timeline.find((e) => e.id === id).steps;
+  const places = (id) => of(id).filter((s) => s.prop?.[1] === 'brochure').map((s) => s.prop[2]);
+  assert.equal(places('EV-02')[0], 'hand');
+  assert.ok(of('EV-02').some((s) => s.world === 'takeBrochure'));
+  for (const id of ['EV-03', 'EV-04', 'EV-06', 'EV-07', 'EV-08', 'EV-09']) assert.deepEqual(places(id), ['pocket'], id);
+  const open = of('EV-05').find((s) => s.prop?.[2] === 'hand').at, trace = of('EV-05').find((s) => s.trace).at;
+  assert.ok(open < trace, 'brosur dibandingkan dulu, baru denah ditelusuri');
+});
+
+test('pintu putih menuju tangga: mereka menaikinya sebelum kilatan putih', () => {
+  const steps = episode.timeline.find((e) => e.id === 'EV-08').steps;
+  const climb = steps.find((s) => s.climb).at, flash = steps.find((s) => s.page?.white).at;
+  assert.ok(steps.find((s) => s.world === 'whiteOpen').at <= climb && climb + 4 < flash);
+});

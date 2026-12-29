@@ -1,7 +1,7 @@
 import { Raycaster, Vector3 } from 'three';
 // Penerjemah data kejadian menjadi cue untuk Timeline Controller. Tidak mengenal episode tertentu.
 import { setExpression } from '../characters/shared/CharacterBuilder.js';
-export const OPS = ['press', 'card', 'shot', 'say', 'walk', 'set', 'look', 'pick', 'tryDoor', 'visible', 'sense', 'otherPresence', 'world', 'sound', 'face', 'mood', 'book', 'page', 'music', 'sfx', 'place'];
+export const OPS = ['press', 'card', 'shot', 'say', 'walk', 'set', 'look', 'pick', 'tryDoor', 'visible', 'sense', 'otherPresence', 'world', 'sound', 'face', 'mood', 'book', 'page', 'music', 'sfx', 'place', 'prop', 'trace', 'climb'];
 
 /** Isian wajah per adegan: look.faceFill = [warna, intensitas]; bawaannya hangat dan halus. */
 const withFill = (stage, shot) => ({ ...shot, fill: stage.world.look?.faceFill ?? [0xffe2c4, 0.45] });
@@ -131,6 +131,9 @@ export function runStep(step, stage, io, hold, line) {
   }
   if (step.pick) a.pickUp(stage.world.item);
   if (step.press) a.press(step.press);
+  if (step.trace) a.trace(step.trace);
+  if (step.prop) stage.actors[step.prop[0]].setProp(step.prop[1], step.prop[2]);
+  if (step.climb !== undefined) a.climb = step.climb;
   if (step.card !== undefined) step.card ? a.holdCard() : a.dropCard();
   if (step.tryDoor) a.tryDoor(stage.world.doors[0]);
   if (step.visible) stage.actors[step.visible[0]].ch.object.visible = step.visible[1];

@@ -10,7 +10,7 @@ export function directKeyHandoff(e) {
   return { ...e, duration: e.duration + EXTRA, steps: [...later,
     cut(28.9, [2.5, 2.25, -5.6], [1.35, 1.6, -7.25], 30), // bel bersih di antara debu
     cut(40.2, [-1.45, 2.7, -6.25], [-1.45, 1.45, -7.02], 32), // register: nama mereka sudah tertulis
-    cut(48, [0.98, 2.6, -6.2], [0.98, 1.45, -6.98], 32), // brosur: tiga lantai
+    cut(48, [-2.7, 2.6, -6.2], [-2.7, 1.45, -6.98], 32), // brosur: tiga lantai
     cut(AT, [-7.4, 3.4, -3.4], [-2.6, 1.2, -7.6], 42), // Attendant keluar dari balik meja
     walk(AT, 'attendant', -4.1, -9.4), walk(AT + 0.6, 'ari', -3.6, -5.3), walk(AT + 1.2, 'lina', -2, -4.8),
     walk(AT + 3.6, 'attendant', -4.1, -6.8), { at: AT + 4, actor: 'attendant', card: true },

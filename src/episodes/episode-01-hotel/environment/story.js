@@ -87,17 +87,19 @@ export function buildLift() {
  * Pintu putih di ujung lorong: pintu sungguhan di dinding, dengan ruang terang di belakangnya.
  * Ruang lokal: muka pintu menghadap +z. Dipakai lorong 404 (EV-07) dan adegan di depan pintu (EV-08).
  */
-function createWhiteEnd(parent, z, ry = 0) {
+function createWhiteEnd(parent, z, ry = 0, { stairs = false } = {}) {
   const g = new THREE.Group();
   g.position.z = z; g.rotation.y = ry;
   const b = new Builder();
   for (const s of [-1, 1]) {
-    b.box('wallpaper', 1.45, 4.5, 0.4, s * 1.675, 2.25, 0).box('black', 0.1, 3.3, 2, s * 1.05, 1.65, -1.2);
+    b.box('wallpaper', 1.45, 4.5, 0.4, s * 1.675, 2.25, 0).box('black', 0.1, stairs ? 6 : 3.3, stairs ? 4.4 : 2, s * 1.05, stairs ? 3 : 1.65, stairs ? -2.4 : -1.2);
     b.box('trim', 0.18, 3.3, 0.55, s * 1.04, 1.65, 0.05);
   }
   b.box('wallpaper', 1.9, 1.3, 0.4, 0, 3.85, 0).box('trim', 2.26, 0.16, 0.55, 0, 3.28, 0.05).box('floorWood', 2.2, 0.4, 2.2, 0, -0.2, -1.2);
+  // tangga tersembunyi: anak tangga naik ke dalam cahaya
+  if (stairs) for (let i = 0; i < 9; i++) b.box('stone', 2, (i + 1) * 0.2, 0.34, 0, (i + 1) * 0.1, -0.47 - i * 0.34).box('trim', 2, 0.04, 0.05, 0, (i + 1) * 0.2, -0.32 - i * 0.34);
   g.add(b.build());
-  const pane = box(2.1, 3.3, 0.05, owned(new THREE.MeshBasicMaterial({ color: 0xe4efff, fog: false })), 0, 1.65, -2.2);
+  const pane = box(2.1, stairs ? 4.6 : 3.3, 0.05, owned(new THREE.MeshBasicMaterial({ color: stairs ? 0xaebfdc : 0xe4efff, fog: false })), 0, stairs ? 4 : 1.65, stairs ? -4.6 : -2.2);
   pane.castShadow = false;
   g.add(pane);
   const door = createSwingDoor(g, 0, 0, 0.12, { w: 1.9, h: 3.2, material: 'white', passable: true });
@@ -112,7 +114,7 @@ function createWhiteEnd(parent, z, ry = 0) {
     const k = open * open * (3 - 2 * open);
     door.pivot.rotation.y = k * 1.7; // berayun menjauh, ke dalam cahaya
     pane.visible = open > 0;
-    light.intensity = k * 16;
+    light.intensity = k * (stairs ? 5 : 16);
   };
   pose();
   return {
@@ -199,7 +201,7 @@ export function buildEnding() {
   corridor.position.z = 2;
   for (const i of [-1, 0, 1]) { const m = corridorModule(i, { lamps: false }); corridor.add(m.group); ceiling.push(m.ceiling); }
   group.add(corridor);
-  const white = createWhiteEnd(group, -6);
+  const white = createWhiteEnd(group, -6, 0, { stairs: true });
   white.openTo(0.6, { instant: true }); // sudah renggang
   for (const [z, i] of [[-1.5, 2], [6, 6]]) { const l = new THREE.PointLight(0xff2418, i, 11, 1.3); l.position.set(0, 3.4, z); group.add(l); }
   return {

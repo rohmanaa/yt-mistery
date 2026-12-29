@@ -10,12 +10,12 @@ export function guestBookScene(e) {
   const touch = (at, x, z, extra) => ({ at, actor: 'ari', press: [x, 1.24, z], ...extra });
   steps.push(
     cut(66.9, [-0.6, 2.3, 0.9], [-3.9, 1.5, -1.6], 46),
-    cut(68.6, [2.3, 2.4, 0.9], [3.94, 2.2, 0.3], 36),
+    cut(68.6, [1.9, 2.5, -0.6], [3.94, 2.2, -1.9], 36),
     cut(71.4, [0.2, 2.2, -0.2], [-3.95, 1.4, -1.6], 40),
     // Ari tetap di sisi aman ranjang; perintah ini juga mencegah reaksi otomatis membawanya menembus kasur
     { at: 29.2, actor: 'ari', walk: [2.2, 0.7] },
     // denah dinding diperlihatkan sebelum Ari menyimpulkan apa pun
-    cut(22.6, [2.3, 2.4, 0.9], [3.94, 2.2, 0.3], 36),
+    cut(22.6, [1.9, 2.5, -0.6], [3.94, 2.2, -1.9], 36),
     cut(78, [0.6, 2.7, 2.6], [3.2, 1.2, 0], 44), { at: 78.2, actor: 'ari', walk: [2.55, 0.1] },
     { at: 82.2, actor: 'ari', look: [3.4, 1.1, 0.1] },
     cut(83, [3.2, 2.35, 1.45], [3.15, 1.15, 0], 38), touch(83.3, 3.15, 0.4), { at: 84, world: 'bookOpen', sound: 'pageTurn' },

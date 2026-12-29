@@ -85,6 +85,9 @@ export class Stage extends SceneManager {
     Object.values(this.actors).forEach((a) => a.update(dt));
     const ground = this.world.ground; // tangga dan teras: kaki mengikuti tinggi pijakan
     if (ground) for (const a of Object.values(this.actors)) { const p = a.ch.object.position; p.y = ground(p.x, p.z); }
+    for (const a of Object.values(this.actors)) if (a.climb) { // anak tangga di balik pintu putih
+      const p = a.ch.object.position; p.y = Math.max(0, a.climb.z0 - p.z) * a.climb.slope;
+    }
     this.updateKeyShadow();
     this.effects.update(step, this.sense.focus, this.sense.strength);
   }

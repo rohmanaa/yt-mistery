@@ -26,8 +26,9 @@ export function buildRoom307({ quality = 'high' } = {}) {
   guest.group.userData.approach = Math.PI / 2;
   b.add(guest.group);
   // Petunjuk: denah lantai yang menggambar 307 berulang, lalu 404
-  const plan = textSign(['DENAH LANTAI 3', '305  306  307', '307  307  307', '        >> 404'], 1.5, 1, { glow: false, bg: '#d9cba6', color: '#2b1a10' });
-  plan.position.set(3.94, 2.2, 0.3); plan.rotation.y = -Math.PI / 2; b.add(plan);
+  const plan = textSign(['DENAH LANTAI 3', '305  306  307', '307  307  307', '>> 404', 'KE RUANG BAWAH'], 1.5, 1.1, { glow: false, bg: '#d9cba6', color: '#2b1a10' });
+  plan.position.set(3.94, 2.15, -1.9); plan.rotation.y = -Math.PI / 2; b.add(plan);
+  b.box('red', 0.02, 0.47, 0.035, 3.86, 2.015, -2.42).box('red', 0.02, 0.035, 0.34, 3.86, 1.79, -2.25); // garis turun dari 307
   createAccessCard(b, 1.25, 0.9, -3.15);
   furn(b, 'nightstand', -3.35, -3.4);
   createVoxelLamp(b, 'table', -3.35, 0.88, -3.4, { intensity: 4, distance: 6 });

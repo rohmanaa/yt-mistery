@@ -14,6 +14,8 @@ import { expand } from './expansion.js';
 import { directDoorGap } from './doorGap.js';
 import { directRoom307 } from './room307Lina.js';
 import { directHallway } from './hallwayWatcher.js';
+import { directPropTrail } from './propTrail.js';
+import { directWhiteStairs } from './whiteStairs.js';
 import { directKeyHandoff, keepCard } from './keyHandoff.js';
 import { withAudio } from '../audio/cues.js';
 const say = (at, who, text) => ({ at, say: [who, text] });
@@ -41,7 +43,7 @@ const base = [
     { at: 0, visible: ['attendant', false] }, cut(0, 'establishing'), act(0.5, 'lina', 'melihat sekitar'),
     { at: 2, actor: 'ari', pick: true }, cut(4, 'wide'),
     say(10, 'ari', 'Buku nomor 307. Sama dengan kamar ini.'),
-    { at: 13, actor: 'ari', look: [3.94, 2.2, 0.3] }, say(13.5, 'ari', 'Di denah ini kamar 307 digambar berkali-kali.'),
+    { at: 13, actor: 'ari', look: [3.94, 2.2, -1.9] }, say(13.5, 'ari', 'Di denah ini kamar 307 digambar berkali-kali.'),
     cut(15.5, { follow: 'lina', offset: [-1.3, 0.8, -1.7], fov: 36 }), { at: 16.5, world: 'secondDoor' },
     { at: 17.5, sense: 'kamar-307', patch: { active: true } },
     cut(27, { from: [0.8, 2.4, 1.6], look: [-3.9, 1.4, -1.6], fov: 50 }),
@@ -76,7 +78,8 @@ const staged = directed.map((e) => (e.scene === 'lobby' ? e : { ...e, steps: [{ 
   .map((e) => (e.id === 'EV-04' ? directCorridorEntry(directLeaveCorridor(e)) : e.id === 'EV-05' ? directLeaveRoom(directEnterRoom(e)) : e.id === 'EV-06' ? directBasementTrip(e) : e.id === 'EV-07' ? directFloor4(e) : e))
   .map((e) => (e.id === 'EV-02' ? directKeyHandoff(e) : e.id === 'EV-03' || e.id === 'EV-04' ? keepCard(e) : e));
 
-export const timeline = staged.map((e) => (e.id === 'EV-05' ? guestBookScene(e) : e.id === 'EV-07' ? directDoorGap(e) : e));
+export const timeline = staged.map((e) => (e.id === 'EV-05' ? guestBookScene(e) : e.id === 'EV-07' ? directDoorGap(e) : e.id === 'EV-08' ? directWhiteStairs(e) : e))
+  .map(directPropTrail);
 
 // EV-07: dua baris Ari dimundurkan sebentar agar tidak menimpa suara indra keenam Lina yang baru selesai.
 const LATER = new Set(['Terkunci. Gagangnya dingin sekali.', 'Lina? Kamu tidak apa-apa?']);
