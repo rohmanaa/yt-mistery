@@ -17,6 +17,8 @@
       #caption{font:600 ${size}px/1.35 system-ui,"Segoe UI",sans-serif!important;bottom:${bottom}px!important;padding:0 8%!important;
         text-shadow:0 0 4px #000,0 2px 6px #000,0 0 18px #000!important}
       #page:not(.black):not(.white){transform:translateX(-50%) scale(2.6);transform-origin:top center}
+      ${edit.burn ? '' : '#caption{opacity:0!important}'}
+      .pv-title p{font:400 1.45vw/1.9 Georgia,serif;max-width:58vw;margin:0;color:#e4e1da}
       .pv{position:absolute;inset:0;z-index:5;pointer-events:none}
       .pv-title{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#f3eee2;font-family:Georgia,"Times New Roman",serif;text-shadow:0 4px 24px #000,0 0 8px #000}
       .pv-title small{font:600 1.35vw/1 system-ui,sans-serif;letter-spacing:.55em;color:#e0a860;margin-bottom:1.6vw}
@@ -44,6 +46,11 @@
 
   function card(seg, opacity) {
     const c = window.pv.card;
+    if (c.dataset.id !== seg.id && seg.type === 'disclaimer') {
+      c.dataset.id = seg.id;
+      c.replaceChildren(Object.assign(document.createElement('p'), { textContent: seg.text }));
+      Object.assign(c.style, { background: '#000', justifyContent: 'center', paddingTop: '0', textShadow: 'none' });
+    }
     if (c.dataset.id !== seg.id) {
       c.dataset.id = seg.id;
       c.replaceChildren(...[['small', seg.kicker], ['h1', seg.title], ['b', seg.label]].map(([tag, text]) => Object.assign(document.createElement(tag), { textContent: text })));
@@ -61,12 +68,15 @@
     seed(order + 1);
     window.pv.card.style.opacity = 0;
     s.player.stop();
+    document.querySelector('#caption').textContent = '';
     if (seg.type === 'title') {
       s.load(seg.scene); await wait(600);
       for (const a of Object.values(s.manager.actors)) a.ch.object.visible = false;
       s.manager.world.shots.__title = seg.camera;
       s.cut('__title', seg.seconds);
       s.audio.scene(seg.scene); s.audio.music(...seg.music);
+    } else if (seg.type === 'disclaimer') {
+      s.audio.scene(null); s.audio.music(null);
     } else if (seg.type === 'endcard') {
       s.audio.scene(null); s.audio.music(...seg.music);
     } else {
@@ -85,7 +95,7 @@
     else if (seg.type === 'title') { s.advance(DT); card(seg, ramp(t, seg.titleAt, seg.titleAt + 1.4) * (1 - ramp(t, seg.seconds - 1.4, seg.seconds - 0.2))); }
     else {
       s.advance(DT);
-      card(seg, ramp(t, 0.8, 2) * (1 - ramp(t, seg.seconds - 1.6, seg.seconds - 0.2)));
+      card(seg, ramp(t, seg.type === 'disclaimer' ? 0.3 : 0.8, seg.type === 'disclaimer' ? 1.3 : 2) * (1 - ramp(t, seg.seconds - 1.6, seg.seconds - 0.2)));
       if (seg.musicOutAt && t >= seg.musicOutAt) s.audio.music(null);
     }
     const tr = seg.in ?? { type: 'cut' }, left = 1 - ramp(t, 0, tr.seconds ?? 0.001);
@@ -101,7 +111,7 @@
 
   // ---------- audio: seluruh episode dicampur di OfflineAudioContext ----------
   let T = 0, offline = null, clips = [];
-  const live = new Set();
+  const live = new Set(), captions = [];
   class ClipAudio {
     constructor(url) { this.src = url; this.loop = false; this.paused = true; this._v = 1; this._pos = 0; this.clip = null; }
     get volume() { return this._v; }
@@ -116,6 +126,11 @@
   /** Catat volume tiap file yang sedang berbunyi pada bingkai ini. */
   function sample() {
     for (const p of live) { const e = p.clip.env; if (e[e.length - 1][1] !== p.volume) e.push([T, p.volume]); }
+    // teks dialog yang sedang tampil, untuk berkas subtitle
+    const text = seg.type === 'event' ? document.querySelector('#caption').textContent : '';
+    const last = captions.at(-1);
+    if (last && last.end === null && last.text !== text) last.end = +T.toFixed(3);
+    if (text && (!last || last.text !== text || (last.end !== null && last.end < T - DT))) captions.push({ start: +T.toFixed(3), end: null, text });
     T += DT;
   }
 
@@ -139,6 +154,10 @@
       while (next(false)) sample();
     }
     for (const p of [...live]) p.close();
+    for (const c of captions) c.end ??= +T.toFixed(3);
+    // disclaimer ikut masuk subtitle, supaya versi Inggrisnya tersedia
+    for (const [i, g] of edit.segments.entries()) if (g.type === 'disclaimer') captions.push({ start: marks[i].start + 0.3, end: marks[i].start + g.seconds - 0.3, text: g.text });
+    captions.sort((x, y) => x.start - y.start);
     const buffers = new Map();
     for (const url of new Set(clips.map((c) => c.url))) buffers.set(url, await offline.decodeAudioData(await (await fetch(url)).arrayBuffer()));
     for (const c of clips) {
@@ -158,7 +177,7 @@
     const n = out.length, data = new Float32Array(n * 2), l = out.getChannelData(0), r = out.getChannelData(1);
     for (let i = 0; i < n; i++) { data[i * 2] = l[i]; data[i * 2 + 1] = r[i]; }
     window.pv.pcm = new Uint8Array(data.buffer);
-    return { bytes: window.pv.pcm.length, seconds: n / config.sampleRate, marks, clips: clips.map((c) => ({ file: c.url.split('/').slice(-2).join('/'), start: +c.start.toFixed(2), end: +(c.end ?? T).toFixed(2) })) };
+    return { captions, bytes: window.pv.pcm.length, seconds: n / config.sampleRate, marks, clips: clips.map((c) => ({ file: c.url.split('/').slice(-2).join('/'), start: +c.start.toFixed(2), end: +(c.end ?? T).toFixed(2) })) };
   }
   const chunk = (from, size) => new Promise((resolve) => {
     const reader = new FileReader();

@@ -29,7 +29,8 @@ export async function openBrowser() {
   const { chromium } = require('playwright-core');
   const software = process.env.PRODUCE_SOFTWARE_GL === '1';
   const args = software ? ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--ignore-gpu-blocklist', '--enable-gpu'];
-  const tries = software ? [{}] : [{ channel: 'chrome' }, { channel: 'msedge' }, {}];
+  // CHROME_PATH: pakai browser tertentu bila disetel
+  const tries = process.env.CHROME_PATH ? [{ executablePath: process.env.CHROME_PATH }] : software ? [{}] : [{ channel: 'chrome' }, { channel: 'msedge' }, {}];
   let failure;
   for (const option of tries) {
     try { return await chromium.launch({ ...option, args }); } catch (e) { failure = e; }

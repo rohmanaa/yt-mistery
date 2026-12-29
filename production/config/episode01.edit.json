@@ -1,10 +1,12 @@
 {
-  "output": "EP01_THE_HOTEL_THAT_NEVER_ENDS_FINAL.mp4",
+  "output": "EP01_HOTEL_YANG_TAK_PERNAH_BERAKHIR_FINAL.mp4",
   "width": 1920, "height": 1080, "fps": 30, "crf": 18, "preset": "medium",
   "segments": [
     { "id": "EV-00", "type": "event", "in": { "type": "black", "seconds": 0.8 } },
+    { "id": "disclaimer", "type": "disclaimer", "seconds": 9, "in": { "type": "black", "seconds": 0.8 },
+      "text": "Film ini merupakan karya fiksi. Seluruh nama, karakter, tempat, dan peristiwa dalam cerita ini hanyalah rekaan. Kesamaan dengan orang, tempat, atau kejadian nyata merupakan kebetulan." },
     { "id": "title", "type": "title", "seconds": 9, "in": { "type": "black", "seconds": 2.2 },
-      "title": "THE HOTEL THAT NEVER ENDS", "kicker": "CINEMATIC VOXEL MYSTERY", "label": "EPISODE 01",
+      "title": "HOTEL YANG TAK PERNAH BERAKHIR", "kicker": "CINEMATIC VOXEL MYSTERY", "label": "EPISODE 01",
       "titleAt": 3.2, "music": ["theme", 0.55], "scene": "exterior",
       "camera": { "from": [3, 3, 82], "to": [-3, 8, 70], "look": [0, 25, 8], "fov": 46 } },
     { "id": "EV-01", "type": "event", "in": { "type": "dissolve", "seconds": 1.4 } },
@@ -17,7 +19,8 @@
     { "id": "EV-08", "type": "event", "in": { "type": "black", "seconds": 1.4 } },
     { "id": "EV-09", "type": "event", "in": { "type": "white", "seconds": 1.2 } },
     { "id": "end", "type": "endcard", "seconds": 8, "in": { "type": "black", "seconds": 1.5 },
-      "title": "THE HOTEL THAT NEVER ENDS", "label": "Bersambung…", "kicker": "CINEMATIC VOXEL MYSTERY", "music": ["ending", 0.4], "musicOutAt": 5 }
+      "title": "HOTEL YANG TAK PERNAH BERAKHIR", "label": "Bersambung…", "kicker": "CINEMATIC VOXEL MYSTERY", "music": ["ending", 0.4], "musicOutAt": 5 }
   ],
-  "subtitle": { "size": 40, "bottom": 66 }
+  "subtitle": { "size": 40, "bottom": 66 },
+  "burn": false
 }

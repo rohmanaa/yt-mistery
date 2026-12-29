@@ -29,6 +29,7 @@ export async function qc(file, { edit, info, expected, log, out }) {
     ['Codec H.264 + AAC', video?.[1] === 'h264' && sound?.[1] === 'aac', `${video?.[1]} / ${sound?.[1]}`],
     [`Resolusi ${edit.width}x${edit.height}`, +video?.[2] === edit.width && +video?.[3] === edit.height, `${video?.[2]}x${video?.[3]}`],
     [`${edit.fps} FPS`, +video?.[4] === edit.fps, video?.[4]],
+    ['Track subtitle Indonesia dan Inggris', /Stream #\S+\(ind\): Subtitle/.test(head) && /Stream #\S+\(eng\): Subtitle/.test(head), (head.match(/Subtitle/g) ?? []).length + ' track'],
     ['Semua bingkai ada dan bisa didekode', Math.abs(decoded - expected) <= 2, `${decoded} dari ${expected}`],
     ['Durasi tidak lebih dari 12 menit', expected / edit.fps <= 720, `${Math.floor(expected / edit.fps / 60)}:${String(Math.round(expected / edit.fps % 60)).padStart(2, '0')}`],
     ['Loudness -18 s.d. -14 LUFS', loudness >= -18 && loudness <= -14, `${loudness} LUFS`],

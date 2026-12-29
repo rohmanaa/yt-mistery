@@ -1,21 +1,26 @@
 // Produksi Episode 01: satu perintah -> satu MP4. Jalankan: npm run produce  (Windows: PRODUCE_EP01.bat)
 //   --only EV-05,title   render segmen tertentu saja (uji cepat; hasil diberi nama _UJI)
 //   --scale 0.5          resolusi uji
+//   --subtitle           hanya buat EP01_ID.srt dan EP01_EN.srt (tanpa video)
+//   --bakar              tanam teks Indonesia di gambar (default: track subtitle yang bisa dipilih)
 //   --force              abaikan segmen yang sudah jadi
 //   --redo EV-05,title   render ulang segmen itu saja, pakai hasil lama untuk yang lain
 //   --preview            hanya frame sampel tiap 4 detik ke output/preview-cepat (tanpa video)
-import { mkdir, readFile, writeFile, rename, stat, readdir } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, rename, rm, stat, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { ROOT, serve, openBrowser, openPage, ffmpeg, FFMPEG } from './lib.mjs';
 import { qc } from './qc.mjs';
+import { subtitles } from './subtitles.mjs';
 
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? fallback : process.argv[i + 1]; };
 const edit = JSON.parse(await readFile(path.join(ROOT, 'production/config/episode01.edit.json')));
 const audioConfig = JSON.parse(await readFile(path.join(ROOT, 'production/config/episode01.audio.json')));
 const scale = +arg('scale', 1), only = arg('only')?.split(','), force = process.argv.includes('--force');
+if (process.argv.includes('--bakar')) edit.burn = true; // teks Indonesia ditanam di gambar
+const en = JSON.parse(await readFile(path.join(ROOT, 'production/config/subtitles.en.json')));
 const redo = arg('redo')?.split(','), preview = process.argv.includes('--preview');
 edit.width = Math.round(edit.width * scale / 2) * 2; edit.height = Math.round(edit.height * scale / 2) * 2;
 edit.subtitle = { size: Math.round(edit.subtitle.size * scale), bottom: Math.round(edit.subtitle.bottom * scale) };
@@ -97,6 +102,13 @@ else {
 }
 console.log(`      ${info.seconds.toFixed(1)} detik audio, ${info.clips.length} klip (${elapsed()})`);
 
+// subtitle dibuat sebelum gambar, supaya baris yang belum diterjemahkan ketahuan lebih awal
+const subs = subtitles(info.captions, en), srt = { id: path.join(out, 'EP01_ID.srt'), en: path.join(out, 'EP01_EN.srt') };
+if (subs.missing.length) { console.error(`Terjemahan Inggris belum ada untuk:\n- ${subs.missing.join('\n- ')}\nTambahkan di production/config/subtitles.en.json.`); process.exit(1); }
+await writeFile(srt.id, subs.id);
+await writeFile(srt.en, subs.en);
+if (process.argv.includes('--subtitle')) { console.log(`Subtitle: ${srt.id}\n          ${srt.en}`); await browser.close(); server.close(); process.exit(0); }
+
 // ---------- 2. gambar, per segmen supaya bisa dilanjutkan ----------
 console.log('[2/4] Merender gambar…');
 const videos = [];
@@ -145,12 +157,22 @@ const list = path.join(work, 'concat.txt');
 await writeFile(list, videos.map((v) => `file '${v.replace(/\\/g, '/')}'`).join('\n'));
 const name = only || scale !== 1 ? edit.output.replace('.mp4', '_UJI.mp4') : edit.output;
 const final = path.join(out, name);
-await ffmpeg(['-y', '-f', 'concat', '-safe', '0', '-i', list, '-i', master, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-shortest', '-movflags', '+faststart', final]);
+// ditulis dulu sebagai berkas sementara; nama FINAL hanya diberikan bila QC lolos
+const draft = path.join(work, name);
+await ffmpeg(['-y', '-f', 'concat', '-safe', '0', '-i', list, '-i', master, '-i', srt.id, '-i', srt.en, '-map', '0:v', '-map', '1:a', '-map', '2', '-map', '3',
+  '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-c:s', 'mov_text',
+  '-metadata:s:a:0', 'language=ind', '-metadata:s:s:0', 'language=ind', '-metadata:s:s:0', 'title=Indonesia', '-metadata:s:s:1', 'language=eng', '-metadata:s:s:1', 'title=English',
+  '-disposition:s:0', edit.burn ? '0' : 'default', '-disposition:s:1', '0', '-movflags', '+faststart', draft]);
 await ffmpeg(['-y', '-i', master, '-c:a', 'pcm_s16le', path.join(out, 'EP01_master_audio.wav')]);
 
 // ---------- 4. QC: memutar ulang seluruh file hasil ----------
 console.log('[4/4] QC: memutar seluruh film…');
 const expected = info.marks.reduce((n, m) => n + m.frames, 0);
-const report = await qc(final, { edit, info, expected, log, out });
-console.log(`\nSelesai dalam ${elapsed()}.\nVideo : ${final}  (${((await stat(final)).size / 1048576).toFixed(0)} MB)\nQC    : ${report.file}  -> ${report.ok ? 'LOLOS' : 'ADA MASALAH, lihat laporan'}`);
+const report = await qc(draft, { edit, info, expected, log, out });
+const delivered = report.ok ? final : final.replace('.mp4', '_GAGAL-QC.mp4');
+await rm(final, { force: true }); // hasil lama tidak boleh terlihat seperti hasil kali ini
+await rename(draft, delivered);
+await writeFile(path.join(out, 'EP01_render_manifest.json'), JSON.stringify({ video: path.basename(delivered), lolosQC: report.ok, burn: edit.burn, segmen: info.marks, subtitle: ['EP01_ID.srt', 'EP01_EN.srt'] }, null, 1));
+await writeFile(path.join(out, 'EP01_render.log'), log.join('\n') || 'tidak ada error browser');
+console.log(`\nSelesai dalam ${elapsed()}.\nVideo : ${delivered}  (${((await stat(delivered)).size / 1048576).toFixed(0)} MB)\nQC    : ${report.file}  -> ${report.ok ? 'LOLOS' : 'ADA MASALAH, lihat laporan'}`);
 process.exit(report.ok ? 0 : 2);
