@@ -25,7 +25,7 @@ export const expansion = {
   'EV-07': [
     [L, 'Aku… merasa ada yang berdiri di balik situ.', 'pulih', 'khawatir'],
     [A, 'Mundur sedikit. Aku periksa celah bawahnya.', 'angkat senter', 'serius'], [L, 'Ari, jangan diintip.', 'menunjuk', 'takut'],
-    [L, '', 'berpikir', 'khawatir'], [L, 'Ada cahaya putih di ujung sana.', 'menunjuk', 'penasaran'] ],
+    [L, '', 'berpikir', 'khawatir'] ], // 'Ada cahaya putih' diucapkan di bridges.js, setelah pintunya terbuka
   'EV-08': [ [L, 'Rasanya tidak seperti yang di 404.', null, 'penasaran'], [A, 'Lebih aman?'], [L, 'Lebih… sepi.', 'berpikir'], [A, '', 'angkat senter', 'serius'], [A, 'Tidak ada gagang. Tapi pintunya sudah renggang.'], [L, 'Kita jalan bersama.', null, 'serius'] ],
   'EV-09': [ [A, '', 'melihat sekitar', 'bingung'], [A, 'Kita tadi turun ke basement. Kenapa keluarnya di atap?'],
     [L, 'Ari… hotel ini belum selesai dengan kita.', null, 'takut'], [A, '', 'melihat sekitar', 'serius'] ],

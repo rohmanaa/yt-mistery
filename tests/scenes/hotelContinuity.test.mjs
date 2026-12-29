@@ -80,3 +80,25 @@ test('EV-03: bayangan hanya muncul saat Lina berkata "Seakan kita sudah ditunggu
   const show = event.steps.find((s) => s.world === 'liftShadowShow'), hide = event.steps.filter((s) => s.world === 'liftShadowHide').at(-1);
   assert.ok(show.at > line.at && show.at < line.at + 1 && hide.at - show.at > 2 && hide.at - show.at < 4);
 });
+
+test('pintu putih: pintu sungguhan di ujung lorong, jauh dari lift, tertutup sampai dipicu', () => {
+  const light = (w) => { const found = []; w.group.traverse((o) => { if (o.isPointLight && o.color.getHex() === 0xcfe0ff) found.push(o); }); return found[0]; };
+  const w = SCENES.secret404.build(engine);
+  const lamp = light(w), p = new THREE.Vector3();
+  w.group.updateMatrixWorld(true);
+  assert.ok(lamp.getWorldPosition(p).z > 17, 'ujung lorong harus jauh di belakang lift (z=1)');
+  assert.equal(lamp.intensity, 0);
+  w.story.whiteGlow();
+  w.update(0.5, 0.5);
+  const early = lamp.intensity;
+  for (let i = 0; i < 100; i++) w.update(0.1, i);
+  assert.ok(early < 1 && lamp.intensity > 6, 'cahaya muncul bertahap');
+});
+
+test('"Ada cahaya putih" diucapkan sesudah pintunya mulai terbuka', () => {
+  const steps = episode.timeline.find((e) => e.id === 'EV-07').steps;
+  const glow = steps.find((s) => s.world === 'whiteGlow').at;
+  const click = steps.find((s) => s.sfx?.[0] === 'door-handle' && s.at > 60).at;
+  const line = steps.find((s) => s.say?.[1] === 'Ada cahaya putih di ujung sana.').at;
+  assert.ok(click < glow && glow < line);
+});

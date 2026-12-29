@@ -32,7 +32,7 @@ export function corridorModule(index, { lamps = true, liftRight = false, openLef
     for (const [a, c] of clip(runs)) b.box('woodDark', 0.14, 1.3, c - a, s * 1.95, 0.65, (a + c) / 2).box('wood', 0.2, 0.14, c - a, s * 1.93, 1.36, (a + c) / 2);
     b.box('woodDark', 0.3, 4.5, 0.35, s * 1.9, 2.25, z + 4);
   }
-  const n = 301 + ((index * 2) % 20);
+  const n = 301 + ((((index * 2) % 20) + 20) % 20); // indeks negatif: sambungan lorong ke arah belakang
   if (index !== ROOM_307 && !(openLeft && z + 1 > openLeft[0] && z + 1 < openLeft[1])) createVoxelDoor(b, -2, 0, z + 1, { ry: Math.PI / 2, number: n });
   if (!liftRight) createVoxelDoor(b, 2, 0, z + 1, { ry: -Math.PI / 2, number: n + 1 });
   painting(b, z - 3);

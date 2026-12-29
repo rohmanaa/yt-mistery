@@ -83,6 +83,46 @@ export function buildLift() {
   };
 }
 
+/**
+ * Pintu putih di ujung lorong: pintu sungguhan di dinding, dengan ruang terang di belakangnya.
+ * Ruang lokal: muka pintu menghadap +z. Dipakai lorong 404 (EV-07) dan adegan di depan pintu (EV-08).
+ */
+function createWhiteEnd(parent, z, ry = 0) {
+  const g = new THREE.Group();
+  g.position.z = z; g.rotation.y = ry;
+  const b = new Builder();
+  for (const s of [-1, 1]) {
+    b.box('wallpaper', 1.45, 4.5, 0.4, s * 1.675, 2.25, 0).box('black', 0.1, 3.3, 2, s * 1.05, 1.65, -1.2);
+    b.box('trim', 0.18, 3.3, 0.55, s * 1.04, 1.65, 0.05);
+  }
+  b.box('wallpaper', 1.9, 1.3, 0.4, 0, 3.85, 0).box('trim', 2.26, 0.16, 0.55, 0, 3.28, 0.05).box('floorWood', 2.2, 0.4, 2.2, 0, -0.2, -1.2);
+  g.add(b.build());
+  const pane = box(2.1, 3.3, 0.05, owned(new THREE.MeshBasicMaterial({ color: 0xe4efff, fog: false })), 0, 1.65, -2.2);
+  pane.castShadow = false;
+  g.add(pane);
+  const door = createSwingDoor(g, 0, 0, 0.12, { w: 1.9, h: 3.2, material: 'white', passable: true });
+  door.handle.visible = false; // tidak ada gagang
+  // selalu ada di adegan (intensitas 0) agar shader tidak dikompilasi ulang saat pintu terbuka
+  const light = new THREE.PointLight(0xcfe0ff, 0, 16, 1.2);
+  light.position.set(0, 2.2, 0.9);
+  g.add(light);
+  parent.add(g);
+  let open = 0, goal = 0, speed = 0.14;
+  const pose = () => {
+    const k = open * open * (3 - 2 * open);
+    door.pivot.rotation.y = k * 1.7; // berayun menjauh, ke dalam cahaya
+    pane.visible = open > 0;
+    light.intensity = k * 16;
+  };
+  pose();
+  return {
+    door,
+    /** amount 0..1; instant untuk keadaan awal adegan. */
+    openTo(amount, { instant = false, rate = 0.14 } = {}) { goal = amount; speed = rate; if (instant) { open = amount; pose(); } },
+    update(dt) { if (open === goal) return; open = Math.min(goal, open + dt * speed); pose(); },
+  };
+}
+
 export function buildSecret404() {
   const group = new THREE.Group(), ceiling = [];
   for (let i = 0; i < 3; i++) { const m = corridorModule(i, { lamps: false, liftRight: i === 0 }); group.add(m.group); ceiling.push(m.ceiling); }
@@ -91,7 +131,12 @@ export function buildSecret404() {
   b.box('red', 0.14, 3.2, 0.2, -0.98, 1.6, z + 0.25).box('red', 0.14, 3.2, 0.2, 0.98, 1.6, z + 0.25).box('red', 2.1, 0.14, 0.2, 0, 3.2, z + 0.25);
   b.box('red', 1.8, 3.1, 0.1, 0, 1.55, z - 0.6);
   group.add(b.build());
-  createInnerWall(group, 4.4, 4.5, 4);
+  // lorong berlanjut ke belakang mereka; ujungnya jauh dari lift
+  for (const i of [-1, -2]) { const m = corridorModule(i, { lamps: false }); group.add(m.group); ceiling.push(m.ceiling); }
+  const white = createWhiteEnd(group, 20, Math.PI);
+  const farRed = new THREE.PointLight(0xff2418, 5, 13, 1.3);
+  farRed.position.set(0, 3.4, 11);
+  group.add(farRed);
   const red = owned(new THREE.MeshStandardMaterial({ color: 0x5a0d0d, emissive: 0x3a0303, roughness: 0.6 }));
   const glow = owned(new THREE.MeshStandardMaterial({ color: 0x200000, emissive: 0xff5a3a, emissiveIntensity: 0.9 }));
   const door = createSwingDoor(group, 0, 0, z + 0.3, { w: 1.8, h: 3.1, material: red, label: '404', labelColor: glow });
@@ -101,19 +146,23 @@ export function buildSecret404() {
   const seep = box(1.6, 0.03, 0.05, seepMat, 0, 0.02, z + 0.42);
   seep.castShadow = false;
   group.add(seep);
-  // cahaya pintu putih di ujung lorong yang berlawanan; baru muncul setelah adegan 404 selesai
-  const glowWhite = new THREE.Group();
-  const pane = box(1.5, 3, 0.05, owned(new THREE.MeshBasicMaterial({ color: 0xf2f6ff, fog: false })), 0, 1.5, 3.6); pane.castShadow = false;
-  const spill = new THREE.PointLight(0xdfe8ff, 14, 12, 1.3); spill.position.set(0, 2, 2.6);
-  glowWhite.add(pane, spill); glowWhite.visible = false; group.add(glowWhite);
   const restZ = door.pivot.position.z;
-  let knock = 0;
+  let knock = 0, opening = 0;
   return {
     group, ceiling, doors: [door],
-    story: { knock: () => { knock = 2.4; }, whiteGlow: () => { glowWhite.visible = true; } },
+    story: {
+      knock: () => { knock = 2.4; },
+      // pemicu: lampu ujung lorong meredup, lalu pintu putih di sana terbuka pelan
+      whiteGlow: () => { opening = 1.6; white.openTo(0.6); },
+    },
     anomalies: anomalies404,
     update: (dt, t) => {
       lights[1].intensity = Math.sin(t * 1.7) > 0.85 && Math.sin(t * 37) > 0 ? 1 : 6;
+      white.update(dt);
+      if (opening > 0) {
+        opening = Math.max(0, opening - dt);
+        farRed.intensity = opening > 0 && Math.sin(opening * 29) > 0 ? 5 : 0.4;
+      }
       if (knock <= 0) return;
       knock = Math.max(0, knock - dt);
       const hit = knock > 0 && (2.4 - knock) % 0.8 < 0.18; // tiga ketukan dari dalam
@@ -132,31 +181,25 @@ export function buildSecret404() {
   };
 }
 
+/** Di depan pintu putih: ujung lorong yang sama dengan yang terlihat dari pintu 404. */
 export function buildEnding() {
-  const b = new Builder(), z = -6;
-  b.box('floorWood', 12, 0.4, 20, 0, -0.2, 0);
-  for (const s of [-1, 1]) b.box('stoneDark', 5, 6, 0.5, s * 3.5, 3, z).box('stoneDark', 0.4, 6, 20, s * 6, 3, 0).box('trim', 0.25, 3.7, 0.65, s * 1.12, 1.85, z);
-  b.box('stoneDark', 2, 2.4, 0.5, 0, 4.8, z).box('trim', 2.5, 0.25, 0.65, 0, 3.72, z);
-  const group = b.build();
-  const white = owned(new THREE.MeshBasicMaterial({ color: 0xdcebff, fog: false }));
-  const portal = box(2.1, 3.6, 0.1, white, 0, 1.8, z - 0.5);
-  portal.castShadow = false;
-  group.add(portal);
-  const door = createSwingDoor(group, 0, 0, z + 0.3, { w: 2, h: 3.6, material: 'white', passable: true });
-  const light = new THREE.SpotLight(0xcfe2ff, 0, 30, 0.7, 0.6, 1.1);
-  light.position.set(0, 3, z - 0.3); light.target.position.set(0, 0, 4); light.castShadow = true;
-  group.add(light, light.target);
-  const base = door.apply;
-  door.apply = (v) => { base(v); light.intensity = 4 + v * 45; };
-  door.target = door.value = 1; door.apply(1);
+  const group = new THREE.Group(), corridor = new THREE.Group(), ceiling = [];
+  corridor.position.z = 2;
+  for (const i of [-1, 0, 1]) { const m = corridorModule(i, { lamps: false }); corridor.add(m.group); ceiling.push(m.ceiling); }
+  group.add(corridor);
+  const white = createWhiteEnd(group, -6);
+  white.openTo(0.6, { instant: true }); // sudah renggang
+  for (const [z, i] of [[-1.5, 2], [6, 6]]) { const l = new THREE.PointLight(0xff2418, i, 11, 1.3); l.position.set(0, 3.4, z); group.add(l); }
   return {
-    group, doors: [door], update: () => {},
-    look: { faceFill: [0xcfe0ff, 0], bg: 0x02040a, fog: [0x0a1428, 0.035], hemi: [0x5670a8, 0x05050a, 0.35], sun: null, exposure: 1.05, bloom: 0.4 },
-    spawn: { ari: [-0.5, 0, 0.6, Math.PI], lina: [0.9, 0, 1.2, Math.PI], attendant: null },
+    group, ceiling,
+    story: { whiteOpen: () => white.openTo(1, { rate: 0.2 }) },
+    update: (dt) => white.update(dt),
+    look: { faceFill: [0xcfe0ff, 0.35], bg: 0x040102, fog: [0x14060a, 0.035], hemi: [0xb46a72, 0x0a0508, 0.5], sun: null, exposure: 1.05, bloom: 0.45 },
+    spawn: { ari: [-0.5, 0, 4, Math.PI], lina: [0.9, 0, 4.6, Math.PI], attendant: null },
     shots: {
       static: { from: [0, 1.7, 8], look: [0, 1.7, -6], fov: 36 },
       dolly: { from: [0, 1.8, 10], to: [0, 1.7, 1], look: [0, 1.7, -6], fov: 38 },
-      medium: { from: [3, 1.9, -0.5], look: [0, 1.5, -5], fov: 44 },
+      medium: { from: [1.5, 2.1, 0.2], look: [0, 1.5, -5], fov: 46 },
     },
   };
 }
