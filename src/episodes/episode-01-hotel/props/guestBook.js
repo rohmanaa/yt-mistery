@@ -8,7 +8,8 @@ export function createGuestBook() {
   const leather = mat(0x4a2a1c), paper = mat(0xe8dcc0);
   const box = (parent, m, sx, sy, sz, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
   const write = (parent, lines, y, z) => {
-    const t = textSign(lines, 0.6, 0.44, { glow: false, bg: '#e8dcc0', color: '#2b1a10' });
+    const t = textSign(lines, 0.47, 0.44, { glow: false, bg: '#e8dcc0', color: '#2b1a10' });
+    t.material[4].color.setScalar(0.6); // kertas tidak boleh silau sampai tulisannya hilang
     t.rotation.order = 'YXZ'; t.rotation.set(-Math.PI / 2, -Math.PI / 2, 0); t.position.set(0, y, z); parent.add(t);
   };
   box(group, leather, 0.66, 0.03, 0.5, 0, 0.015, 0.25);

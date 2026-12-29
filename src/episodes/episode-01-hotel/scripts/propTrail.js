@@ -10,7 +10,7 @@ function takeBrochure(e) {
   const t = e.steps.find((s) => s.actor === A && s.card === true).at; // kartu sudah di tangan
   return sorted(e, [...e.steps,
     { at: t + 0.3, actor: A, walk: [-2.75, -6.2, 'jalan'] },
-    cut(t + 1.6, [-1.1, 3.3, -5.5], [-2.8, 1.45, -6.8], 34),
+    cut(t + 1.6, [-4.5, 3.4, -5.3], [-2.7, 1.4, -6.85], 34),
     { at: t + 1.7, actor: A, look: TAKE }, { at: t + 1.9, actor: A, press: [...TAKE, 1.4] },
     { at: t + 2.9, world: 'takeBrochure', sound: 'pageTurn' }, prop(t + 2.9, 'brochure', 'hand'),
     prop(t + 4.6, 'brochure', 'pocket'),

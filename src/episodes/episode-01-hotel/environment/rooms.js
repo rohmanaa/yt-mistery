@@ -1,3 +1,4 @@
+import { createMoon } from './moon.js';
 import { createGuestBook } from '../props/guestBook.js';
 // Kamar 307, basement, rooftop.
 import * as THREE from 'three';
@@ -176,9 +177,7 @@ export function buildRooftop() {
   const figure = createSilhouette({ rim: 0x9dbdf0, backlight: { color: 0x5f7fbe, w: 1.3, h: 2.9, opacity: 0.4, soft: true } });
   figure.position.set(2, 0, -11);
   group.add(figure);
-  const moon = new THREE.Mesh(unitBox, new THREE.MeshBasicMaterial({ color: 0xdbe8ff, fog: false }));
-  moon.material.userData.owned = true;
-  moon.scale.set(7, 7, 2); moon.position.set(20, 30, -90); group.add(moon);
+  const moon = createMoon(7); moon.position.set(20, 30, -90); group.add(moon);
   const wing = createOppositeWing(group);
   const rain = // tetes tepat di depan lensa tampak seperti tiang putih: jalur kamera penutup (roofShot) dibiarkan kosong
   addRain(group, 1000, 36, 22, 28, 0, (x, z) => Math.abs(x - 0.7) < 2 && z > -5 && z < 2.5,

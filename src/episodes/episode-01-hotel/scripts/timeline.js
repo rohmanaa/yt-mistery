@@ -46,7 +46,7 @@ const base = [
     { at: 13, actor: 'ari', look: [3.94, 2.2, -1.9] }, say(13.5, 'ari', 'Di denah ini kamar 307 digambar berkali-kali.'),
     cut(15.5, { follow: 'lina', offset: [-1.3, 0.8, -1.7], fov: 36 }), { at: 16.5, world: 'secondDoor' },
     { at: 17.5, sense: 'kamar-307', patch: { active: true } },
-    cut(27, { from: [0.8, 2.4, 1.6], look: [-3.9, 1.4, -1.6], fov: 50 }),
+    cut(27, { from: [1.3, 3.5, 2.9], look: [-3.9, 1.3, -1.6], fov: 42 }),
     { at: 29, actor: 'ari', look: [-3.9, 1.6, -1.6] }, walk(29, 'ari', 0.6, 0.8, 'jalan pelan'), walk(31.6, 'ari', -2.3, 0.75, 'jalan pelan'),
     say(33, 'ari', 'Tadi di situ cuma dinding.'),
     say(36.5, 'ari', 'Di denah, setelah 307 yang terakhir… 404.') ] },

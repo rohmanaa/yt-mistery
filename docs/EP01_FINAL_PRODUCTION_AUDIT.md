@@ -137,3 +137,10 @@ Urutan (detik mulai): EV-00 0 · disclaimer 10 · judul 19 · EV-01 28 · EV-02 
 - A2: tangan Ari mengikuti busur sampul dan lembar buku (`trace`), bukan hanya menekan satu titik.
 - A3: lip-sync berbasis audio tidak ada di sistem; tidak ditambahkan. Mulut bergerak mengikuti durasi teks.
 - Gambar: `qc/stage-03/`.
+
+## Progres Stage 04 (dari 178 frame sampel `--preview`)
+
+- Kepala tokoh tidak lagi memenuhi/menembus lensa di: tombol lift, shot pintu kedua 307, tangga White Door.
+- V7: sisipan buku tamu menjadi sudut pandang Ari (badannya tidak digambar selama 4 dtk), tulisan tegak; halaman diredupkan dan lembar teks dipersempit agar tidak bertumpuk.
+- V5: bulan kubus diganti cakram voxel.
+- Belum: beberapa close-up lift masih menampilkan punggung/kepala dominan; ritme potongan belum dinilai dengan playback.

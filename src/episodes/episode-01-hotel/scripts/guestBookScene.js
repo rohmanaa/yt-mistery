@@ -24,7 +24,8 @@ export function guestBookScene(e) {
     { at: 83.3, actor: 'ari', trace: { path: COVER_ARC, seconds: 1.7 } }, { at: 84, world: 'bookOpen', sound: 'pageTurn' },
     { at: 85.8, actor: 'ari', trace: { path: LEAF_ARC, seconds: 1.3 } }, { at: 86.3, world: 'bookFlip', sound: 'pageTurn' }, { at: 87.4, world: 'bookFlip', sound: 'pageTurn' },
     cut(89.2, [3.55, 2.5, -1.1], [3.2, 1.25, 0], 42),
-    cut(92.4, [3.2, 2.45, 1.4], [3.3, 1.12, 0], 32),
+    // sudut pandang mata Ari: badannya tidak ikut digambar selama sisipan ini
+    cut(92.4, [3.03, 2.3, 0.01], [3.37, 1.12, 0.01], 46), { at: 92.4, visible: ['ari', false] }, { at: 96.4, visible: ['ari', true] },
     cut(96.4, [3.6, 2.0, 1.9], [1.6, 1.4, 0.3], 46),
   );
   return { ...e, steps: steps.sort((a, b) => a.at - b.at) };

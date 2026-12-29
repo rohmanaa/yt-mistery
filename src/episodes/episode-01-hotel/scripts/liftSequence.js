@@ -12,7 +12,7 @@ export function directLift(e) {
     { at: 0, visible: ['attendant', false] }, world(0, 'liftShadowHide'), { at: 0, actor: A, card: true },
     cut(0, [0, 3.8, 13], [0, 0.9, -1], 48, [0, 3.2, 5.5]),
     walk(0.3, A, 2.95, -4.15), walk(0.8, L, 0.6, -2.4),
-    look(8.8, A, 3.1, 1.6, -4.7), cut(9, [4.5, 2, -3.7], [3.0, 1.55, -4.6], 34),
+    look(8.8, A, 3.1, 1.6, -4.7), cut(9, [1.1, 2.7, -3.0], [3.2, 1.45, -4.75], 36),
     { at: 9.3, actor: A, press: [3.0, 1.6, -4.55] }, world(9.9, 'liftCall', 'liftButton'), { at: 10.4, sound: 'liftMotor' },
     cut(11, [-3.4, 2.3, 0.6], [1.2, 1.6, -3.2], 46), say(11.2, 0), look(12, L, 0, 1.6, 12), look(14.6, L, 0, 2, -5),
     cut(15.2, [0, 3.6, 0.6], [0, 5.1, -4.6], 26), { at: 16.6, sound: 'liftDing' },

@@ -1,3 +1,4 @@
+import { createMoon } from './moon.js';
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { Builder, rng, unitBox } from '../../../core/AssetManager.js';
@@ -62,9 +63,7 @@ export function buildExterior({ quality }) {
   wet.position.z = 33;
   group.add(wet);
   // Bulan kotak & bintang
-  const moon = new THREE.Mesh(unitBox, new THREE.MeshBasicMaterial({ color: 0xdbe8ff, fog: false }));
-  moon.material.userData.owned = true;
-  moon.scale.set(7, 7, 2); moon.position.set(-38, 37, -40);
+  const moon = createMoon(7); moon.position.set(-38, 37, -40);
   group.add(moon);
   // teras beratap: tidak ada hujan maupun cipratan di bawahnya
   const porch = (x, z) => Math.abs(x) < 6.5 && z > 15 && z < 21;
