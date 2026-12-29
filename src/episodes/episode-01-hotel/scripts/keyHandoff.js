@@ -19,7 +19,7 @@ export function directKeyHandoff(e) {
     cut(AT + 8.8, [-1.2, 2.8, -4.7], [-3.86, 1.1, -6.35], 36), // dari atas meja: sisi tangan yang memberi
     { at: AT + 9.2, actor: 'attendant', press: [...MEET, 3.4] },
     { at: AT + 9.8, actor: 'ari', press: [...MEET, 2.8] },
-    cut(AT + 10.6, [-2.1, 2.1, -6.34], [-3.86, 1.08, -6.34], 30), // insert: perpindahan kartu
+    cut(AT + 10.6, [-5.5, 2.05, -5.45], [-3.86, 1.12, -6.34], 36), // insert: perpindahan kartu
     { at: AT + 12.2, actor: 'attendant', card: false }, { at: AT + 12.2, actor: 'ari', card: true, sfx: ['door-handle', 0.2] },
     cut(AT + 13.6, [-6.8, 2.8, -3.4], [-3, 1.3, -6.8], 40),
     walk(AT + 13.8, 'attendant', -4.1, -9.4), walk(AT + 16.8, 'attendant', 0, -9.2),

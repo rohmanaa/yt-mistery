@@ -20,3 +20,36 @@ EV-05 +2,6 dtk, EV-06 −5,4 dtk.
 - **Lift:** ada tiga kabin berbeda (`story.js` `buildLift` lebar 5,4; `corridor.js` lebar 3; `liftCab.js` lebar 3,4). Perlu satu kabin bersama dan blocking EV-03 disusun ulang.
 - Audit cut EV-01 → EV-05 dan EV-06 → EV-09 (frame EV-03 dan EV-07 baru direkam, belum disunting).
 - Tabel transisi lain, J-cut/L-cut, dan putar penuh dengan suara.
+
+## Pass editing seluruh episode (2026-12-30)
+
+Dasar: lembar frame sebelum/sesudah tiap cut (`tools/cut-sheet.py`). Belum ada playback penuh; gerak dan audio di sambungan belum dinilai.
+
+### Perubahan
+
+| Shot | Masalah | Koreksi |
+|---|---|---|
+| EV-01 38,4 dtk | shot Lina hanya 0,4 dtk (kilatan) | cut dihapus |
+| EV-02 awal | lobi kosong terlalu lama | wide maju 2 dtk, jeda 1,7 dtk dipotong |
+| EV-02 serah-terima kartu | kepala Ari menutupi tangan | sudut insert diganti dari samping |
+| EV-07 awal | indikator "4" tampil lagi setelah akhir EV-06 | 2,4 dtk dipotong, mulai saat pintu lift membuka |
+
+### Audit sambungan antar-adegan
+
+| Sambungan | Akhir → awal | Posisi/pintu | Temuan | Koreksi |
+|---|---|---|---|---|
+| 01→02 | di selasar menuju lobi → sama | cocok | tidak terlihat dari frame | — |
+| 02→03 | di meja → berjalan ke lift | cocok | belum ada masalah jelas | — |
+| 03→04 | indikator 3 → pintu lift lantai 3 membuka | cocok | pintu tertutup sebentar di awal | dibiarkan |
+| 04→05 | Ari di pintu 307 → masuk | cocok | — | — |
+| 05→06 | pintu 307 → lorong | sudah diperbaiki sebelumnya | — | — |
+| 06→07 | indikator 4 → indikator 4 | — | aksi terulang | dipotong |
+| 07→08 | di lorong menuju pintu putih | cocok | — | — |
+| 08→09 | tangga → atap | kilatan putih | belum dinilai dengan playback | — |
+
+"Audio continuity" tidak diisi: audio belum didengarkan.
+
+### Masih terbuka
+
+- Panel basement (EV-06) masih terlalu gelap.
+- Beberapa close-up masih didominasi kepala/punggung (tombol lift EV-03, meja EV-02 62–69 dtk).

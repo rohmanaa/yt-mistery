@@ -2,7 +2,7 @@
 // Semua langkah sesudah potongan (dialog, kamera, audio) ikut bergeser bersama-sama.
 
 /** Langkah yang menetapkan keadaan; tetap berlaku walau waktunya dibuang. */
-const isState = (s) => s.place || s.prop || s.visible || s.music || (s.world && !/^room307(Open|Close)$/.test(s.world));
+const isState = (s) => s.place || s.look || s.prop || s.visible || s.music || (s.world && !/^room307(Open|Close)$/.test(s.world));
 
 export function trim(event, from, to) {
   const length = to - from;
@@ -22,7 +22,20 @@ export function cutEarlier(event, at, seconds) {
   return { ...event, steps: event.steps.map((s) => (s === target ? { ...s, at: s.at - seconds } : s)).sort((a, b) => a.at - b.at) };
 }
 
+/** Hapus satu cut; shot sebelumnya bertahan. Untuk shot yang terlalu pendek untuk terbaca. */
+export function dropCut(event, at) {
+  const steps = event.steps.filter((s) => !(s.shot && Math.abs(s.at - at) < 0.05));
+  if (steps.length === event.steps.length) throw new Error(`${event.id}: tidak ada cut di ${at}`);
+  return { ...event, steps };
+}
+
 const EDITS = {
+  // shot Lina 0,4 dtk sebelum sisipan jendela hanya terbaca sebagai kilatan
+  'EV-01': (e) => dropCut(e, 38.4),
+  // lobi kosong: kamera pindah ke wide lebih awal dan jeda sebelum "Halo?" dipendekkan
+  'EV-02': (e) => trim(cutEarlier(e, 8, 2), 9.1, 10.8),
+  // indikator "4" sudah terlihat di akhir EV-06; EV-07 mulai saat pintu lift membuka
+  'EV-07': (e) => trim(e, 0, 2.4),
   // keluar 307 cukup sekali (di EV-05, dilihat dari dalam kamar): buang pengulangannya di awal EV-06,
   // lalu pindah ke sudut lift sebelum keduanya memenuhi lensa
   'EV-06': (e) => cutEarlier(trim(e, 0, 5.4), 4.2, 1.2),

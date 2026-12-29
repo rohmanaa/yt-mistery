@@ -52,11 +52,12 @@ test('kejadian tanpa otherPresence tidak pernah membuat mata merah', () => {
 
 test('404: deteksi lemah, sedang, lalu Other Presence hanya setelah langkahnya', () => {
   const r = play('EV-07');
+  const IN = ARRIVE - 2.4; // meja editing memangkas 2,4 dtk indikator lift di awal (finalCut.js)
   const got = r.log.filter((x) => x.type === 'detect').map((x) => [x.id, x.level]);
   assert.deepEqual(got, [['pintu-404-dekat', 'weak'], ['pintu-404-sentuh', 'medium'], ['story:otherPresence', 'strong']]);
-  assert.ok(r.log[0].t < ARRIVE + 13, 'Lina merasakan sebelum Ari menyentuh pintu');
+  assert.ok(r.log[0].t < IN + 13, 'Lina merasakan sebelum Ari menyentuh pintu');
   const red = r.modes.filter(([, m]) => m === 'otherPresence');
-  assert.ok(red.length && red[0][0] >= ARRIVE + 34);
+  assert.ok(red.length && red[0][0] >= IN + 34);
   assert.equal(r.modes.at(-1)[1], 'normal');
   assert.equal(r.stage.world.doors[0].value, 0, 'pintu tetap tertutup');
 });
