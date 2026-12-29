@@ -1,5 +1,6 @@
 // Renderer + post-processing: satu renderer untuk semua adegan.
 import * as THREE from 'three';
+import { setupMaterials } from './Materials.js';
 import { applyLook } from './Lighting.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -16,6 +17,7 @@ export class Engine {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     stage.prepend(this.renderer.domElement);
+    setupMaterials(this.renderer);
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 400);
     this.composer = new EffectComposer(this.renderer);
