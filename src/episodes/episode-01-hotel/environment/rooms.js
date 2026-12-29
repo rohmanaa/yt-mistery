@@ -5,6 +5,7 @@ import { Builder, textSign, rng, unitBox, mat } from '../../../core/AssetManager
 import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor, createInnerWall } from '../../../components/environment/builders.js';
 import { createVoxelProp as prop, createAccessCard } from '../props/hotelProps.js';
 import { addRain } from './rain.js';
+import { createWetGround } from './wetGround.js';
 import { createRoomDoor } from './roomDoor.js';
 import { corridorModule } from './corridor.js';
 import { room307Static } from './room307Shell.js';
@@ -169,7 +170,9 @@ export function buildRooftop() {
   moon.scale.set(7, 7, 2); moon.position.set(20, 30, -90); group.add(moon);
   const wing = createOppositeWing(group);
   const rain = // tetes tepat di depan lensa tampak seperti tiang putih: jalur kamera penutup (roofShot) dibiarkan kosong
-  addRain(group, 700, 36, 22, 28, 0, (x, z) => Math.abs(x - 0.7) < 2 && z > -5 && z < 2.5);
+  addRain(group, 1000, 36, 22, 28, 0, (x, z) => Math.abs(x - 0.7) < 2 && z > -5 && z < 2.5,
+    { splash: { y: 0.03, count: 320, allow: (x, z) => Math.abs(x) < 16 && Math.abs(z) < 12 } });
+  group.add(createWetGround(33, 25, { y: 0.015, seed: 17, color: [112, 118, 128], darken: 0.25 }));
   return {
     group, update: (dt, t) => { rain(dt, t); wing.tick(dt); },
     story: { silhouetteShow: () => { figure.visible = true; }, wingLights: wing.light },

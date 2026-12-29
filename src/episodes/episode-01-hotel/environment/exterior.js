@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { Builder, rng, unitBox, mat } from '../../../core/AssetManager.js';
+import { Builder, rng, unitBox } from '../../../core/AssetManager.js';
 import { createSilhouette } from '../entities/silhouette.js';
 import { createEntryHall, HALL_LENGTH } from './entryHall.js';
 import { createHotelShell, createFrontYard, createVoxelBuilding, FRONT } from './hotelMass.js';
 import { LOBBY_PLAN, placeAt } from './hotelPlan.js';
 import { buildLobby } from './lobby.js';
 import { addRain } from './rain.js';
+import { createWetGround } from './wetGround.js';
 import { createSwingDoors } from './swingDoors.js';
 import { createVoxelLamp, createVoxelTree } from '../../../components/environment/builders.js';
 
@@ -23,7 +24,7 @@ export function buildExterior({ quality }) {
   const doors = createSwingDoors({ y: 0.6, z: front + 0.25, w: 2.45, h: 4 });
   // Tanah: trotoar basah, parkiran, garis, rumput
   const ground = -0.02;
-  b.box('asphalt', 84, 0.1, 34, 0, ground, 33);
+  b.box('black', 84, 0.1, 34, 0, ground - 0.4, 33); // dasar di bawah cermin dan permukaan basah
   for (let i = -4; i <= 4; i++) if (Math.abs(i) > 1) b.box('trim', 0.2, 0.04, 6, i * 5, 0.06, 32);
   b.box('grass', 140, 0.5, 90, 0, -0.55, -29);
   for (const s of [-1, 1]) b.box('grass', 28, 0.6, 40, s * 56, -0.2, 34);
@@ -51,17 +52,25 @@ export function buildExterior({ quality }) {
   group.add(figure);
 
   if (quality === 'high') {
-    const mirror = new Reflector(new THREE.PlaneGeometry(84, 34), { textureWidth: 640, textureHeight: 360, color: 0x3a4660 });
+    const mirror = new Reflector(new THREE.PlaneGeometry(84, 34), { textureWidth: 640, textureHeight: 360, color: 0x8d99b4 });
     mirror.rotation.x = -Math.PI / 2;
     mirror.position.set(0, -0.09, 33);
     group.add(mirror);
   }
+  const wet = createWetGround(84, 34, { mirror: quality === 'high' });
+  wet.position.z = 33;
+  group.add(wet);
   // Bulan kotak & bintang
   const moon = new THREE.Mesh(unitBox, new THREE.MeshBasicMaterial({ color: 0xdbe8ff, fog: false }));
   moon.material.userData.owned = true;
   moon.scale.set(7, 7, 2); moon.position.set(-38, 37, -40);
   group.add(moon);
-  const rain = addRain(group, 1500, 90, 40, 70, 10, mat('glass'));
+  // teras beratap: tidak ada hujan maupun cipratan di bawahnya
+  const porch = (x, z) => Math.abs(x) < 6.5 && z > 15 && z < 21;
+  const rain = addRain(group, quality === 'high' ? 2200 : 900, 90, 40, 70, 10, {
+    shelter: (x, z) => (porch(x, z) ? 8 : 0),
+    splash: { y: 0.045, count: quality === 'high' ? 700 : 220, allow: (x, z) => z > 16.5 && !(Math.abs(x) < 7 && z < 23.5) },
+  });
   const update = (dt, t) => { rain(dt, t); doors.update(dt); };
   // tinggi pijakan: teras dan tiga anak tangga
   const stepHeight = (px, pz) => (Math.abs(px) > 5.5 || pz > 22.5 ? 0.05 : pz > 21.5 ? 0.2 : pz > 20.5 ? 0.4 : 0.6);
