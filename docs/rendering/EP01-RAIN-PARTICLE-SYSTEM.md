@@ -13,4 +13,6 @@ Sumber: `environment/rain.js` (exterior, rooftop, luar pintu lobi).
 | Tinggi | 2200 | 700 |
 | Hemat | 900 | 220 |
 
-Belum ada: percikan butiran, air mengalir dari tepi atap, hujan di kaca jendela.
+Belum ada: percikan butiran, air mengalir dari tepi atap.
+
+Hujan di kaca (`addGlassRain`): butiran diam dan tetesan meluncur di jendela Kamar 307 dan lobi.

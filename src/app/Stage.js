@@ -1,6 +1,7 @@
 // Panggung aplikasi: SceneManager + pemain + indra keenam + efek.
 import { createCharacter } from '../characters/CharacterFactory.js';
 import { disposeScene } from '../core/AssetManager.js';
+import { createContactShadow } from '../core/contactShadow.js';
 import { SceneManager } from '../core/SceneManager.js';
 import { SixthSenseSystem } from '../systems/SixthSenseSystem.js';
 import { EffectsManager } from '../systems/EffectsManager.js';
@@ -18,6 +19,7 @@ export class Stage extends SceneManager {
   }
   spawnActor(def) {
     const actor = createCharacter(def);
+    actor.ch.object.add(createContactShadow(actor.ch.object.scale.x));
     this.actors[def.name] = actor;
     this.engine.scene.add(actor.ch.object);
   }

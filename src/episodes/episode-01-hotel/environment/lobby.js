@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Builder, textSign, unitBox, rng } from '../../../core/AssetManager.js';
 import { createEntryHall, HALL_LENGTH } from './entryHall.js';
 import { createLightShafts } from './lightShafts.js';
-import { addRain } from './rain.js';
+import { addRain, addGlassRain } from './rain.js';
 import { createSwingDoors } from './swingDoors.js';
 import { createFrontYard } from './hotelMass.js';
 import { LOBBY_PLAN, LIFT_PLAN, placeAt } from './hotelPlan.js';
@@ -89,6 +89,10 @@ export function buildLobby({ embedded = false, liftSet = false, quality = 'high'
   if (embedded) { openInner(); return { group, ceiling }; } // pintu lobi terbuka: isi lobi terlihat dari teras
   group.add(yard, ...front.meshes);
   const rain = addRain(group, 130, 9, 6, 5, 12.3 + HALL_LENGTH + 3.5); // hujan hanya di luar pintu
+  const glass = addGlassRain(group, [
+    ...[-11, -6, 6, 11].map((x) => ({ at: [x, 4.6, 11.885], ry: Math.PI, w: 2, h: 2.8 })),
+    ...[-6, 6].map((z) => ({ at: [-14.885, 5, z], ry: Math.PI / 2, w: 2, h: 3 })),
+  ]);
   // debu halus: kubus voxel kecil melayang pelan; posisinya hanya bergantung pada waktu event
   const dustMat = new THREE.MeshBasicMaterial({ color: 0xd9a96a, transparent: true, opacity: 0.38, depthWrite: false });
   dustMat.userData.owned = true;
@@ -113,7 +117,7 @@ export function buildLobby({ embedded = false, liftSet = false, quality = 'high'
     group, ceiling,
     story: { doorOpen: doors.open, doorIsOpen: openInner, doorClose: doors.close }, doors: [],
     update: (dt, t) => {
-      doors.update(dt); rain(dt); drift(t);
+      doors.update(dt); rain(dt); glass(dt); drift(t);
       main.intensity = 38 * (Math.sin(t * 0.7) > 0.97 ? 0.55 + 0.45 * Math.sin(t * 40) : 1);
       shafts.update(t, (i) => (i === 0 ? Math.max(0, main.intensity / 38) : 1));
     },

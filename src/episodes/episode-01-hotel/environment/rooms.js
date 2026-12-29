@@ -5,7 +5,7 @@ import { Builder, textSign, rng, unitBox, mat } from '../../../core/AssetManager
 import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor, createInnerWall } from '../../../components/environment/builders.js';
 import { createVoxelProp as prop, createAccessCard } from '../props/hotelProps.js';
 import { createLightShafts } from './lightShafts.js';
-import { addRain } from './rain.js';
+import { addRain, addGlassRain } from './rain.js';
 import { createWetGround } from './wetGround.js';
 import { createRoomDoor } from './roomDoor.js';
 import { corridorModule } from './corridor.js';
@@ -38,6 +38,7 @@ export function buildRoom307() {
   createInnerWall(group, 8.6, 4.5, 4.28);
   const moonlight = new THREE.PointLight(0x5a86ff, 6, 8, 1.3);
   moonlight.position.set(2.6, 2.6, -3.3); group.add(moonlight);
+  const glass = addGlassRain(group, [{ at: [2.6, 2.4, -3.885], w: 1.6, h: 1.8 }]);
   // Pintu "307" kedua: belum ada saat masuk; muncul saat tidak sedang dilihat kamera
   const extra = new THREE.Group();
   const eb = new Builder();
@@ -58,7 +59,7 @@ export function buildRoom307() {
   const spill = new THREE.PointLight(0xffc48a, 4, 4.5, 1.4);
   spill.position.set(-3.3, 3, 3); group.add(spill);
   return {
-    group, ceiling: [ceiling, ...hallCeilings], update: (dt) => { door.update(dt); guest.update(dt); }, item: guest.group,
+    group, ceiling: [ceiling, ...hallCeilings], update: (dt) => { door.update(dt); guest.update(dt); glass(dt); }, item: guest.group,
     story: { bookOpen: guest.open, bookFlip: guest.flip, secondDoor: () => { extra.visible = true; }, doorOpen: door.open, doorClose: door.close, doorIsOpen: () => door.set(1) },
     anomalies: anomalies307,
     look: { grade: { tint: [1.02, 0.99, 0.97], saturation: 0.9, contrast: 1.04 }, faceFill: [0xffdcc0, 0.75], bg: 0x050407, fog: [0x140c0a, 0.012], hemi: [0xffd2a8, 0x241c38, 1.15], sun: null, exposure: 1.16, bloom: 0.4 },

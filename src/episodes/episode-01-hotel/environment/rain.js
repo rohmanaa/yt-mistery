@@ -67,3 +67,44 @@ function createSplashes(group, { y = 0.04, count = 260, allow = () => true }, w,
     rings.instanceMatrix.needsUpdate = true;
   };
 }
+
+/**
+ * Air hujan di kaca jendela (dilihat dari dalam): butiran voxel diam dan beberapa yang meluncur meninggalkan jejak.
+ * windows: [{ at: [x, y, z] pusat kaca, ry, w, h }]. Posisi hanya bergantung pada waktu terkumpul.
+ */
+export function addGlassRain(group, windows) {
+  const STILL = 46, RUN = 9, PER = STILL + RUN * 2;
+  const material = new THREE.MeshBasicMaterial({ color: 0x8fb0e8, transparent: true, opacity: 0.34, depthWrite: false });
+  material.userData.owned = true;
+  const water = new THREE.InstancedMesh(unitBox, material, windows.length * PER);
+  water.name = 'air-di-kaca';
+  water.frustumCulled = false;
+  group.add(water);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), scale = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  let time = 0;
+  const update = (dt) => {
+    time += dt;
+    windows.forEach(({ at: [x, y, z], ry = 0, w, h }, j) => {
+      q.setFromAxisAngle(up, ry);
+      const put = (i, u, v, sx, sy) => water.setMatrixAt(j * PER + i,
+        m.compose(pos.set(x + u * Math.cos(ry), y + v, z - u * Math.sin(ry)), q, scale.set(sx, sy, 0.008)));
+      // hindari palang tengah jendela (lebar 0,14)
+      const pane = (r) => (r < 0.5 ? -1 : 1) * (0.1 + Math.abs(r - 0.5) * 2 * (w / 2 - 0.14));
+      for (let i = 0; i < STILL; i++) {
+        const s = j * 100 + i, size = 0.012 + hash(s + 0.3) * 0.016;
+        put(i, pane(hash(s + 0.1)), (hash(s + 0.2) - 0.5) * (h - 0.1), size, size * 1.3);
+      }
+      for (let i = 0; i < RUN; i++) {
+        const s = j * 100 + i + 0.7, t = time * (0.16 + hash(s) * 0.2) + hash(s + 1), age = frac(t), cycle = s + Math.floor(t) * 13;
+        // meluncur tersendat: diam sebentar lalu turun cepat
+        const fall = age * age * (3 - 2 * age) + Math.sin(age * 18.85) * 0.012;
+        const u = pane(hash(cycle + 0.4)), top = h / 2 - 0.05, v = top - fall * (h - 0.1), trail = Math.min(0.34, top - v);
+        put(STILL + i * 2, u, v, 0.028, 0.045);
+        put(STILL + i * 2 + 1, u, v + trail / 2, 0.01, trail);
+      }
+    });
+    water.instanceMatrix.needsUpdate = true;
+  };
+  update(0);
+  return update;
+}

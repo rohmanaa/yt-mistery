@@ -13,5 +13,5 @@
 
 Bukti tahap 1: `01-hujan-genangan.jpg` (Chromium SwiftShader, 970×548).
 
-Masih terbuka: bayangan ruang dalam dan contact shadow, normal map/AO, pantulan adegan nyata di kaca dan lantai dalam, FPS perangkat asli.
+Contact shadow tokoh sudah ada. Masih terbuka: bayangan ruang dalam, normal map/AO, pantulan adegan nyata di kaca dan lantai dalam, FPS perangkat asli.
 Pemeriksaan semua lokasi: `06-semua-lokasi.jpg`.
