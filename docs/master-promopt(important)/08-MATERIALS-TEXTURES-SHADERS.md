@@ -1,0 +1,2 @@
+# STAGE 07 — MATERIALS, TEXTURES & SHADERS
+Create consistent material families for stone/brick, roof, glass, wet asphalt, wood, carpet, wallpaper, paper, concrete, metal, doors and rooftop. Use appropriate roughness/metalness, texture density, UVs, atlas/shared materials where useful. Paper clues and room numbers must remain readable. Wet surfaces reflect light without becoming mirrors. Glass must show reflections while allowing lit interiors to remain visible. Avoid texture pop, z-fighting, excessive shine and style mismatch. Preserve voxel/pixel language.
