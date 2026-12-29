@@ -109,6 +109,9 @@ export function buildBasement({ quality = 'high' } = {}) {
   const group = b.build(), ceiling = top.build();
   group.add(ceiling);
   lights.forEach((l) => group.attach(l)); // lampu tetap menyala saat plafon disembunyikan
+  // lampu kecil di atas panel supaya keempat sakelar terbaca di close-up
+  const panelLight = new THREE.PointLight(0xffdcb0, 2.2, 3.2, 1.4);
+  panelLight.position.set(6.9, 3.25, -7.55); group.add(panelLight);
   createInnerWall(group, 22, 5, 8.95, { material: 'concrete', trim: null });
   const shafts = createLightShafts(quality !== 'low' ? [[0, -5], [-6, 2], [6, 2]].map(([x, z]) => (
     { at: [x, 4.2, z], height: 4.2, top: 0.6, bottom: 1.8, color: 0xa9cdf5, strength: 0.11 })) : []);

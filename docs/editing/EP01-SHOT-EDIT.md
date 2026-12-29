@@ -53,3 +53,13 @@ Dasar: lembar frame sebelum/sesudah tiap cut (`tools/cut-sheet.py`). Belum ada p
 
 - Panel basement (EV-06) masih terlalu gelap.
 - Beberapa close-up masih didominasi kepala/punggung (tombol lift EV-03, meja EV-02 62–69 dtk).
+
+## Perbaikan panel basement dan close-up (2026-12-30)
+
+| Shot | Masalah | Koreksi |
+|---|---|---|
+| EV-06 panel | Close-up hanya sebentar, sakelar gelap | Potongan ke Lina pada 59.5 dibuang sehingga panel bertahan selama dua baris dialog; ditambah lampu kecil di atas panel |
+| EV-02 meja | Kamera dari atas kepala Ari | Sudut baru memperlihatkan wajah Ari dan meja |
+| EV-03 lift (31 dtk) | Tombol tertutup | Sudut dinaikkan; tombol terlihat, kepala Ari masih mendominasi |
+
+Belum beres: insert tekan tombol EV-03 (9–11 dtk) masih didominasi kepala. Diperiksa lewat frame diam, bukan playback penuh.

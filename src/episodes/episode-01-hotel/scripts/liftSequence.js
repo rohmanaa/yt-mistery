@@ -20,7 +20,7 @@ export function directLift(e) {
     walk(18.2, A, 0.3, -4.1), cut(19, ...inOut), walk(20, A, 0.4, -5.9), walk(21.4, A, 1.0, -6.05), walk(20.6, L, -0.3, -4.1), walk(22.6, L, -0.45, -6.9),
     cut(25, [-1.4, 2.9, -7.95], [0.8, 1.3, -5.7], 66), look(25.2, A, 1.5, 1.6, -5.7), look(25.6, L, 0, 1.6, -4),
     world(25.8, 'liftLit3'), say(26.2, 1),
-    cut(29, [-0.3, 2.5, -5.35], [1.45, 1.45, -5.85], 48), say(29.2, 2), { at: 31.6, actor: A, press: [1.5, 1.6, -5.7], sound: 'liftButton' },
+    cut(29, [0.2, 3.3, -5.0], [1.6, 1.35, -5.9], 48), say(29.2, 2), { at: 31.6, actor: A, press: [1.5, 1.6, -5.7], sound: 'liftButton' },
     cut(33.2, ...inOut), world(33.4, 'liftClose'), look(34, A, 0, 2, -4),
     world(36, 'liftRide', 'liftMotor'), cut(36, [0, 2.3, -5.35], [0.4, 1.6, -7], 66), say(37, 3),
     world(37.4, 'liftShadowShow'), world(40, 'liftShadowHide'), // muncul di belakang mereka, hilang saat kamera beralih ke indikator

@@ -38,7 +38,8 @@ const EDITS = {
   'EV-07': (e) => trim(e, 0, 2.4),
   // keluar 307 cukup sekali (di EV-05, dilihat dari dalam kamar): buang pengulangannya di awal EV-06,
   // lalu pindah ke sudut lift sebelum keduanya memenuhi lensa
-  'EV-06': (e) => cutEarlier(trim(e, 0, 5.4), 4.2, 1.2),
+  // close-up panel bertahan sampai "satu-satunya yang menyala", bukan hanya 1,6 dtk
+  'EV-06': (e) => dropCut(cutEarlier(trim(e, 0, 5.4), 4.2, 1.2), 59.5),
 };
 
 export const finalCut = (event) => EDITS[event.id]?.(event) ?? event;
