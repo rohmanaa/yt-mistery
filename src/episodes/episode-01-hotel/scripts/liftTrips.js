@@ -25,12 +25,14 @@ function rig(place) {
 /** EV-05, tambahan akhir: keduanya keluar kamar 307 dan menutup pintu. */
 export function directLeaveRoom(e) {
   const t = e.duration;
-  return { ...e, duration: t + 8, steps: [...e.steps,
-    cut(t, [0.2, 2.6, 4.1], [-4.2, 1.35, 2.95], 46),
-    walk(t + 0.2, A, -2.8, 3), walk(t + 0.8, L, -1.6, 2.6),
-    { at: t + 2.6, world: 'doorOpen', sfx: ['door-creak', 0.5] },
-    walk(t + 3.4, A, -5.8, 3), walk(t + 4, L, -3, 3), walk(t + 5.2, L, -5.2, 3),
-    { at: t + 6.9, world: 'doorClose', sfx: ['door-handle', 0.5] },
+  // lewat titik antara: jalur lurus dari meja ke pintu menembus lemari
+  return { ...e, duration: t + 10.6, steps: [...e.steps,
+    cut(t, [3.6, 3.1, 3.9], [-0.7, 1.1, 1.3], 50), // gerak sudah berlangsung; tidak menunggu di pintu kosong
+    walk(t, A, 1.2, 1.6), walk(t + 3.2, A, -2.2, 3), walk(t + 3.4, L, 0.6, 1.9),
+    cut(t + 4.6, [0.2, 2.6, 4.1], [-4.2, 1.35, 2.95], 46),
+    { at: t + 5, world: 'doorOpen', sfx: ['door-creak', 0.5] },
+    walk(t + 5.2, L, -2, 2.9), walk(t + 6.2, A, -5.8, 3), walk(t + 7.4, L, -5.2, 3),
+    { at: t + 9.6, world: 'doorClose', sfx: ['door-handle', 0.5] },
   ] };
 }
 

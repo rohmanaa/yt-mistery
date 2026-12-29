@@ -20,6 +20,7 @@ import { directPropTrail } from './propTrail.js';
 import { directWhiteStairs } from './whiteStairs.js';
 import { directKeyHandoff, keepCard } from './keyHandoff.js';
 import { withAudio } from '../audio/cues.js';
+import { finalCut } from './finalCut.js';
 const say = (at, who, text) => ({ at, say: [who, text] });
 const walk = (at, actor, x, z, gait = 'jalan') => ({ at, actor, walk: [x, z, gait] });
 const act = (at, actor, set) => ({ at, actor, set });
@@ -80,18 +81,18 @@ const staged = directed.map((e) => (e.scene === 'lobby' ? e : { ...e, steps: [{ 
   .map((e) => (e.id === 'EV-04' ? directCorridorEntry(directLeaveCorridor(e)) : e.id === 'EV-05' ? directLeaveRoom(directEnterRoom(e)) : e.id === 'EV-06' ? directBasementTrip(e) : e.id === 'EV-07' ? directFloor4(e) : e))
   .map((e) => (e.id === 'EV-02' ? directKeyHandoff(e) : e.id === 'EV-03' || e.id === 'EV-04' ? keepCard(e) : e));
 
-export const timeline = staged.map((e) => (e.id === 'EV-05' ? guestBookScene(e) : e.id === 'EV-07' ? directDoorGap(e) : e.id === 'EV-08' ? directWhiteStairs(e) : e))
+const edited = staged.map((e) => (e.id === 'EV-05' ? guestBookScene(e) : e.id === 'EV-07' ? directDoorGap(e) : e.id === 'EV-08' ? directWhiteStairs(e) : e))
   .map(directPropTrail);
 
 // EV-07: dua baris Ari dimundurkan sebentar agar tidak menimpa suara indra keenam Lina yang baru selesai.
 const LATER = new Set(['Terkunci. Gagangnya dingin sekali.', 'Lina? Kamu tidak apa-apa?']);
-for (const s of timeline.find((e) => e.id === 'EV-07').steps) if (s.say && LATER.has(s.say[1])) s.at += 0.75;
+for (const s of edited.find((e) => e.id === 'EV-07').steps) if (s.say && LATER.has(s.say[1])) s.at += 0.75;
 
 // tidak ada kartu HUD: petunjuk harus berupa benda di adegan (kilatan putih/layar hitam tetap)
-for (const e of timeline) e.steps = e.steps.filter((s) => !s.page?.title);
+for (const e of edited) e.steps = e.steps.filter((s) => !s.page?.title);
 
 // EV-01: saat kamera masuk ke lorong pintu, lobi yang terlihat harus sama dengan EV-02 (cahaya + Attendant di meja)
-for (const e of timeline) if (e.id === 'EV-01') {
+for (const e of edited) if (e.id === 'EV-01') {
   const inside = e.steps.find((s) => s.shot?.to?.[2] === 11.3)?.at;
   e.steps = e.steps.concat([
     { at: inside, relight: LOBBY_LOOK },
@@ -99,3 +100,6 @@ for (const e of timeline) if (e.id === 'EV-01') {
     { at: inside, visible: ['attendant', true] },
   ]).sort((a, b) => a.at - b.at);
 }
+
+// terakhir: potong footage (lihat finalCut.js)
+export const timeline = edited.map(finalCut);
