@@ -17,7 +17,7 @@ export const expansion = {
     [A, 'Aku senteri ujungnya.', 'angkat senter', 'serius'], [A, 'Cuma lorong. Tapi panjangnya tidak cocok dengan denah.', 'berpikir', 'bingung'], [L, '', 'melihat sekitar', 'khawatir'], [A, 'Kamar 307 ada di sini. Tetap di belakangku.'] ],
   'EV-05': [
     [L, 'Jangan sentuh dulu pintu yang baru itu.', null, 'khawatir'], [A, 'Engselnya berkarat. Ini bukan pintu baru.', 'berpikir', 'bingung'], [L, 'Tapi satu menit lalu tidak ada.'],
-    [A, 'Kalau begitu ukur dulu. Dari jendela ke dinding, empat langkah.', 'melihat sekitar', 'serius'], [L, '', 'melihat sekitar', 'curiga'], [L, 'Di dalam buku itu ada tulisan?'],
+    [A, 'Di denah tidak ada pintu di dinding ini.', 'melihat sekitar', 'serius', 7.5], [L, '', 'melihat sekitar', 'curiga'], [L, 'Di dalam buku itu ada tulisan?'],
     [A, 'Daftar tamu. Nama yang sama menginap setiap malam.', 'berpikir'], [L, 'Nama siapa?'], [A, 'Nama kita. Ari dan Lina. Tanggalnya… besok.', null, 'kaget'],
     [L, '', 'gemetar ringan', 'takut'], [A, 'Hei. Lihat aku. Kita masih bisa pulang.', null, 'serius'], [L, 'Aku tahu. Tapi ada yang belum selesai di sini.', 'pulih', 'khawatir'],
     [A, 'Denahnya punya garis turun dari 307 ke ruang bawah.', 'berpikir'], [A, 'Listriknya mungkin menjelaskan semuanya.', null, 'yakin'], [L, 'Mungkin. Aku ikut.'] ],
@@ -35,7 +35,7 @@ const lengthOf = (text) => (text ? Math.round((2.8 + text.length * 0.075) * 2) /
 export function expand(event) {
   let at = event.duration;
   const steps = [...event.steps];
-  (expansion[event.id] ?? []).forEach(([who, text, action, mood], i) => {
+  (expansion[event.id] ?? []).forEach(([who, text, action, mood, hold], i) => {
     const other = who === A ? L : A;
     // selang-seling: close-up pembicara, over-the-shoulder, medium, reaksi pendengar
     const shot = !text || i % 4 === 0 ? { front: who, distance: 2.6 } : i % 4 === 2 ? { front: who, distance: 3.6 } : { front: who, distance: 2 };
@@ -45,7 +45,7 @@ export function expand(event) {
     if (text) steps.push({ at, face: [other, who] }, { at: at + 0.3, say: [who, text] });
     if (action) steps.push({ at: at + 0.2, actor: who, set: action });
     if (mood) steps.push({ at: at + 0.4, mood: [who, mood] });
-    const len = lengthOf(text);
+    const len = hold ?? lengthOf(text); // hold: beri waktu untuk shot bukti sesudah dialog
     if (!wide && text && i % 3 === 1) steps.push({ at: at + len - 1.6, shot: { front: other, distance: 2.2 } });
     // insert benda petunjuk saat dialognya menyebutnya
     if (text?.startsWith('Jendela lantai tiga')) steps.push({ at: at + 1.8, shot: windowShot });

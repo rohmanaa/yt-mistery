@@ -64,7 +64,7 @@ Di denah, setelah tiga nol tujuh yang terakhir… <short pause> empat nol empat.
 
 Engselnya berkarat. Ini bukan pintu baru.
 
-Kalau begitu ukur dulu. Dari jendela ke dinding, empat langkah.
+Di denah tidak ada pintu di dinding ini.
 
 <short pause>
 

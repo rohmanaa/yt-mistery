@@ -3,9 +3,15 @@ export function guestBookScene(e) {
   const from = 78, to = 99;
   // posisi baca yang sama dengan saat buku dulu diambil, agar langkah sesudahnya tidak berubah
   const steps = e.steps.map((s) => (s.pick ? { at: s.at, actor: 'ari', walk: [2.4, 0] } : s)).filter((s) => !(s.at >= from && s.at < to && (s.shot || (s.actor === 'ari' && (s.walk || s.look)))));
+  // sesudah "tidak ada pintu di dinding ini": denah, lalu pintu kedua sebagai buktinya
+  const kept = steps.filter((s) => !(s.shot && s.at >= 66.9 && s.at < 74.4));
+  steps.length = 0; steps.push(...kept);
   const cut = (at, f, look, fov) => ({ at, shot: { from: f, look, fov } });
   const touch = (at, x, z, extra) => ({ at, actor: 'ari', press: [x, 1.24, z], ...extra });
   steps.push(
+    cut(66.9, [-0.6, 2.3, 0.9], [-3.9, 1.5, -1.6], 46),
+    cut(68.6, [2.3, 2.4, 0.9], [3.94, 2.2, 0.3], 36),
+    cut(71.4, [0.2, 2.2, -0.2], [-3.95, 1.4, -1.6], 40),
     // Ari tetap di sisi aman ranjang; perintah ini juga mencegah reaksi otomatis membawanya menembus kasur
     { at: 29.2, actor: 'ari', walk: [2.2, 0.7] },
     // denah dinding diperlihatkan sebelum Ari menyimpulkan apa pun

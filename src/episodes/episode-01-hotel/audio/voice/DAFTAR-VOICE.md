@@ -38,7 +38,7 @@ Dibuat oleh `tools/voice-list.mjs`. 71 baris.
 | `ev05_05_lina.mp3` | lina | Jangan sentuh dulu pintu yang baru itu. |
 | `ev05_06_ari.mp3` | ari | Engselnya berkarat. Ini bukan pintu baru. |
 | `ev05_07_lina.mp3` | lina | Tapi satu menit lalu tidak ada. |
-| `ev05_08_ari.mp3` | ari | Kalau begitu ukur dulu. Dari jendela ke dinding, empat langkah. |
+| `ev05_08_ari.mp3` | ari | Di denah tidak ada pintu di dinding ini. |
 | `ev05_09_lina.mp3` | lina | Di dalam buku itu ada tulisan? |
 | `ev05_10_ari.mp3` | ari | Daftar tamu. Nama yang sama menginap setiap malam. |
 | `ev05_11_lina.mp3` | lina | Nama siapa? |
