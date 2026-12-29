@@ -1,37 +1,36 @@
 // Lokasi penting cerita dari Episode Storyboard: lift, pintu merah 404, pintu bercahaya.
 import * as THREE from 'three';
 import { Builder, box, textSign } from '../../../core/AssetManager.js';
-import { createVoxelText, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor, createInnerWall, Door } from '../../../components/environment/builders.js';
-import { createVoxelProp as prop, createTrolley } from '../props/hotelProps.js';
+import { createVoxelText, createVoxelLamp, createSwingDoor, createInnerWall, Door } from '../../../components/environment/builders.js';
 import { corridorModule } from './corridor.js';
+import { buildLobby } from './lobby.js';
+import { createSilhouette } from '../entities/silhouette.js';
+import { LIFT_PLAN, placeAt } from './hotelPlan.js';
 import { anomalies404 } from '../scripts/anomalies.js';
 
 const owned = (m) => { m.userData.owned = true; return m; };
 
 export function buildLift() {
   // satu set menerus: lobi/ruang lift (z > -5), kabin (z -5.3..-8.8), lalu koridor lantai 3 menggantikan lobi saat pintu tertutup
-  const f = new Builder(), b = new Builder(), c = new Builder(), top = new Builder();
-  for (const s of [-1, 1]) f.box('metal', 0.35, 4.3, 0.6, s * 2.25, 2.15, -4.9).box('wallpaper', 5.9, 6, 0.5, s * 5.05, 3, -5);
-  f.box('wallpaper', 4.2, 1.7, 0.5, 0, 5.15, -5).box('metal', 4.85, 0.35, 0.6, 0, 4.45, -4.9).box('black', 1.1, 0.8, 0.2, 0, 5.15, -4.7);
-  b.box('tile', 16.4, 0.4, 18.4, 0, -0.2, 4.2).box('carpet', 3, 0.05, 17, 0, 0.025, 4.2).box('wallpaper', 16.4, 6, 0.5, 0, 3, 13.4);
-  for (const s of [-1, 1]) b.box('woodDark', 5.9, 1.6, 0.15, s * 5.05, 0.8, -4.7).box('wallpaper', 0.5, 6, 18.4, s * 8.2, 3, 4.2);
-  b.box('metal', 0.5, 0.9, 0.15, 3.1, 1.6, -4.7);
-  furn(b, 'reception', 0, 11.6, { ry: Math.PI });
-  const desk = textSign(['RESEPSIONIS'], 4.6, 0.9); desk.position.set(0, 4.3, 13.1); desk.rotation.y = Math.PI; b.add(desk);
-  for (const x of [-4.6, 4.6]) createVoxelLamp(b, 'wall', x, 3.6, -4.5, { intensity: 8 });
-  createTrolley(b, -5, -2.8);
-  prop(b, 'plant', 6.8, 0, -3.8); furn(b, 'chair', 6.5, -1, { ry: -Math.PI / 2 });
-  createVoxelLamp(b, 'ceiling', 0, 5.9, -1, { intensity: 14, distance: 14 });
-  createVoxelLamp(b, 'ceiling', 0, 5.9, 8, { intensity: 14, distance: 14 });
-  top.box('woodDark', 17, 0.3, 18.5, 0, 6.15, 4.2);
+  const f = new Builder(), c = new Builder();
+  for (const s of [-1, 1]) f.box('metal', 0.35, 4.3, 0.6, s * 2.25, 2.15, -4.9);
+  f.box('metal', 4.85, 0.35, 0.6, 0, 4.45, -4.9).box('black', 1.1, 0.8, 0.2, 0, 5.15, -4.9);
+  f.box('woodDark', 0.7, 1.4, 0.35, 3.1, 1.6, -4.88).box('metal', 0.5, 0.9, 0.15, 3.1, 1.6, -4.7);
+  for (const x of [-3, 3]) createVoxelLamp(f, 'wall', x, 3.6, -4.7, { intensity: 8 });
 
   c.box('metal', 5.4, 0.4, 3.6, 0, -0.2, -7).box('woodDark', 5.4, 4.6, 0.2, 0, 2.3, -8.9).box('woodDark', 5.4, 0.2, 3.6, 0, 4.6, -7);
   for (const s of [-1, 1]) c.box('wood', 0.2, 4.6, 3.6, s * 2.7, 2.3, -7).box('gold', 0.08, 0.1, 3.4, s * 2.56, 1.05, -7.1);
   c.box('metal', 0.1, 1.3, 0.7, 2.56, 1.6, -5.9);
   createVoxelLamp(c, 'ceiling', 0, 4.4, -7, { intensity: 11, distance: 7 });
 
-  const group = f.build(), hall = b.build(), cabin = c.build(), ceiling = top.build();
-  hall.add(ceiling); // koridor lantai 3 = modul yang sama dengan EV-04, diputar: ujung z=+4 koridor bertemu pintu lift di z=-5
+  // ruang di depan lift adalah lobi EV-02 yang sama (satu geometri): seberang resepsionis tetap pintu masuk
+  const lobby = buildLobby({ liftSet: true });
+  placeAt(lobby.group, { x: -LIFT_PLAN.x, z: LIFT_PLAN.z });
+  const hall = new THREE.Group(), fill = new THREE.PointLight(0xffc98a, 14, 14, 1.4);
+  fill.position.set(0, 5.5, -1);
+  hall.add(lobby.group, fill);
+  const group = f.build(), cabin = c.build(), ceiling = lobby.ceiling;
+  // koridor lantai 3 = modul yang sama dengan EV-04, diputar: ujung z=+4 koridor bertemu pintu lift di z=-5
   const corridor = new THREE.Group();
   for (let i = 0; i < 3; i++) corridor.add(corridorModule(i, { lamps: i < 2 }).group);
   corridor.rotation.y = Math.PI; corridor.position.z = -1;
@@ -49,13 +48,21 @@ export function buildLift() {
   const keys = [1.15, 1.55, 1.95].map((y) => lamp(2.48, y, -5.9));
   let ride = -1;
 
+  // bayangan hitam di sudut belakang kabin: hanya terlihat selama Lina merasa "sudah ditunggu"
+  const shadow = createSilhouette({ scale: 0.82 });
+  shadow.position.set(0.45, 0, -8.5);
+  shadow.traverse((o) => { if (o.isMesh) { o.material.transparent = true; o.material.opacity = 0.78; o.material.depthWrite = false; } });
+  group.add(shadow);
+
   const door = new Door();
-  const panels = [-1, 1].map((s) => { const m = box(2.1, 4.3, 0.2, 'metal', 0, 2.15, -5.1); m.material = owned(new THREE.MeshStandardMaterial({ color: 0x7d838c, metalness: 0.35, roughness: 0.6 })); m.userData.side = s; group.add(m); return m; });
+  const panels = [-1, 1].map((s) => { const m = box(2.1, 4.3, 0.2, 'metal', 0, 2.15, -5.07); m.material = owned(new THREE.MeshStandardMaterial({ color: 0x7d838c, metalness: 0.35, roughness: 0.6 })); m.userData.side = s; group.add(m); return m; });
   door.apply = (v) => panels.forEach((m) => { m.position.x = m.userData.side * (1.05 + v * 1.9); });
   const light = (m, on) => { m.material.emissiveIntensity = on ? 1.6 : 0; };
   return {
     group, ceiling, doors: [door],
     story: {
+      liftShadowShow: () => { shadow.visible = true; },
+      liftShadowHide: () => { shadow.visible = false; },
       liftCall: () => { light(call, true); show(1); },
       liftOpen: () => { door.target = 1; light(call, false); },
       liftClose: () => { door.target = 0; },
@@ -63,7 +70,7 @@ export function buildLift() {
       liftRide: () => { ride = 0; },
       liftFloor3: () => { ride = -1; show(3); light(keys[2], false); hall.visible = false; corridor.visible = true; },
     },
-    update: (dt) => { if (ride >= 0) { ride += dt; show(ride < 2 ? 1 : ride < 4.5 ? 2 : 3); } },
+    update: (dt, t) => { lobby.update(dt, t); if (ride >= 0) { ride += dt; show(ride < 2 ? 1 : ride < 4.5 ? 2 : 3); } },
     look: { faceFill: [0xffe6cc, 0.5], bg: 0x07060a, fog: [0x140c08, 0.014], hemi: [0xffd9ae, 0x1a1420, 0.75], sun: null, exposure: 1.1, bloom: 0.3 },
     spawn: { ari: [1, 0, 6.8, Math.PI], lina: [-0.7, 0, 8, Math.PI], attendant: [0, 0, 11, Math.PI] },
     shots: {

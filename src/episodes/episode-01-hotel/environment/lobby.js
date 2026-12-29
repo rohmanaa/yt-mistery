@@ -4,16 +4,27 @@ import { createEntryHall, HALL_LENGTH } from './entryHall.js';
 import { addRain } from './rain.js';
 import { createSwingDoors } from './swingDoors.js';
 import { createFrontYard } from './hotelMass.js';
-import { LOBBY_PLAN, placeAt } from './hotelPlan.js';
+import { LOBBY_PLAN, LIFT_PLAN, placeAt } from './hotelPlan.js';
 import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createVoxelWall as wall } from '../../../components/environment/builders.js';
 import { createVoxelProp as prop, createTrolley, createHotelBook, createAccessCard } from '../props/hotelProps.js';
 
 /** embedded: lobi dipasang di dalam gedung pada set eksterior (tanpa teras tiruan, hujan, dan debu). */
-export function buildLobby({ embedded = false } = {}) {
+/** liftSet: lobi dilihat dari set lift (pintu lift dibuat oleh set itu, tanpa debu). */
+export function buildLobby({ embedded = false, liftSet = false } = {}) {
   const b = new Builder(), top = new Builder();
   b.box('tile', 30, 0.4, 24, 0, -0.2, 0);
   b.box('carpet', 4, 0.06, 18, 0, 0.03, 2).box('carpetGold', 0.25, 0.08, 18, -2, 0.04, 2).box('carpetGold', 0.25, 0.08, 18, 2, 0.04, 2);
-  wall(b, 30, 10, 0.6, 0, 0, -12.3, 'wallpaper');
+  // dinding belakang berbukaan untuk lift
+  const liftL = LIFT_PLAN.x - LIFT_PLAN.halfWidth, liftR = LIFT_PLAN.x + LIFT_PLAN.halfWidth;
+  wall(b, 15 + liftL, 10, 0.6, (liftL - 15) / 2, 0, -12.3, 'wallpaper');
+  wall(b, 15 - liftR, 10, 0.6, (liftR + 15) / 2, 0, -12.3, 'wallpaper');
+  wall(b, liftR - liftL, 10 - LIFT_PLAN.height, 0.6, LIFT_PLAN.x, LIFT_PLAN.height, -12.3, 'wallpaper');
+  if (!liftSet) {
+    for (const s of [-1, 1]) b.box('metal', 2.1, 4.3, 0.2, LIFT_PLAN.x + s * 1.05, 2.15, -12.15).box('metal', 0.35, 4.3, 0.6, LIFT_PLAN.x + s * 2.25, 2.15, -11.9);
+    b.box('metal', 4.85, 0.35, 0.6, LIFT_PLAN.x, 4.45, -11.9).box('black', 0.05, 4.3, 0.22, LIFT_PLAN.x, 2.15, -12.14);
+    const liftSign = textSign(['LIFT'], 1.5, 0.6);
+    liftSign.position.set(LIFT_PLAN.x, 5.15, -11.93); b.add(liftSign);
+  }
   for (const s of [-1, 1]) wall(b, 0.6, 10, 24, s * 15.3, 0, 0, 'wallpaper');
   for (const s of [-1, 1]) wall(b, 13.15, 10, 0.6, s * 8.425, 0, 12.3, 'wallpaper');
   wall(b, 3.7, 6.1, 0.6, 0, 3.9, 12.3, 'wallpaper');
@@ -34,9 +45,9 @@ export function buildLobby({ embedded = false } = {}) {
   for (const s of [-1, 1]) {
     b.box('woodDark', 13, 2.2, 0.2, s * 8.5, 1.1, 11.9);
     for (const x of [6, 11]) createVoxelWindow(b, s * x, 4.6, 11.95, { w: 2, h: 2.8, lit: false, ry: Math.PI });
-    createVoxelLamp(b, 'wall', s * 3, 3.6, 11.75, { intensity: 6, light: !embedded });
+    createVoxelLamp(b, 'wall', s * 3, 3.6, 11.75, { intensity: 6, light: !embedded && !liftSet });
   }
-  b.box('woodDark', 30, 2.2, 0.2, 0, 1.1, -11.9);
+  b.box('woodDark', 15 + liftL, 2.2, 0.2, (liftL - 15) / 2, 1.1, -11.9).box('woodDark', 15 - liftR, 2.2, 0.2, (liftR + 15) / 2, 1.1, -11.9);
   for (const s of [-1, 1]) b.box('woodDark', 0.2, 2.2, 24, s * 14.9, 1.1, 0);
   for (const x of [-9, 9]) for (const z of [-5, 5]) b.box('woodDark', 1, 10, 1, x, 5, z).box('gold', 1.2, 0.3, 1.2, x, 2.3, z);
   // Meja resepsionis dan papan
@@ -47,10 +58,9 @@ export function buildLobby({ embedded = false } = {}) {
   sign.position.set(0, 4.3, -11.8); b.add(sign);
   prop(b, 'clock', 0, 6.3, -11.85);
   for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { b.box('woodDark', 0.7, 0.6, 0.15, -6 + i * 0.75, 2.6 + j * 0.65, -11.85); if ((i + j) % 3) b.box('gold', 0.12, 0.26, 0.1, -6 + i * 0.75, 2.55 + j * 0.65, -11.72); }
-  createTrolley(b, 7, -5);
+  createTrolley(b, -11, -6);
   createHotelBook(b, -0.6, 1.43, -7.3);
   createAccessCard(b, 0.5, 1.46, -7.15);
-  for (const s of [-0.8, 0.8]) createVoxelDoor(b, 9.2 + s, 0, -11.95, { w: 1.4, h: 3.8 });
   // Tangga kayu di kanan
   for (let i = 0; i < 12; i++) {
     b.box('wood', 4, 0.42 * (i + 1), 0.75, 12.6, 0.21 * (i + 1), 2 - i * 0.75).box('carpet', 2, 0.06, 0.75, 12.6, 0.42 * (i + 1) + 0.03, 2 - i * 0.75);
@@ -60,14 +70,14 @@ export function buildLobby({ embedded = false } = {}) {
   b.box('wood', 4, 0.3, 4.5, 12.6, 4.9, -9);
   furn(b, 'sofa', -10, 1, { ry: Math.PI / 2 }); furn(b, 'table', -7.6, 1); furn(b, 'sofa', -7.6, -2.2);
   furn(b, 'chair', -7.6, 3.4, { ry: Math.PI });
-  for (const [x, z] of [[-13.6, -10.6], [-5.4, -11], [5.4, -11], [-13.6, 10.6], [13.6, 10.6]]) prop(b, 'plant', x, 0, z);
+  for (const [x, z] of [[-13.6, -10.6], [-5.4, -11], [13.6, 6], [-13.6, 10.6], [13.6, 10.6]]) prop(b, 'plant', x, 0, z);
   prop(b, 'luggage', 4.1, 0, -6.6, 0.3); prop(b, 'luggage', 4.9, 0, -6.1, -0.2);
   const doors = createSwingDoors({ y: 0, z: 11.95, w: 1.8, h: 3.8, ry: Math.PI });
   createVoxelDoor(b, -11, 0, -11.95);
   for (const z of [-6, 6]) createVoxelWindow(b, -14.95, 5, z, { w: 2, h: 3, lit: false, ry: Math.PI / 2 });
   const main = createVoxelLamp(top, 'chandelier', 0, 7.2, -1, { intensity: embedded ? 30 : 38, distance: embedded ? 14 : 26 });
-  for (const x of [-9, 9]) createVoxelLamp(b, 'wall', x, 4, -4.3, { intensity: 8, light: !embedded });
-  createVoxelLamp(b, 'wall', -5, 4, -11.7, { intensity: 6, light: !embedded }); createVoxelLamp(b, 'wall', 5, 4, -11.7, { intensity: 6, light: !embedded });
+  for (const x of [-9, 9]) createVoxelLamp(b, 'wall', x, 4, -4.3, { intensity: 8, light: !embedded && !liftSet });
+  createVoxelLamp(b, 'wall', -5, 4, -11.7, { intensity: 6, light: !embedded && !liftSet }); if (!liftSet) createVoxelLamp(b, 'wall', 2.8, 3.6, -11.7, { intensity: 6, light: !embedded });
   top.box('woodDark', 31, 0.4, 25, 0, 10.2, 0);
   for (const z of [-7, 0, 7]) top.box('wood', 30, 0.5, 0.6, 0, 9.8, z);
 
@@ -92,7 +102,7 @@ export function buildLobby({ embedded = false } = {}) {
     dust.instanceMatrix.needsUpdate = true;
   };
   drift(0);
-  group.add(dust);
+  if (!liftSet) group.add(dust);
   return {
     group, ceiling,
     story: { doorOpen: doors.open, doorIsOpen: openInner, doorClose: doors.close }, doors: [],

@@ -61,3 +61,22 @@ test('sambungan antar-event: posisi akhir dan posisi awal sama', () => {
   assert.deepEqual(places('EV-02').ari, toLobby(0.6, 8));
   assert.deepEqual(places('EV-02').lina, toLobby(-0.6, 9.5));
 });
+
+test('lift: ruang di depannya adalah lobi yang sama, seberangnya pintu masuk, bukan meja resepsionis', () => {
+  const lift = world('lift', ['liftOpen']);
+  lift.doors[0].apply(1); lift.group.updateMatrixWorld(true);
+  const lobby = world('lobby');
+  // pintu dalam lobi ada di z +11,95; dilihat dari set lift ia jauh di depan bukaan (z +18,7)
+  const front = hit(lift, [-5.8, 1.5, -2], [-5.8, 1.5, 40]);
+  assert.ok(front && front.point.z > 17, `pintu masuk di seberang, kena di ${front?.point.z}`);
+  // di lobi, dinding belakang berbukaan tepat di posisi lift
+  const behind = hit(lobby, [5.8 - 1.2, 3, -9], [5.8 - 1.2, 3, -14]);
+  assert.ok(behind && behind.point.z < -12, 'pintu lift lobi ada di dinding belakang');
+});
+
+test('EV-03: bayangan hanya muncul saat Lina berkata "Seakan kita sudah ditunggu"', () => {
+  const event = episode.timeline.find((e) => e.id === 'EV-03');
+  const line = event.steps.find((s) => s.say?.[1] === 'Seakan kita sudah ditunggu.');
+  const show = event.steps.find((s) => s.world === 'liftShadowShow'), hide = event.steps.filter((s) => s.world === 'liftShadowHide').at(-1);
+  assert.ok(show.at > line.at && show.at < line.at + 1 && hide.at - show.at > 2 && hide.at - show.at < 4);
+});
