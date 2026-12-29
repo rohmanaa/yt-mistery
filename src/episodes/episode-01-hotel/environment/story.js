@@ -5,6 +5,7 @@ import { createVoxelText, createVoxelLamp, createSwingDoor, createInnerWall, Doo
 import { corridorModule } from './corridor.js';
 import { buildLobby } from './lobby.js';
 import { createSilhouette } from '../entities/silhouette.js';
+import { createCab } from './liftCabin.js';
 import { LIFT_PLAN, placeAt } from './hotelPlan.js';
 import { anomalies404 } from '../scripts/anomalies.js';
 
@@ -12,16 +13,13 @@ const owned = (m) => { m.userData.owned = true; return m; };
 
 export function buildLift() {
   // satu set menerus: lobi/ruang lift (z > -5), kabin (z -5.3..-8.8), lalu koridor lantai 3 menggantikan lobi saat pintu tertutup
-  const f = new Builder(), c = new Builder();
+  const f = new Builder();
+  const cab = createCab({ x: 0, z: -5, ry: 0 });
   for (const s of [-1, 1]) f.box('metal', 0.35, 4.3, 0.6, s * 2.25, 2.15, -4.9);
-  f.box('metal', 4.85, 0.35, 0.6, 0, 4.45, -4.9).box('black', 1.1, 0.8, 0.2, 0, 5.15, -4.9);
-  f.box('woodDark', 0.7, 1.4, 0.35, 3.1, 1.6, -4.88).box('metal', 0.5, 0.9, 0.15, 3.1, 1.6, -4.7);
+  f.box('metal', 4.85, 0.35, 0.6, 0, 4.45, -4.9);
+  for (const s of [-1, 1]) f.box('wallpaper', 0.5, 4.3, 0.2, s * 1.95, 2.15, -5.02); // sisa bukaan dinding lobi di kiri-kanan pintu
+  f.box('woodDark', 0.55, 1.2, 0.35, 2.1, 1.6, -4.85).box('metal', 0.35, 0.8, 0.15, 2.1, 1.6, -4.66);
   for (const x of [-3, 3]) createVoxelLamp(f, 'wall', x, 3.6, -4.7, { intensity: 8 });
-
-  c.box('metal', 5.4, 0.4, 3.6, 0, -0.2, -7).box('woodDark', 5.4, 4.6, 0.2, 0, 2.3, -8.9).box('woodDark', 5.4, 0.2, 3.6, 0, 4.6, -7);
-  for (const s of [-1, 1]) c.box('wood', 0.2, 4.6, 3.6, s * 2.7, 2.3, -7).box('gold', 0.08, 0.1, 3.4, s * 2.56, 1.05, -7.1);
-  c.box('metal', 0.1, 1.3, 0.7, 2.56, 1.6, -5.9);
-  createVoxelLamp(c, 'ceiling', 0, 4.4, -7, { intensity: 11, distance: 7 });
 
   // ruang di depan lift adalah lobi EV-02 yang sama (satu geometri): seberang resepsionis tetap pintu masuk
   const lobby = buildLobby({ liftSet: true });
@@ -29,34 +27,27 @@ export function buildLift() {
   const hall = new THREE.Group(), fill = new THREE.PointLight(0xffc98a, 14, 14, 1.4);
   fill.position.set(0, 5.5, -1);
   hall.add(lobby.group, fill);
-  const group = f.build(), cabin = c.build(), ceiling = lobby.ceiling;
+  const group = f.build(), ceiling = lobby.ceiling;
   // koridor lantai 3 = modul yang sama dengan EV-04, diputar: ujung z=+4 koridor bertemu pintu lift di z=-5
   const corridor = new THREE.Group();
   for (let i = 0; i < 3; i++) corridor.add(corridorModule(i, { lamps: i < 2 }).group);
   corridor.rotation.y = Math.PI; corridor.position.z = -1;
-  corridor.visible = false; group.add(hall, cabin, corridor);
+  corridor.visible = false; group.add(hall, cab.group, corridor);
 
-  // indikator luar (menghadap lobi) dan dalam (menghadap kabin)
-  const digits = [[-4.55, 0, 5.15], [-5.42, Math.PI, 4.1]].flatMap(([z, ry, y]) => [1, 2, 3].map((n) => {
-    const m = textSign([String(n)], 0.7, 0.55, { color: '#ff4a32', bg: '#120606' });
-    m.position.set(0, y, z); m.rotation.y = ry; m.userData.floor = n; group.add(m); return m;
-  }));
-  const show = (n) => digits.forEach((m) => { m.visible = m.userData.floor === n; });
+  const show = (n) => cab.show(String(n));
   show(2);
   const lamp = (x, y, z) => { const m = box(0.1, 0.2, 0.2, 'metal', x, y, z); m.material = owned(new THREE.MeshStandardMaterial({ color: 0x6b6f76, emissive: 0xffa030, emissiveIntensity: 0 })); group.add(m); return m; };
-  const call = lamp(3.1, 1.6, -4.6);
-  const keys = [1.15, 1.55, 1.95].map((y) => lamp(2.48, y, -5.9));
+  const call = lamp(2.1, 1.6, -4.56);
   let ride = -1;
 
   // bayangan hitam di sudut belakang kabin: hanya terlihat selama Lina merasa "sudah ditunggu"
   const shadow = createSilhouette({ scale: 0.82 });
-  shadow.position.set(0.45, 0, -8.5);
+  shadow.position.set(0.45, 0, -7.85);
   shadow.traverse((o) => { if (o.isMesh) { o.material.transparent = true; o.material.opacity = 0.78; o.material.depthWrite = false; } });
   group.add(shadow);
 
   const door = new Door();
-  const panels = [-1, 1].map((s) => { const m = box(2.1, 4.3, 0.2, 'metal', 0, 2.15, -5.07); m.material = owned(new THREE.MeshStandardMaterial({ color: 0x7d838c, metalness: 0.35, roughness: 0.6 })); m.userData.side = s; group.add(m); return m; });
-  door.apply = (v) => panels.forEach((m) => { m.position.x = m.userData.side * (1.05 + v * 1.9); });
+  door.apply = (v) => cab.set(v);
   const light = (m, on) => { m.material.emissiveIntensity = on ? 1.6 : 0; };
   return {
     group, ceiling, doors: [door],
@@ -66,9 +57,9 @@ export function buildLift() {
       liftCall: () => { light(call, true); show(1); },
       liftOpen: () => { door.target = 1; light(call, false); },
       liftClose: () => { door.target = 0; },
-      liftLit3: () => light(keys[2], true),
+      liftLit3: () => cab.light(2, true),
       liftRide: () => { ride = 0; },
-      liftFloor3: () => { ride = -1; show(3); light(keys[2], false); hall.visible = false; corridor.visible = true; },
+      liftFloor3: () => { ride = -1; show(3); cab.light(2, false); hall.visible = false; corridor.visible = true; },
     },
     update: (dt, t) => { lobby.update(dt, t); if (ride >= 0) { ride += dt; show(ride < 2 ? 1 : ride < 4.5 ? 2 : 3); } },
     look: { grade: { tint: [1.03, 1, 0.95], saturation: 0.93, contrast: 1.04 }, faceFill: [0xffe6cc, 0.5], bg: 0x07060a, fog: [0x140c08, 0.014], hemi: [0xffd9ae, 0x1a1420, 0.75], sun: null, exposure: 1.1, bloom: 0.3 },
@@ -76,7 +67,7 @@ export function buildLift() {
     shots: {
       establishing: { from: [0, 3.6, 12], to: [0, 3.2, 8.5], look: [0, 2.4, -5], fov: 48 },
       medium: { from: [-3.6, 2.2, 1], look: [1.2, 1.6, -3.4], fov: 44 },
-      closeup: { from: [1.2, 5, -0.5], to: [0.7, 5, -1.5], look: [0, 5.1, -4.6], fov: 30, dof: true },
+      closeup: { from: [1.2, 3.3, -0.5], to: [0.7, 3.4, -1.5], look: [0, 3.55, -4.8], fov: 30, dof: true },
       ots: { from: [-1.8, 2.4, 2.6], look: [0, 2, -5], fov: 40, dof: true },
       static: { from: [-6, 2, 4], look: [1, 2, -4.5], fov: 48 },
     },

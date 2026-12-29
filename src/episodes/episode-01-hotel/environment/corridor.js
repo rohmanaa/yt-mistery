@@ -1,3 +1,4 @@
+import { createCab } from './liftCabin.js';
 import * as THREE from 'three';
 import { Builder, flat, textSign } from '../../../core/AssetManager.js';
 import { createLightShafts } from './lightShafts.js';
@@ -69,23 +70,12 @@ export function buildCorridor({ quality = 'high' } = {}) {
   extend(10);
   // lift di ujung belakang: dinding berlubang, kabin, dan pintu geser yang benar-benar membuka ke lorong ini
   const lift = new Builder();
-  for (const x of [-1.65, 1.65]) lift.box('wallpaper', 1.1, 4.5, 0.2, x, 2.25, 4.1);
-  lift.box('wallpaper', 2.2, 0.9, 0.2, 0, 4.05, 4.1);
-  lift.box('metal', 3, 0.4, 3, 0, -0.2, 5.6).box('woodDark', 3, 3.6, 0.2, 0, 1.8, 7.1).box('woodDark', 3, 0.2, 3, 0, 3.7, 5.6);
-  for (const s of [-1, 1]) lift.box('wood', 0.2, 3.6, 3, s * 1.5, 1.8, 5.6).box('gold', 0.14, 3.8, 0.18, s * 1.16, 1.9, 3.96);
-  lift.box('gold', 2.46, 0.16, 0.18, 0, 3.65, 3.96);
+  for (const x of [-1.86, 1.86]) lift.box('wallpaper', 0.3, 4.5, 0.2, x, 2.25, 4.1);
   const liftSet = lift.build();
-  const floor = textSign(['3'], 0.6, 0.45, { color: '#ff4a32', bg: '#120606' });
-  floor.position.set(0, 4.05, 3.97); floor.rotation.y = Math.PI; liftSet.add(floor);
-  const panels = [-1, 1].map((s) => { const p = new Builder(); p.box('metal', 1.1, 3.6, 0.1, 0, 1.8, 0); const m = p.build(); m.position.set(s * 0.55, 0, 3.99); liftSet.add(m); return [m, s]; });
   group.add(liftSet);
-  const cabinLight = new THREE.PointLight(0xffd9ae, 5, 5, 1.3);
-  cabinLight.position.set(0, 3.2, 5.6); group.add(cabinLight);
-  let liftOpen = 0, liftTarget = 0;
-  const slideLift = (dt) => {
-    liftOpen += Math.sign(liftTarget - liftOpen) * Math.min(dt / 1.2, Math.abs(liftTarget - liftOpen));
-    panels.forEach(([m, s]) => { m.position.x = s * (0.55 + liftOpen * 1.05); });
-  };
+  const cab = createCab({ x: 0, z: 4, ry: Math.PI });
+  cab.show('3');
+  group.add(cab.group);
   const door = createRoomDoor({ x: -2, z: -ROOM_307 * MODULE_LENGTH + 1, ry: Math.PI / 2, number: 307 });
   group.add(door.group);
   // kamar 307 yang asli di balik pintunya; dinding pemisahnya adalah dinding lorong ini
@@ -124,10 +114,10 @@ export function buildCorridor({ quality = 'high' } = {}) {
       'light.hall': { rest: 1, set: (v) => { dim = v; } },
       'light.end': { rest: 0, set: (v) => { back.intensity = v * 5; haze.material.opacity = 0.55 + v * 0.25; } },
     },
-    story: { liftOpen: () => { liftTarget = 1; }, liftClose: () => { liftTarget = 0; }, crawlerShow: () => { crawler.show(); rim.intensity = 9; }, crawlerHide: () => { crawler.hide(); rim.intensity = 0; }, watcherShow: () => { watcher.group.visible = true; }, watcherHide: () => { watcher.group.visible = false; }, doorOpen: door.open, doorClose: door.close, doorIsOpen: () => door.set(1) },
+    story: { liftOpen: cab.open, liftClose: cab.close, crawlerShow: () => { crawler.show(); rim.intensity = 9; }, crawlerHide: () => { crawler.hide(); rim.intensity = 0; }, watcherShow: () => { watcher.group.visible = true; }, watcherHide: () => { watcher.group.visible = false; }, doorOpen: door.open, doorClose: door.close, doorIsOpen: () => door.set(1) },
     update: (dt, t) => {
       door.update(dt);
-      slideLift(dt);
+      cab.update(dt);
       shafts.update(t, () => dim); // ikut meredup bersama lampu lorong
       watcher.update(t);
       crawler.update(dt);
