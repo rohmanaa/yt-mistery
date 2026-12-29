@@ -13,7 +13,7 @@ export function directLeaveCorridor(e) {
     cut(t, [0.3, 2.35, -21.3], [-2, 2.15, -23], 34), // nomor 307, sebelum mereka sampai
     walk(t + 0.2, A, -1.05, -23.3), walk(t + 0.9, L, -0.35, -21.6),
     cut(t + 2.4, [1.3, 2.7, -14.5], [-1.4, 1.6, -23], 40), { at: t + 5.4, actor: A, look: [-3, 1.6, -23.3] },
-    cut(t + 5.8, [0.4, 2.3, -20.6], [-1.8, 1.4, -23.4], 40), { at: t + 6.2, actor: A, press: [-1.72, 1.3, -23.45], sfx: ['door-handle', 0.6] },
+    cut(t + 5.8, [-0.9, 2.5, -25.6], [-1.6, 1.3, -23.3], 40), { at: t + 6.2, actor: A, press: [-1.72, 1.3, -23.45], sfx: ['door-handle', 0.6] },
     { at: t + 7.4, world: 'doorOpen', sfx: ['door-creak', 0.6] },
     // EV-04 berakhir di ambang: keduanya masuk dalam satu gerakan yang diteruskan EV-05
     walk(t + 7.6, L, -0.95, -22.4),

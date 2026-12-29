@@ -93,7 +93,7 @@ for (const e of edited) e.steps = e.steps.filter((s) => !s.page?.title);
 
 // EV-01: saat kamera masuk ke lorong pintu, lobi yang terlihat harus sama dengan EV-02 (cahaya + Attendant di meja)
 for (const e of edited) if (e.id === 'EV-01') {
-  const inside = e.steps.find((s) => s.shot?.to?.[2] === 11.3)?.at;
+  const inside = e.steps.find((s) => s.shot?.enter)?.at;
   e.steps = e.steps.concat([
     { at: inside, relight: LOBBY_LOOK },
     { at: inside, actor: 'attendant', place: [0, -9.2 + LOBBY_PLAN.z, 0], floor: LOBBY_PLAN.y },

@@ -78,7 +78,7 @@ export function directFloor4(e) {
   const c = rig(FLOOR4_LIFT);
   return { ...e, duration: e.duration + ARRIVE, steps: [
     { at: 0, visible: ['attendant', false] },
-    world(0, 'floor3', 'liftMotor'), c.place(0, A, 0.55, -1.5), c.place(0, L, -0.55, -2.1), c.look(0, A, 0.55, 10), c.look(0, L, -0.55, 10),
+    world(0, 'floor4', 'liftMotor'), c.place(0, A, 0.55, -1.5), c.place(0, L, -0.55, -2.1), c.look(0, A, 0.55, 10), c.look(0, L, -0.55, 10),
     c.indicator(0), world(1.4, 'floor4', 'liftDing'),
     { ...world(2.4, 'cabOpen'), sfx: ['lift-door', 0.45, 3] },
     cut(2.4, [-1.6, 2.6, -4.6], [2.2, 1.5, 1.2], 50),

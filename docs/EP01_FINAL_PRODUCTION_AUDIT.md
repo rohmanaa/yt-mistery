@@ -144,3 +144,12 @@ Urutan (detik mulai): EV-00 0 · disclaimer 10 · judul 19 · EV-01 28 · EV-02 
 - V7: sisipan buku tamu menjadi sudut pandang Ari (badannya tidak digambar selama 4 dtk), tulisan tegak; halaman diredupkan dan lembar teks dipersempit agar tidak bertumpuk.
 - V5: bulan kubus diganti cakram voxel.
 - Belum: beberapa close-up lift masih menampilkan punggung/kepala dominan; ritme potongan belum dinilai dengan playback.
+
+## Perbaikan framing (tinjauan frame diam)
+
+- EV-05 buku tamu: Ari tidak lagi menutupi buku (sudut dari seberang meja, reaksi Lina, dua-tokoh).
+- EV-04: pintu 307 dilihat dari sisi gagang.
+- EV-01: akhir mundur; awal EV-02 mengikuti titik kamera yang sama.
+- EV-08: dua sudut yang berulang diselingi reaksi Lina dan sisipan celah pintu.
+- EV-06→07: indikator lift tidak lagi 4→3→4.
+- Sambungan antar-event diperiksa dari frame akhir/awal; belum dengan playback.

@@ -18,7 +18,7 @@ export function directEntrance(e) {
     cut(t + 7, [3.8, 3.6, 25], [0, 2.3, 16.5], 40),
     walk(t + 7.2, A, 0.6, 8), walk(t + 8.4, L, -0.6, 17), walk(t + 10.4, L, -0.6, 9.5),
     // kamera ikut masuk lewat pintu yang sama; EV-02 meneruskan dari titik ini
-    { at: t + 10.6, shot: { from: [0, 3, 15], to: [0, 3, 11.3], look: [0, 1.8, 0], fov: 44 } },
+    { at: t + 10.6, shot: { enter: true, from: [0, 3.1, 15.8], to: [0, 3.4, 14.6], look: [0, 1.6, -8.3], fov: 44 } },
     { at: t + 13.4, world: 'doorClose', sfx: ['door-handle', 0.6] },
   ] };
 }
@@ -30,7 +30,7 @@ export function directArrival(e) {
     // posisi dan kamera = akhir EV-01, dipetakan ke koordinat lobi
     { at: 0, actor: A, place: [...toLobby(0.6, 8), Math.PI] }, { at: 0, actor: L, place: [...toLobby(-0.6, 9.5), Math.PI] },
     { at: 0, world: 'doorIsOpen' },
-    { at: 0, shot: { from: [0, 2.4, 17.6], to: [-1.8, 3.2, 3], look: [0, 1.5, -6], fov: 44 } },
+    { at: 0, shot: { from: [0, 2.8, 20.9], to: [-1.8, 3.2, 3], look: [0, 1.0, -2], fov: 44 } },
     walk(0.8, A, -1, 2), walk(2.2, L, 1.2, 3),
     { at: 6.6, world: 'doorClose', sfx: ['door-handle', 0.6] },
     ...e.steps.map((s) => ({ ...s, at: s.at + lead })),

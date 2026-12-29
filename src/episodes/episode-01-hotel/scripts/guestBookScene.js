@@ -20,13 +20,13 @@ export function guestBookScene(e) {
     cut(22.6, [1.9, 2.5, -0.6], [3.94, 2.2, -1.9], 36),
     cut(78, [0.6, 2.7, 2.6], [3.2, 1.2, 0], 44), { at: 78.2, actor: 'ari', walk: [2.55, 0.1] },
     { at: 82.2, actor: 'ari', look: [3.4, 1.1, 0.1] },
-    cut(83, [3.2, 2.35, 1.45], [3.15, 1.15, 0], 38), // tangan memegang tepi sampul dan mengikutinya sampai rebah, lalu membalik lembar
+    cut(83, [4.3, 2.6, -1.0], [3.0, 1.3, 0], 42), // dari seberang meja: buku di depan, wajah dan tangan Ari terlihat // tangan memegang tepi sampul dan mengikutinya sampai rebah, lalu membalik lembar
     { at: 83.3, actor: 'ari', trace: { path: COVER_ARC, seconds: 1.7 } }, { at: 84, world: 'bookOpen', sound: 'pageTurn' },
     { at: 85.8, actor: 'ari', trace: { path: LEAF_ARC, seconds: 1.3 } }, { at: 86.3, world: 'bookFlip', sound: 'pageTurn' }, { at: 87.4, world: 'bookFlip', sound: 'pageTurn' },
-    cut(89.2, [3.55, 2.5, -1.1], [3.2, 1.25, 0], 42),
+    { at: 89.2, shot: { face: 'lina', turn: 0.3, distance: 2.8, fov: 38 } }, // reaksi Lina saat bertanya
     // sudut pandang mata Ari: badannya tidak ikut digambar selama sisipan ini
     cut(92.4, [3.03, 2.3, 0.01], [3.37, 1.12, 0.01], 46), { at: 92.4, visible: ['ari', false] }, { at: 96.4, visible: ['ari', true] },
-    cut(96.4, [3.6, 2.0, 1.9], [1.6, 1.4, 0.3], 46),
+    cut(96.4, [0.8, 2.5, 2.2], [2.2, 1.4, 0], 44),
   );
   return { ...e, steps: steps.sort((a, b) => a.at - b.at) };
 }
