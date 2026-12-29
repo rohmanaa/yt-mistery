@@ -8,4 +8,6 @@ Sumber: `environment/wetGround.js`.
 - Rooftop: tanpa cermin (hemat biaya); genangan lebih samar.
 
 Biaya: cermin merender adegan sekali lagi (640×360). FPS di perangkat asli belum diukur.
-Belum ada: refleksi kaca jendela, lantai lobi, riak yang mengganggu bayangan cermin.
+Belum ada: refleksi kaca jendela, riak yang mengganggu bayangan cermin.
+
+Lantai lobi (`floorReflection.js`): cermin tembus pandang tipis di atas ubin, hanya preset Tinggi.

@@ -108,3 +108,26 @@ export function addGlassRain(group, windows) {
   update(0);
   return update;
 }
+
+/** Air menetes dari tepi atap: garis-garis jatuh dipercepat dari titik tetap. edge: { x0, x1, z, top, bottom(x) }. */
+export function addEaveDrips(group, { x0, x1, z, top, bottom = 0.05, count = 90 }) {
+  const material = new THREE.MeshBasicMaterial({ color: 0xb4cdf5, transparent: true, opacity: 0.5, depthWrite: false });
+  material.userData.owned = true;
+  const drips = new THREE.InstancedMesh(unitBox, material, count);
+  drips.name = 'tetesan-atap';
+  drips.frustumCulled = false;
+  group.add(drips);
+  const m = new THREE.Matrix4(), height = top - bottom;
+  let time = 0;
+  const update = (dt) => {
+    time += dt;
+    for (let i = 0; i < count; i++) {
+      const t = time * (0.9 + hash(i + 0.2) * 0.7) + hash(i + 0.6), age = frac(t);
+      const x = x0 + (x1 - x0) * ((i + hash(i + 0.9) * 0.8) / count), fall = age * age, length = 0.07 + age * 0.3;
+      drips.setMatrixAt(i, m.makeScale(0.022, length, 0.022).setPosition(x, top - fall * (height - length / 2), z + (hash(i + 0.4) - 0.5) * 0.08));
+    }
+    drips.instanceMatrix.needsUpdate = true;
+  };
+  update(0);
+  return update;
+}

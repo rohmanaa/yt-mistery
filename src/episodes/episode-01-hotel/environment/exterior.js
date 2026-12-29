@@ -6,7 +6,7 @@ import { createEntryHall, HALL_LENGTH } from './entryHall.js';
 import { createHotelShell, createFrontYard, createVoxelBuilding, FRONT } from './hotelMass.js';
 import { LOBBY_PLAN, placeAt } from './hotelPlan.js';
 import { buildLobby } from './lobby.js';
-import { addRain } from './rain.js';
+import { addRain, addEaveDrips } from './rain.js';
 import { createWetGround } from './wetGround.js';
 import { createSwingDoors } from './swingDoors.js';
 import { createVoxelLamp, createVoxelTree } from '../../../components/environment/builders.js';
@@ -71,7 +71,8 @@ export function buildExterior({ quality }) {
     shelter: (x, z) => (porch(x, z) ? 8 : 0),
     splash: { y: 0.045, count: { high: 700, medium: 420, low: 220 }[quality] ?? 700, allow: (x, z) => z > 16.5 && !(Math.abs(x) < 7 && z < 23.5) },
   });
-  const update = (dt, t) => { rain(dt, t); doors.update(dt); };
+  const drips = addEaveDrips(group, { x0: -6.4, x1: 6.4, z: front + 4.75, top: 6.5, bottom: 0.2 }); // tepi atap teras
+  const update = (dt, t) => { rain(dt, t); drips(dt); doors.update(dt); };
   // tinggi pijakan: teras dan tiga anak tangga
   const stepHeight = (px, pz) => (Math.abs(px) > 5.5 || pz > 22.5 ? 0.05 : pz > 21.5 ? 0.2 : pz > 20.5 ? 0.4 : 0.6);
 
