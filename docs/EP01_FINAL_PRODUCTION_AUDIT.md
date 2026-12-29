@@ -116,3 +116,9 @@ Urutan (detik mulai): EV-00 0 · disclaimer 10 · judul 19 · EV-01 28 · EV-02 
 - C4: sesudah ketukan, shot rendah memperlihatkan celah 404 bercahaya dan dua bayangan lewat; pintu tetap tertutup (`scripts/doorGap.js`). Diperiksa lewat frame.
 - Durasi timeline tidak berubah.
 - Sisa Stage 02: C3 (dibawa dan dibandingkan), V2 (telusur peta), C5 (tangga White Door).
+
+## Perbaikan sesudah audit (2026-12-29)
+
+- **C1 / AU1 selesai:** `production/harness.js` kini memanggil `footsteps()`. Dibuktikan dengan membandingkan dua master audio: langkah tiap ±0,5 dtk, puncak median sekitar -17 dBFS.
+- **AU3 selesai:** jeda hening di dalam `sense_pintu-404-dekat_lina` dan `sense_other_lina` dipendekkan (5,04→3,76 dan 5,85→4,26 dtk), dan dua baris Ari di EV-07 dimundurkan 0,75 dtk. Durasi film tetap 719 dtk.
+- Belum dinilai dengan pendengaran: kekerasan langkah dan tempo dua baris indra keenam yang jedanya dipendekkan.

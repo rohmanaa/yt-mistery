@@ -78,5 +78,9 @@ const staged = directed.map((e) => (e.scene === 'lobby' ? e : { ...e, steps: [{ 
 
 export const timeline = staged.map((e) => (e.id === 'EV-05' ? guestBookScene(e) : e.id === 'EV-07' ? directDoorGap(e) : e));
 
+// EV-07: dua baris Ari dimundurkan sebentar agar tidak menimpa suara indra keenam Lina yang baru selesai.
+const LATER = new Set(['Terkunci. Gagangnya dingin sekali.', 'Lina? Kamu tidak apa-apa?']);
+for (const s of timeline.find((e) => e.id === 'EV-07').steps) if (s.say && LATER.has(s.say[1])) s.at += 0.75;
+
 // tidak ada kartu HUD: petunjuk harus berupa benda di adegan (kilatan putih/layar hitam tetap)
 for (const e of timeline) e.steps = e.steps.filter((s) => !s.page?.title);
