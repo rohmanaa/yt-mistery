@@ -16,6 +16,8 @@ Object.assign(FACE, {
   'e halo': F('hello', 'wideSmile', 'raised', 'raised'),
   'e girang': F('celebrating', 'fullyOpen', 'raised', 'raised', { open: 1.1 }),
   'e suka': F('likes it', 'smallSmile', 'raised', 'raised', { lid: 0.3, gaze: [0.6, 0] }),
+  'e tunduk': F('submissive', 'worried', 'innerRaised', 'innerRaised', { lid: 0.35, gaze: [-0.7, -0.6] }),
+  'e dominan': F('dominant', 'asymmetric', 'lowered', 'raised', { lid: 0.3, gaze: [0, -0.3] }),
   'e benci': F('hates it', 'tight', 'furrowed', 'lowered', { lid: 0.35 }),
 });
 
@@ -35,6 +37,10 @@ const BODY = {
   'e halo': { Head: [0, 0, 0.15], LeftUpperArm: [-0.2, 0, 2.3], LeftForearm: [-0.5, 0, 0], wave: 1 },
   'e girang': { Spine: [-0.1, 0, 0], Head: [-0.2, 0, 0], BothUpperArm: [-0.2, 0, 2.5], BothForearm: [-0.35, 0, 0], bounce: 1 },
   'e suka': { Spine: [0.1, 0, 0], Head: [0, 0, 0.24], BothUpperArm: [-0.55, 0, -0.2], BothForearm: [-1.5, 0, 0] },
+  // mengecil dan memalingkan diri: bahu naik, badan condong menjauh, satu tangan menghalangi
+  'e tunduk': { Spine: [0.14, 0, 0.14], Neck: [0.08, 0, 0], Head: [0.12, -0.4, 0.22], Chest: [0, -0.2, 0], BothShoulder: 0.24, LeftUpperArm: [-1.2, 0, -0.15], LeftForearm: [-1.6, 0, 0], RightUpperArm: [-0.2, 0, -0.2] },
+  // mengambil ruang: dada maju, dagu terangkat, siku terbuka, condong ke lawan bicara
+  'e dominan': { Spine: [0.08, 0, -0.1], Chest: [-0.08, 0.14, 0], Head: [-0.18, 0.15, -0.18], BothShoulder: 0.1, BothUpperArm: [0.1, 0, 0.75], BothForearm: [-1.25, 0, 0] },
   'e benci': { Spine: [-0.14, 0, 0], Head: [0.1, -0.3, -0.12], Chest: [0, -0.2, 0], BothUpperArm: [-0.5, 0, 0.15], BothForearm: [-1.55, 0, 0] },
 };
 export const EMOTION_NAMES = Object.keys(BODY);
