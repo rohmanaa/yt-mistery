@@ -1,0 +1,16 @@
+# Catatan wajib untuk AI / agen yang mengerjakan repo ini
+
+Baca sebelum mengerjakan prompt apa pun.
+
+1. `git fetch` lalu baca `git log -20` dan file ini. Sesi lain mungkin sedang atau sudah mengerjakan hal yang sama.
+2. Jika prompt baru sudah pernah dikerjakan (ada commit/laporan), JANGAN diulang: verifikasi, laporkan, kerjakan hanya yang belum.
+3. Satu sesi satu pekerjaan. Jangan force-push/reset; kalau bentrok, periksa versi remote dulu.
+4. Sesudah selesai, tambahkan satu baris di "Log pekerjaan" (tanggal, apa, status) dan ikutkan dalam commit.
+
+## Status (30 Des 2026)
+- **Episode 01: sudah diunggah pemilik. Anggap selesai; jangan disunting lagi kecuali pemilik memintanya secara eksplisit.**
+  Semua prompt Stage 07-11, editorial, lift, buku tamu, langkah kaki, dan lobi adalah pekerjaan lama.
+- **Episode 02: aktif.** Stage 02 = commit 25ca875. Berikutnya Stage 02A (perbaikan karakter).
+
+## Log pekerjaan
+- 30-12: Stage 02A dimulai.
