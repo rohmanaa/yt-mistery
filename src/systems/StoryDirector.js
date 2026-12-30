@@ -115,7 +115,7 @@ function pairShot(stage, shot) {
   const clear = (from, to) => { const d = to.clone().sub(from), far = d.length() - 0.4; return new Raycaster(from, d.normalize(), 0.1, far).intersectObjects(solid, false).length === 0; };
   const mid = a.clone().add(b).multiplyScalar(0.5), along = a.clone().sub(b).setY(0).normalize(), side = new Vector3(along.z, 0, -along.x);
   for (const s of [1, -1]) {
-    const from = shot.two ? mid.clone().addScaledVector(side, s * (gap + 2.1)) : b.clone().addScaledVector(along, -1.5).addScaledVector(side, s * 0.95);
+    const from = shot.two ? mid.clone().addScaledVector(side, s * (gap + 2.1)) : b.clone().addScaledVector(along, -1.75).addScaledVector(side, s * 1.2);
     from.y += 0.3;
     if (clear(from, a) && (!shot.two || clear(from, b))) return { from: from.toArray(), look: (shot.two ? mid : a).toArray(), fov: 42 };
   }

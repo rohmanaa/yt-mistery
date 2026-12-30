@@ -16,7 +16,17 @@ function vary(event) {
   return { ...event, steps };
 }
 
+/** Potong jeda tanpa dialog dan catat durasinya. */
+const tighten = (e, from, to) => ({ ...trim(e, from, to), squeezed: (e.squeezed ?? 0) + to - from });
+/** Variasi hanya mulai dari detik tertentu (reaksi sebelum POV bayangan tetap utuh). */
+const varyFrom = (e, t) => ({ ...e, steps: [...e.steps.filter((s) => s.at < t), ...vary({ ...e, steps: e.steps.filter((s) => s.at >= t) }).steps].sort((a, b) => a.at - b.at) });
+
 const EDITS = {
+  // lorong lantai 3: diam panjang sebelum Lina bicara dipersingkat
+  'EV-04': (e) => varyFrom(tighten(e, 16, 18), 27),
+  'EV-07': vary,
+  // atap: tahanan sebelum fasad dipersingkat
+  'EV-09': (e) => vary(tighten(e, 31, 34)),
   'EV-05': (e) => {
     // denah tidak disisipkan lagi untuk kalimat yang tidak memberi informasi visual baru
     const steps = e.steps.map((s) => {
