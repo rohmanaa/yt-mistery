@@ -5,6 +5,7 @@ import { REFERENCE } from './anatomy.js';
 import { solveLeg } from './JointController.js';
 
 const { clamp, lerp, smoothstep, damp } = THREE.MathUtils;
+const q1 = new THREE.Vector3(), e1 = new THREE.Euler(), footQ = new THREE.Quaternion(), kneeQ = new THREE.Quaternion();
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const frac = (x) => x - Math.floor(x);
 /** speed: unit dunia/detik · stride: langkah (satuan karakter) · duty: porsi fase menapak */
@@ -155,19 +156,39 @@ export class Locomotion {
     return new THREE.Vector3(dx * Math.cos(y) - dz * Math.sin(y), this.M.ANKLE + f.y, dx * Math.sin(y) + dz * Math.cos(y));
   }
 
+  /**
+   * Gulingan telapak: bila kaki miring (tumit naik / ujung naik), poros putarnya ujung sepatu atau tumit,
+   * bukan pergelangan. Kaki yang tertinggal jauh di belakang badan mengangkat tumit (dorongan alami),
+   * sehingga tetap terjangkau tanpa terseret. Semuanya fungsi posisi, jadi tidak pernah meloncat.
+   * this.sole = { toe, heel } diukur dari geometri sepatu karakter (ruang Foot).
+   */
+  rollFoot(f, t) {
+    const s = this.sole, behind = -t.z / (this.M.LEG.thigh + this.M.LEG.shin);
+    f.roll = clamp(f.pitch + 0.6 * smoothstep(behind, 0.22, 0.55), -0.7, 0.8);
+    const p = f.roll;
+    if (!s || Math.abs(p) < 1e-4) return t;
+    const A = this.M.ANKLE, z = p > 0 ? s.toe : s.heel;
+    t.y = Math.max(t.y, A * Math.cos(p) + z * Math.sin(p));
+    t.z += z * (1 - Math.cos(p)) + A * Math.sin(p); // titik tumpu tetap di tempat: tidak meluncur
+    return t;
+  }
+
   /** Dipanggil setelah semua lapisan mengisi pinggul: turunkan pinggul seperlunya lalu selesaikan IK. */
   solveFeet(pose, dt) {
     const move = pose.p.Hips ?? [0, 0, 0], rot = pose.r.Hips ?? [0, 0, 0];
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), inv = q.clone().invert();
-    const feet = this.feet.map((f) => ({ f, t: this.local(f), hip: new THREE.Vector3(f.side * STANCE_X, 0, 0).applyQuaternion(q) }));
+    const feet = this.feet.map((f) => ({ f, t: this.rollFoot(f, this.local(f)), hip: new THREE.Vector3(f.side * STANCE_X, 0, 0).applyQuaternion(q) }));
     const L = this.M.LEG.thigh + this.M.LEG.shin - 0.015; // lutut tidak pernah terkunci lurus (hindari sentakan IK)
     let max = this.M.HIP + move[1];
     for (const { f, t, hip } of feet) {
-      if (f.swing || f.step > 0) continue;
+      // antisipasi pendaratan: kaki ayun yang sudah di depan dihitung makin mendekati tinggi lantai, supaya pinggul turun bertahap
+      const y = f.swing && t.z > -0.6 ? this.M.ANKLE + f.y * (1 - smoothstep(t.z, -0.6, 1.2)) : t.y;
+      if (f.step > 0 || (f.swing && t.z <= -0.6)) continue;
       const flat = (t.x - move[0] - hip.x) ** 2 + (t.z - move[2] - hip.z) ** 2;
-      max = Math.min(max, t.y - hip.y + Math.sqrt(Math.max(1, L * L - flat)));
+      max = Math.min(max, y - hip.y + Math.sqrt(Math.max(1, L * L - flat)));
     }
     this.hipY = this.speed > 2.4 && max < this.hipY ? max : damp(this.hipY, max, max < this.hipY ? (this.speed > 2 ? 60 : 30) : 14, dt); // turun cepat, naik halus
+    this.hipY = Math.min(this.hipY, max + 0.015); // kaki tumpu harus tetap dalam jangkauan, supaya tidak bergeser atau melayang
     pose.p.Hips = [move[0], this.hipY - this.M.HIP, move[2]];
     for (const { f, t, hip } of feet) {
       // kaki yang mengayun dibatasi lajunya agar lutut tidak menyentak saat arah/gaya berubah mendadak
@@ -177,14 +198,27 @@ export class Locomotion {
         if (d.length() > limit) t.copy(f.ankle).addScaledVector(d.normalize(), limit);
         else if (!f.swing && !f.step) f.lag = f.soft = false;
       }
+      if (this.sole) t.y = Math.max(t.y, this.M.ANKLE * Math.cos(f.roll) + (f.roll > 0 ? this.sole.toe : this.sole.heel) * Math.sin(f.roll));
       f.ankle = t.clone();
+      const low = t.y;
       const d = t.sub(hip).sub(new THREE.Vector3(move[0], this.hipY, move[2])).applyQuaternion(inv);
       const s = solveLeg(d.x, d.y, d.z, this.M.LEG), side = f.side > 0 ? 'Left' : 'Right';
       // dekat lutut lurus, IK sangat peka: batasi laju tekuk pada kaki yang tidak menapak
-      if (f.lag && f.knee !== undefined) s.knee = f.knee + clamp(s.knee - f.knee, -24 * dt, 24 * dt);
+      if (f.lag && f.knee !== undefined) {
+        const exact = s.knee;
+        s.knee = f.knee + clamp(s.knee - f.knee, -24 * dt, 24 * dt);
+        // batas laju tidak boleh mendorong pergelangan di bawah tinggi lantai
+        const height = (knee) => this.hipY + hip.y + q1.set(0, -this.M.LEG.thigh - this.M.LEG.shin * Math.cos(knee), -this.M.LEG.shin * Math.sin(knee))
+          .applyEuler(e1.set(s.hip, 0, s.roll, 'ZXY')).applyQuaternion(q).y;
+        for (let i = 0; i < 6 && height(s.knee) < Math.min(low, this.M.ANKLE) - 0.01; i++) s.knee = (s.knee + exact) / 2;
+      }
       f.knee = s.knee;
       const yaw = clamp(wrap(f.yaw - this.object.rotation.y), -0.8, 0.8) - rot[1];
-      pose.set(side + 'UpperLeg', s.hip, 0, s.roll).set(side + 'LowerLeg', s.knee).set(side + 'Foot', -(s.hip + s.knee) - rot[0] + f.pitch, yaw, -s.roll - rot[2]);
+      // telapak diarahkan tepat (hanya jinjit dan hadap): selisih sudut Euler menyisakan miring samping yang menusuk lantai
+      footQ.setFromEuler(e1.set(s.hip, 0, s.roll, 'ZXY')).multiply(kneeQ.setFromEuler(e1.set(s.knee, 0, 0))).invert()
+        .multiply(inv).multiply(kneeQ.setFromEuler(e1.set(f.roll, yaw + rot[1], 0, 'YXZ')));
+      const foot = e1.setFromQuaternion(footQ, 'ZXY');
+      pose.set(side + 'UpperLeg', s.hip, 0, s.roll).set(side + 'LowerLeg', s.knee).set(side + 'Foot', foot.x, foot.y, foot.z);
     }
   }
 

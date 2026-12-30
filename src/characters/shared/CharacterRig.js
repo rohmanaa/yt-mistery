@@ -45,7 +45,7 @@ export function buildRig(object, root, torso, head, arms, legs, colors, M = DEFA
   head.rotation.order = neck.rotation.order = 'YXZ';
   filler(hips, 2.12, 0.5, 1.16, colors.top, 0.08);
   if (M.NECK) filler(neck, M.NECK.w, M.NECK.lift + 0.5, M.NECK.w, colors.skin, M.NECK.lift / 2);
-  else filler(neck, 1.3, 0.5, 1.1, colors.skin);
+  else filler(neck, 1.3, 1.0, 1.1, colors.skin, 0.25); // lebih tinggi: tersembunyi saat tegak, menutup celah saat kepala terangkat
   const rig = { CharacterRoot: root, Hips: hips, Spine: spine, Chest: chest, Neck: neck, Head: head };
   [['Right', arms[0], legs[0]], ['Left', arms[1], legs[1]]].forEach(([side, arm, leg]) => {
     const shoulder = joint(chest, side + 'Shoulder', arm.position.x, M.SHOULDER_Y, 0);

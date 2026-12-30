@@ -18,9 +18,12 @@ const ankle = (a, side) => { a.ch.object.updateMatrixWorld(true); return a.ch.ri
 function slide(a, seconds) {
   let worst = 0; const last = {};
   run(a, seconds, 60, () => a.loco.feet.forEach((f) => {
-    const side = f.side > 0 ? 'Left' : 'Right', p = ankle(a, side), planted = !f.swing && !f.step;
-    if (planted && last[side]) worst = Math.max(worst, Math.hypot(p.x - last[side].x, p.z - last[side].z));
-    last[side] = planted ? p : null;
+    const side = f.side > 0 ? 'Left' : 'Right', planted = !f.swing && !f.step;
+    ankle(a, side); // perbarui matriks dunia
+    // titik tumpu di sol: saat tumit terangkat porosnya ujung sepatu (pergelangan memang ikut bergerak)
+    const toe = (f.roll ?? 0) > 0.02, p = a.ch.rig[side + 'Foot'].localToWorld(new THREE.Vector3(0, -a.ch.metrics.ANKLE, toe ? a.loco.sole.toe : 0));
+    if (planted && last[side]?.toe === toe) worst = Math.max(worst, Math.hypot(p.x - last[side].p.x, p.z - last[side].p.z));
+    last[side] = planted ? { p, toe } : null;
   }));
   return worst;
 }

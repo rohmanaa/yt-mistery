@@ -41,6 +41,7 @@ export class AnimationController {
     this.joints = new JointController(ch.rig);
     this.loco = new Locomotion(ch.object, ch.metrics);
     this.loco.strideScale = this.style.posture?.stride ?? 1;
+    this.loco.sole = soleOf(ch);
     this.tremble = new Tremble(this.style.seed);
     this.secondary = new SecondaryMotion(ch.accessory);
     this.secondary.hair = ch.object.getObjectByName('HairSwing');
@@ -278,6 +279,7 @@ export class AnimationController {
     applyProps(this, pose);
     pose.add('Spine', 0.95 * crouch + lean).add('Neck', -0.35 * crouch).move('Hips', 0, -1.2 * crouch, -0.3 * crouch);
     loco.solveFeet(pose, dt);
+    clearChin(pose, c);
     this.joints.apply(pose);
     this.solveHand(dt);
     if (this.held && !this.task) { // benda tetap mendatar mengikuti arah badan, tidak ikut miring bersama pergelangan
@@ -292,6 +294,30 @@ export class AnimationController {
     if (torch && !torch.userData.borrowed) torch.visible = !thinking && !this.handsFree && !this.held;
     if (torch?.visible) this.orientTorch(torch);
   }
+}
+
+/** Ujung depan dan belakang sol (ruang Foot), dari geometri sepatu karakter itu sendiri. */
+function soleOf(ch) {
+  const box = new THREE.Box3(), part = new THREE.Box3();
+  for (const m of ch.rig.LeftFoot.children) {
+    if (!m.isMesh) continue;
+    m.geometry.computeBoundingBox(); m.updateMatrix();
+    box.union(part.copy(m.geometry.boundingBox).applyMatrix4(m.matrix));
+  }
+  return { toe: box.max.z, heel: box.min.z };
+}
+
+/**
+ * Pivot kepala tepat di bidang atas torso, jadi menunduk/miring mendorong sudut dagu masuk ke dada.
+ * Kepala diangkat sebesar sudut terendah kepala berada di bawah bidang itu (nol saat tegak).
+ */
+const cQ = new THREE.Quaternion(), cQ2 = new THREE.Quaternion(), cE = new THREE.Euler(), cV = new THREE.Vector3();
+function clearChin(pose, ch) {
+  const P = ch.profile, hx = 1.25 * P.face.jaw * P.head.sx, hz = 1.25 * P.head.sz, lift = ch.metrics.NECK?.lift ?? 0;
+  cQ.setFromEuler(cE.set(...(pose.r.Neck ?? [0, 0, 0]), 'YXZ')).multiply(cQ2.setFromEuler(cE.set(...(pose.r.Head ?? [0, 0, 0]), 'YXZ')));
+  let low = 0;
+  for (const x of [-hx, hx]) for (const z of [-hz, hz]) low = Math.min(low, lift + cV.set(x, 0, z).applyQuaternion(cQ).y);
+  if (low < 0) { cV.set(0, -low, 0).applyQuaternion(cQ.setFromEuler(cE.set(...(pose.r.Neck ?? [0, 0, 0]), 'YXZ')).invert()); pose.move('Head', cV.x, cV.y, cV.z); }
 }
 
 /** Batasi total rotasi leher+kepala agar kepala tidak masuk ke bahu/torso. */
