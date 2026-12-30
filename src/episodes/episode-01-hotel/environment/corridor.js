@@ -107,6 +107,10 @@ export function buildCorridor({ quality = 'high' } = {}) {
   const shafts = createLightShafts(quality !== 'low' ? [0, 2, 4].map((i) => (
     { at: [0, 4.25, -i * MODULE_LENGTH - 2], height: 4.25, top: 0.22, bottom: 1.05, color: 0xffbe78, strength: 0.1 })) : []);
   group.add(shafts.group);
+  // sorot senter Ari di sudut pandangnya; selalu ada (intensitas 0) agar shader tidak dikompilasi ulang
+  const scan = new THREE.SpotLight(0xfff0d0, 0, 24, 0.26, 0.45, 0.5);
+  scan.position.set(0.3, 1.9, -17.2); group.add(scan, scan.target);
+  let scanned = -1;
   let dim = 1;
   return {
     group, ceiling, extend, watcher,
@@ -114,9 +118,16 @@ export function buildCorridor({ quality = 'high' } = {}) {
       'light.hall': { rest: 1, set: (v) => { dim = v; } },
       'light.end': { rest: 0, set: (v) => { back.intensity = v * 5; haze.material.opacity = 0.55 + v * 0.25; } },
     },
-    story: { liftOpen: cab.open, liftClose: cab.close, crawlerShow: () => { crawler.show(); rim.intensity = 9; }, crawlerHide: () => { crawler.hide(); rim.intensity = 0; }, watcherShow: () => { watcher.group.visible = true; }, watcherHide: () => { watcher.group.visible = false; }, doorOpen: door.open, doorClose: door.close, doorIsOpen: () => door.set(1) },
+    story: { torchScan: () => { scanned = 0; }, liftOpen: cab.open, liftClose: cab.close, crawlerShow: () => { crawler.show(); rim.intensity = 4.5; }, crawlerHide: () => { crawler.hide(); rim.intensity = 0; }, watcherShow: () => { watcher.group.visible = true; }, watcherHide: () => { watcher.group.visible = false; }, doorOpen: door.open, doorClose: door.close, doorIsOpen: () => door.set(1) },
     update: (dt, t) => {
       door.update(dt);
+      if (scanned >= 0) {
+        scanned += dt;
+        const k = Math.min(1, scanned / 3.6);
+        scan.intensity = scanned < 4 ? 55 : 0;
+        scan.target.position.set(-2.4 + k * 4.8, 0.3, -23);
+        if (scanned >= 4) scanned = -1;
+      }
       cab.update(dt);
       shafts.update(t, () => dim); // ikut meredup bersama lampu lorong
       watcher.update(t);

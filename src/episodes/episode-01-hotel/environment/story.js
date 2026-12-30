@@ -1,3 +1,4 @@
+import { createGuestBook } from '../props/guestBook.js';
 // Lokasi penting cerita dari Episode Storyboard: lift, pintu merah 404, pintu bercahaya.
 import * as THREE from 'three';
 import { Builder, box, textSign } from '../../../core/AssetManager.js';
@@ -105,7 +106,7 @@ function createWhiteEnd(parent, z, ry = 0, { stairs = false } = {}) {
     const k = open * open * (3 - 2 * open);
     door.pivot.rotation.y = k * 1.7; // berayun menjauh, ke dalam cahaya
     pane.visible = open > 0;
-    light.intensity = k * (stairs ? 5 : 16);
+    light.intensity = k * (stairs ? 5 : 40); // lorong 404: pintunya hanya renggang
   };
   pose();
   return {
@@ -142,6 +143,13 @@ export function buildSecret404() {
   // sesudah ketukan: dua bayangan kaki lewat di celah bawah pintu
   const shade = owned(new THREE.MeshStandardMaterial({ color: 0x000000, roughness: 1 }));
   const feet = [-0.17, 0.17].map((dx) => { const m = box(0.2, 0.1, 0.02, shade, dx, 0.05, z + 0.455); m.castShadow = false; m.visible = false; group.add(m); return [m, dx]; });
+  // pendar di lantai: makin jauh dari celah makin pudar
+  const spill = Array.from({ length: 9 }, (_, i) => {
+    const opacity = 0.11 * (1 - i / 9) ** 2;
+    const m = box(1.55 + i * 0.03, 0.002, 0.05, owned(new THREE.MeshBasicMaterial({ color: 0x8fbce8, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending })), 0, 0.056, z + 0.47 + i * 0.05);
+    m.castShadow = false; m.visible = false; group.add(m);
+    return m;
+  });
   let passing = 0;
   const restZ = door.pivot.position.z;
   let knock = 0, opening = 0;
@@ -151,7 +159,7 @@ export function buildSecret404() {
       knock: () => { knock = 2.4; passing = 4.4; },
       peek: () => { passing = 4.4; }, // saat Ari mengintip: cahaya dan bayangan kaki lewat lagi, pintu tetap tertutup
       // pemicu: lampu ujung lorong meredup, lalu pintu putih di sana terbuka pelan
-      whiteGlow: () => { opening = 1.6; white.openTo(0.6); },
+      whiteGlow: () => { opening = 1.6; white.openTo(0.28); },
     },
     anomalies: anomalies404,
     update: (dt, t) => {
@@ -164,8 +172,9 @@ export function buildSecret404() {
       if (passing > 0) {
         passing = Math.max(0, passing - dt);
         const age = 4.4 - passing, on = age > 0.5 && passing > 0;
-        seep.scale.y = on ? 0.12 : 0.03; seep.position.y = on ? 0.06 : 0.02;
-        if (on) seepMat.emissiveIntensity = 1.1;
+        seep.scale.y = on ? 0.07 : 0.03; seep.position.y = on ? 0.04 : 0.02;
+        spill.forEach((m) => { m.visible = on; });
+        if (on) seepMat.emissiveIntensity = 0.42;
         feet.forEach(([m, dx], i) => { m.visible = on; m.position.x = -0.55 + dx + Math.min(1, age / 3.6) * 1.1 + Math.sin(age * 5 + i * Math.PI) * 0.03; });
         if (!on && knock <= 0) seepMat.emissiveIntensity = 0.18;
       }
@@ -194,7 +203,7 @@ export function buildEnding() {
   for (const i of [-1, 0, 1]) { const m = corridorModule(i, { lamps: false }); corridor.add(m.group); ceiling.push(m.ceiling); }
   group.add(corridor);
   const white = createWhiteEnd(group, -6, 0, { stairs: true });
-  white.openTo(0.6, { instant: true }); // sudah renggang
+  white.openTo(0.28, { instant: true }); // hanya renggang
   for (const [z, i] of [[-1.5, 2], [6, 6]]) { const l = new THREE.PointLight(0xff2418, i, 11, 1.3); l.position.set(0, 3.4, z); group.add(l); }
   return {
     group, ceiling,

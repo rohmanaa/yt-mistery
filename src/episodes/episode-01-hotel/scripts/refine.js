@@ -45,9 +45,13 @@ export const refine = (event) => (REFINE[event.id] ? apply(event, REFINE[event.i
 // sudut yang dipakai berulang
 const GAP = { from: [0.72, 0.26, -19], look: [-0.05, 0.1, -19.6], fov: 58 };
 const NEW_DOOR = cam([0.4, 2.6, 0.6], [-4, 1.5, -1.6], 44);
+// meja sisipan di luar pandangan lorong (lihat buildSecret404)
+const COLD_BOOK = cam([29.68, 2.3, 0.01], [30.02, 1.12, 0.01], 46);
 const BOOK = cam([2.25, 2.35, 0.55], [3.35, 1.1, 0], 34);
 
 const REFINE = {
+  // Lina menyebut nama di buku: perlihatkan buku tamu 307 itu sekejap, lalu kembali ke pintu
+  'EV-00': () => ({ add: [cut(5.6, COLD_BOOK), cut(8.8, 'closeup')] }),
   // P0: petugas tidak terlihat saat Ari memanggil; ia sudah berdiri di sana ketika Lina menoleh
   'EV-02': () => ({
     add: [
@@ -60,14 +64,15 @@ const REFINE = {
   }),
   'EV-03': () => ({ squeeze: [[2.5, 5.5]] }),
   // lorong kosong dan close-up diam yang berulang
-  'EV-04': () => ({ move: [[18.2, 15.7]], squeeze: [[47.9, 50.9], [57.5, 60]] }),
+  'EV-04': () => ({ add: [{ at: 39.9, world: 'torchScan' }], move: [[18.2, 15.7]], squeeze: [[47.9, 50.9], [57.5, 60]] }),
   'EV-05': () => ({
+    move: [[55.9, 57.6]], // insert engsel cukup lama untuk terbaca
     add: [
       cut(19.3, BOOK), cut(21.4, 'wide'),
       cut(25.4, NEW_DOOR), cut(28, { face: L, turn: 0.45, distance: 2.3, rise: 0.4, fov: 38, toward: [-3.9, -1.6] }),
       cut(39.2, NEW_DOOR), { at: 41.8, shot: { face: A, turn: -0.4, distance: 2.4, rise: 0.2, fov: 40 } },
       cut(45.6, cam([1.9, 2.5, -0.6], [3.94, 2.2, -1.9], 36)), // "307 yang terakhir… 404": denahnya
-      cut(55.2, cam([-2.2, 2.1, -0.4], [-4, 1.7, -1.9], 30)), // engsel berkarat
+      cut(55.2, cam([-2.3, 1.9, 0.1], [-3.8, 1.4, -1.0], 34)), // engsel berkarat
     ],
     squeeze: [[68.8, 74.4], [99.9, 102.4], [123.6, 125.9], [130, 131.5]],
   }),

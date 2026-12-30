@@ -2,7 +2,7 @@ import { createMoon } from './moon.js';
 import { createGuestBook } from '../props/guestBook.js';
 // Kamar 307, basement, rooftop.
 import * as THREE from 'three';
-import { Builder, textSign, rng, unitBox, mat } from '../../../core/AssetManager.js';
+import { Builder, textSign, rng, unitBox, mat, flat } from '../../../core/AssetManager.js';
 import { createVoxelDoor, createVoxelWindow, createVoxelLamp, createVoxelFurniture as furn, createSwingDoor, createInnerWall } from '../../../components/environment/builders.js';
 import { createVoxelProp as prop, createAccessCard } from '../props/hotelProps.js';
 import { createLightShafts } from './lightShafts.js';
@@ -49,6 +49,10 @@ export function buildRoom307({ quality = 'high' } = {}) {
   createVoxelDoor(eb, -3.95, 0, -1.6, { ry: Math.PI / 2, w: 1.4, h: 2.45 });
   const plate = textSign(['307'], 0.5, 0.26, { glow: false, bg: '#c99a32', color: '#241208' });
   plate.position.set(-3.76, 1.9, -1.6); plate.rotation.y = Math.PI / 2;
+  for (const y of [0.5, 1.35, 2.15]) { // engsel berkarat di sisi seberang gagang
+    eb.box(flat(0x8a4a22, 0.75), 0.07, 0.34, 0.16, -3.76, y, -0.9).box(flat(0x3a1c0c, 0.9), 0.09, 0.07, 0.07, -3.74, y + 0.09, -0.9)
+      .box(flat(0x3a1c0c, 0.9), 0.09, 0.07, 0.07, -3.74, y - 0.09, -0.9);
+  }
   extra.add(eb.build(), plate);
   extra.name = 'pintu-307-kedua';
   extra.visible = false;
@@ -177,7 +181,7 @@ export function buildRooftop() {
     city.setColorAt(i, c.setHex(r() > 0.25 ? 0xd99a45 : 0x6f9be0));
   }
   group.add(city);
-  const figure = createSilhouette({ rim: 0x9dbdf0, backlight: { color: 0x5f7fbe, w: 1.3, h: 2.9, opacity: 0.4, soft: true } });
+  const figure = createSilhouette({ rim: 0x4f6a96, backlight: { color: 0x5f7fbe, w: 1.3, h: 2.9, opacity: 0.4, soft: true } });
   figure.position.set(2, 0, -11);
   group.add(figure);
   const moon = createMoon(7); moon.position.set(20, 30, -90); group.add(moon);
