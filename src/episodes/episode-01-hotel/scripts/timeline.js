@@ -1,3 +1,4 @@
+import { breakStatic } from './breakStatic.js';
 import { LOBBY_LOOK } from '../environment/lobby.js';
 import { directCrawler } from './ceilingCrawler.js';
 import { guestBookScene } from './guestBookScene.js';
@@ -100,4 +101,4 @@ for (const e of edited) if (e.id === 'EV-01') {
 }
 
 // terakhir: potong footage (lihat finalCut.js)
-export const timeline = edited.map(finalCut);
+export const timeline = edited.map(finalCut).map(breakStatic);
