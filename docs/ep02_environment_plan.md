@@ -1,3 +1,5 @@
+> **Diselaraskan 2026-12-30:** bila dokumen ini berbeda dari `ep02_story_blueprint_final.md` atau `ep02_scene_breakdown.md`, kedua dokumen itu yang berlaku (durasi 11:00, pesan foto baru, Ayah yang menemukan foto, tanpa foto sepia). Nomor adegan lama di bawah tidak sama dengan yang baru.
+
 # EP02 — ENVIRONMENT PLAN
 ## *DESA YANG TIDAK PERNAH ADA*
 

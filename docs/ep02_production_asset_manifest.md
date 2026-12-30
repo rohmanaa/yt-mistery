@@ -1,3 +1,5 @@
+> **Diselaraskan 2026-12-30:** bila dokumen ini berbeda dari `ep02_story_blueprint_final.md` atau `ep02_scene_breakdown.md`, kedua dokumen itu yang berlaku (durasi 11:00, pesan foto baru, Ayah yang menemukan foto, tanpa foto sepia). Nomor adegan lama di bawah tidak sama dengan yang baru.
+
 # EP02 — PRODUCTION ASSET MANIFEST
 ## *DESA YANG TIDAK PERNAH ADA*
 
@@ -55,7 +57,7 @@
 | `NW-10` | **Tangga & Ruang Bawah Tanah** | Environment/Prop | `S10`, `S12` | **P0** | Balok tangga batu + ruang lembap sempit. |
 | `NW-11` | **Mural Dinding Basement** | Prop / Decal | `S10` | **P0** | Simbol mata, cap telapak tangan, tulisan **`JANGAN BIARKAN MEREKA KELUAR`**. |
 | `NW-12` | **Foto Penghuni Lama (Sepia)** | Prop / Texture | `S07` | **P0** | ≥ `1024×1024 px`, 5 orang + **`Tinggal di rumah ini sampai malam ketiga ...`**. |
-| `NW-13` | **Foto Keluarga (Twist Akhir)** | Prop / Texture | `S16` | **P0** | ≥ `1024×1024 px`, keluarga berempat di depan rumah rusak + **`DESA INI MASIH MENUNGGU KALIAN.`**. |
+| `NW-13` | **Foto Keluarga (Twist Akhir)** | Prop / Texture | `S16` | **P0** | ≥ `1024×1024 px`, keluarga berempat di depan rumah rusak + **`DESA INI MASIH ADA UNTUKMU. KALIAN AKAN SELALU PUNYA TEMPAT DI SINI.`**. |
 | `NW-14` | **Jejak Kaki Berlumpur** | Prop / Decal | `S06` | **P0** | Berhenti tepat di bawah jendela belakang. |
 | `NW-15` | **Tirai Jendela** | Prop | `S04–S05`, `S14` | **P1** | Panel kain tipis yang dapat disibak & tertiup angin. |
 | `NW-16` | **Jalan Utama & Mobil Keluarga** | Environment/Prop | `S15` | **P1** | Area titik kabur & *reveal* desa menghilang. |

@@ -1,3 +1,5 @@
+> **Diselaraskan 2026-12-30:** bila dokumen ini berbeda dari `ep02_story_blueprint_final.md` atau `ep02_scene_breakdown.md`, kedua dokumen itu yang berlaku (durasi 11:00, pesan foto baru, Ayah yang menemukan foto, tanpa foto sepia). Nomor adegan lama di bawah tidak sama dengan yang baru.
+
 # EP02 — ASSET AUDIT & PRODUCTION READINESS
 ## *DESA YANG TIDAK PERNAH ADA*
 
@@ -67,7 +69,7 @@ Gunakan `src/characters/shared/` builder dan skala `0.25` (setara `Petugas ≈ 9
 
 ### C. Properti Baru (Prioritas P1 — Sedang)
 1. **Foto Penghuni Lama (Sepia)** (`S07`) — Tekstur kanvas prosedural / gambar khusus menampilkan 5 orang + teks: *"Tinggal di rumah ini sampai malam ketiga ..."*.
-2. **Foto Baru Keluarga (Twist)** (`S16`) — Tekstur kanvas/gambar menampilkan Ari, Lina, Ayah, Ibu di depan rumah rusak + teks: *"DESA INI MASIH MENUNGGU KALIAN."*.
+2. **Foto Baru Keluarga (Twist)** (`S16`) — Tekstur kanvas/gambar menampilkan Ari, Lina, Ayah, Ibu di depan rumah rusak + teks: *"DESA INI MASIH ADA UNTUKMU. KALIAN AKAN SELALU PUNYA TEMPAT DI SINI."*.
 3. **Decal / Tekstur Dinding Basement** (`S10`) — Simbol mata melingkar, cap telapak tangan, tulisan *"JANGAN BIARKAN MEREKA KELUAR"*.
 4. **Jejak Kaki Berlumpur** (`S06`) — Decal/blok datar tipis di bawah jendela belakang.
 5. **Lentera Minyak Genggam** (`S02`, `S10`) — Cek apakah sudah ada di `src/characters/ari/` atau `src/components/environment/`.

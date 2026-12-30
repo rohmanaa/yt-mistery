@@ -1,3 +1,5 @@
+> **Diselaraskan 2026-12-30:** bila dokumen ini berbeda dari `ep02_story_blueprint_final.md` atau `ep02_scene_breakdown.md`, kedua dokumen itu yang berlaku (durasi 11:00, pesan foto baru, Ayah yang menemukan foto, tanpa foto sepia). Nomor adegan lama di bawah tidak sama dengan yang baru.
+
 # EP02 — PROP MANIFEST
 ## *DESA YANG TIDAK PERNAH ADA*
 
@@ -17,7 +19,7 @@ Daftar lengkap properti Episode 2 beserta fungsi cerita, lokasi kemunculan, stat
 | **4** | **Lentera (Minyak / Desa)** | Sumber cahaya hangat sambutan warga & penelusuran basement Ari/Lina. | `S02–S03`, `S05`, `S10–S12` | `Existing / Perlu Verifikasi Lokal` | **P0** | Cek modul lampu/lentera di `src/components/environment/`; tambahkan *point light* hangat + pegangan karakter. |
 | **5** | **Tirai Jendela** | Elemen pembangun ketegangan saat Ari mengintip tanpa membuka jendela. | Jendela belakang (`S04–S05`, `S14`) | `New / Required` | **P1** | 2 panel kain voxel tipis yang bisa digeser sedikit (`S05`) & bergoyang tertiup angin (`S14`). |
 | **6** | **Foto Penghuni Lama (Sepia)** | Memberi *ticking clock* tentang malam ketiga. | Interior rumah (`S07`) | `New / Required` | **P0** | Kanvas min. `1024×1024 px`; menampilkan **5 orang** di depan rumah kayu tua + teks tepat: **`Tinggal di rumah ini sampai malam ketiga ...`** |
-| **7** | **Foto Keluarga (Twist Akhir)** | *Twist* pamungkas bahwa ancaman/ikatan desa masih mengikuti mereka. | Interior mobil (`S16`) | `New / Required` | **P0** | Kanvas min. `1024×1024 px`; menampilkan **Ari, Lina, Ayah, Ibu** di depan rumah rusak + teks tepat: **`DESA INI MASIH MENUNGGU KALIAN.`** |
+| **7** | **Foto Keluarga (Twist Akhir)** | *Twist* pamungkas bahwa ancaman/ikatan desa masih mengikuti mereka. | Interior mobil (`S16`) | `New / Required` | **P0** | Kanvas min. `1024×1024 px`; menampilkan **Ari, Lina, Ayah, Ibu** di depan rumah rusak + teks tepat: **`DESA INI MASIH ADA UNTUKMU. KALIAN AKAN SELALU PUNYA TEMPAT DI SINI.`** |
 | **8** | **Jejak Kaki Berlumpur** | Bukti fisik langkah malam pertama yang berhenti tepat di bawah jendela belakang. | Halaman belakang (`S06`) | `New / Required` | **P0** | Decal/plane datar di atas tanah, barisan menuju jendela dan terputus tanpa jejak balik. |
 | **9** | **Pintu Basement** | Gerbang rahasia yang ditemukan Lina (`S09`) dan terbuka sendiri (`S12`). | Sudut interior rumah (`S09`, `S12`) | `Existing / Needs Mod` | **P0** | Manfaatkan komponen pintu existing dengan ukuran lebih kecil, tekstur berdebu, dan engsel putar. |
 | **10** | **Tangga Basement** | Transisi vertikal dari ruang aman menuju rahasia bawah rumah. | Balik pintu basement (`S10`) | `New / Required` | **P0** | Deretan balok batu/kayu menurun menuju lantai basement. |
@@ -32,7 +34,7 @@ Daftar lengkap properti Episode 2 beserta fungsi cerita, lokasi kemunculan, stat
 Dua properti foto dan satu mural dinding merupakan tulang punggung pengungkapan cerita tanpa dialog panjang. Wajib lolos uji keterbacaan di layar ponsel (16:9):
 1. **Foto Lama (`S07`):** Resolusi ≥ `1024×1024 px`, font tulisan tangan gelap di atas kertas sepia terang, *close-up hold* minimal `4–6 detik`.
 2. **Mural Basement (`S10`):** Simbol mata, cap telapak tangan, dan **`JANGAN BIARKAN MEREKA KELUAR`** di-render dengan pencahayaan lentera yang tidak terlalu *blown out* atau terlalu gelap.
-3. **Foto Terakhir (`S16`):** Resolusi ≥ `1024×1024 px`, kontras tinggi di bawah cahaya *dashboard* biru agar **`DESA INI MASIH MENUNGGU KALIAN.`** langsung terbaca pada pandangan pertama sebelum *cut to black*.
+3. **Foto Terakhir (`S16`):** Resolusi ≥ `1024×1024 px`, kontras tinggi di bawah cahaya *dashboard* biru agar **`DESA INI MASIH ADA UNTUKMU. KALIAN AKAN SELALU PUNYA TEMPAT DI SINI.`** langsung terbaca pada pandangan pertama sebelum *cut to black*.
 
 ---
 

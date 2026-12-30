@@ -1,3 +1,5 @@
+> **Diselaraskan 2026-12-30:** bila dokumen ini berbeda dari `ep02_story_blueprint_final.md` atau `ep02_scene_breakdown.md`, kedua dokumen itu yang berlaku (durasi 11:00, pesan foto baru, Ayah yang menemukan foto, tanpa foto sepia). Nomor adegan lama di bawah tidak sama dengan yang baru.
+
 # EP02 — CONTINUITY & RISK REGISTER
 ## *DESA YANG TIDAK PERNAH ADA*
 
@@ -32,7 +34,7 @@ Dokumen ini mengunci konsistensi cerita, karakter, lokasi, properti, serta risik
 | **Foto Lama (Sepia)** | Menampilkan **5 orang** di depan rumah kayu tua dengan teks tepat: **`Tinggal di rumah ini sampai malam ketiga ...`** (`S07`). |
 | **Dinding Ruang Bawah Tanah** | Memuat simbol mata bergaris melingkar, cap telapak tangan, dan teks tepat: **`JANGAN BIARKAN MEREKA KELUAR`** (`S10`). |
 | **Enam Bayangan** | Keluarga berempat (`4`) berdiri jelas, sedangkan bayangan di dinding **wajib berjumlah enam (`6`)** (`S13`). Jangan sampai *shadow map* asli menumpuk atau membuat jumlah bayangan membingungkan. |
-| **Foto Baru (Twist)** | Ditemukan Ari di dalam mobil (`S16`), menampilkan **keluarga mereka berempat** di depan rumah rusak, dengan teks tepat: **`DESA INI MASIH MENUNGGU KALIAN.`** |
+| **Foto Baru (Twist)** | Ditemukan Ari di dalam mobil (`S16`), menampilkan **keluarga mereka berempat** di depan rumah rusak, dengan teks tepat: **`DESA INI MASIH ADA UNTUKMU. KALIAN AKAN SELALU PUNYA TEMPAT DI SINI.`** |
 | **Lentera Minyak** | Digunakan Ari saat turun ke ruang bawah tanah (`S10`) dan tetap konsisten dengan pencahayaan *warm point light*. |
 
 ---

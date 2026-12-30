@@ -1,14 +1,15 @@
 import audio from './audio/manifest.js';
-// Belum diproduksi. Tambahkan scenes/, environment/, props/, lalu daftarkan adegannya di sini.
+// Tahap blockout: lokasi di scenes/, pratinjau di ep02.html. Karakter baru dan timeline belum ada.
 import { ari, lina } from '../../characters/index.js';
+import { SCENES } from './scenes/index.js';
 
 export default {
   id: 'episode-02-village',
   title: 'Abandoned Village',
-  status: 'belum diproduksi',
+  status: 'blockout lokasi',
   characters: [ari, lina],
   environment: [],
-  scenes: {},
+  scenes: SCENES,
   audio,
   timeline: [],
   storyEvents: [],
