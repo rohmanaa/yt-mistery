@@ -6,6 +6,7 @@ import { JointController, Pose } from './JointController.js';
 import { Locomotion } from './Locomotion.js';
 import { Tremble } from './TrembleSystem.js';
 import { SecondaryMotion } from './SecondaryMotion.js';
+import { emotionLayer } from './emotions.js';
 import { runMood } from './runMood.js';
 import { runArm } from './runArm.js';
 import { bodyLanguage } from './bodyLanguage.js';
@@ -256,6 +257,7 @@ export class AnimationController {
     if (x.shake > 0.05 && !this.tremble.params) this.tremble.start('kuat', { fromFace: true });
     else if (x.shake <= 0.05 && this.tremble.params?.fromFace) this.tremble.stop(true);
     runMood(this, pose, dt);
+    emotionLayer(this, pose, dt);
     if (this.pressing) pressLayer(this, pose, dt);
     senseRun(this, pose, dt);
     bodyLanguage(this, pose, dt);
