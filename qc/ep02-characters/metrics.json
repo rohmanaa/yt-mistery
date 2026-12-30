@@ -1,0 +1,492 @@
+{
+ "ari": {
+  "height": 2.022,
+  "meshes": 129,
+  "tris": 4776,
+  "rows": [
+   {
+    "action": "idle",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "jalan",
+    "sole": -0.005,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "lari",
+    "sole": -0.074,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "berhenti",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "kiri",
+    "sole": -0.002,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "kanan",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "melihat sekitar",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "angkat senter",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "buka pintu",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "tutup pintu",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "ambil benda",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "kaget",
+    "sole": -0.002,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "takut",
+    "sole": -0.001,
+    "chin": 0.026,
+    "nan": false
+   },
+   {
+    "action": "gemetar ringan",
+    "sole": 0,
+    "chin": 0.016,
+    "nan": false
+   },
+   {
+    "action": "gemetar sedang",
+    "sole": -0.001,
+    "chin": 0.018,
+    "nan": false
+   },
+   {
+    "action": "gemetar kuat",
+    "sole": -0.001,
+    "chin": 0.022,
+    "nan": false
+   },
+   {
+    "action": "berpikir",
+    "sole": 0,
+    "chin": 0.023,
+    "nan": false
+   },
+   {
+    "action": "pulih",
+    "sole": 0,
+    "chin": 0.02,
+    "nan": false
+   }
+  ]
+ },
+ "lina": {
+  "height": 1.797,
+  "meshes": 133,
+  "tris": 5052,
+  "rows": [
+   {
+    "action": "idle",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "jalan",
+    "sole": -0.008,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "lari",
+    "sole": -0.069,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "berhenti",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "kiri",
+    "sole": -0.003,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "kanan",
+    "sole": -0.001,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "melihat sekitar",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "mencatat",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "menunjuk",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "angkat senter",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "buka pintu",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "tutup pintu",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "ambil benda",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "kaget",
+    "sole": -0.002,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "takut",
+    "sole": -0.001,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "gemetar ringan",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "gemetar sedang",
+    "sole": -0.001,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "gemetar kuat",
+    "sole": -0.001,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "berpikir",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "menoleh ke Ari",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "pulih",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   }
+  ]
+ },
+ "father": {
+  "height": 2.2,
+  "meshes": 126,
+  "tris": 4104,
+  "rows": [
+   {
+    "action": "idle",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "jalan pelan",
+    "sole": -0.001,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "jalan",
+    "sole": -0.006,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "lari",
+    "sole": -0.085,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "berhenti",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "kiri",
+    "sole": -0.002,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "kanan",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "melihat sekitar",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "gestur",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "menunjuk",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "angkat senter",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "buka pintu",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "tutup pintu",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "ambil benda",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "kaget",
+    "sole": -0.001,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "takut",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "gemetar sedang",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "berpikir",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "pulih",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   }
+  ]
+ },
+ "mother": {
+  "height": 2.161,
+  "meshes": 111,
+  "tris": 3840,
+  "rows": [
+   {
+    "action": "idle",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "jalan pelan",
+    "sole": -0.001,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "jalan",
+    "sole": -0.001,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "lari",
+    "sole": -0.071,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "berhenti",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "kiri",
+    "sole": -0.002,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "kanan",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "melihat sekitar",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "gestur",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "menunjuk",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "angkat senter",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "buka pintu",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "tutup pintu",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "ambil benda",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "kaget",
+    "sole": -0.001,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "takut",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "gemetar sedang",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "berpikir",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   },
+   {
+    "action": "pulih",
+    "sole": 0,
+    "chin": 0,
+    "nan": false
+   }
+  ]
+ }
+}

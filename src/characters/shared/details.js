@@ -107,6 +107,15 @@ export function detailTorso(t, c, name) {
     add(t, 2.27, 0.05, 1.31, seam, 0, 0.22, 0);
     for (const x of [-0.7, 0, 0.7]) addButton(t, x, 0.5, -0.66, brass());
     add(t, 0.05, 2.1, 0.02, seam, 0, 1.15, -0.635);
+  } else if (c.outfit === 'cardigan') { // kardigan rajut: tanpa resleting, tepi rajut dan kancing kayu
+    for (const s of [-1, 1]) {
+      add(t, 0.16, 2.3, 0.05, hi, s * 0.5, 1.2, 0.66);
+      add(t, 0.5, 0.06, 0.05, seam, s * 0.8, 0.82, 0.65); // tepi saku
+      add(t, 0.02, 2.4, 0.06, seam, s * 1.11, 1.2, 0);
+      for (let y = 0.3; y < 2.2; y += 0.3) add(t, 0.5, 0.025, 0.02, seam, s * 0.83, y < 0.9 ? y * 0.6 : y, 0.64);
+    }
+    for (const y of [0.55, 1.05, 1.55]) add(t, 0.11, 0.11, 0.05, 0x6b4a32, -0.5, y, 0.7);
+    add(t, 2.24, 0.24, 1.29, seam, 0, 0.16, 0); // ban bawah
   } else {
     for (const s of [-1, 1]) {
       add(t, 0.46, 0.34, 0.14, hi, s * 0.56, 2.38, 0.7).rotation.z = s * -0.45; // kerah
@@ -123,6 +132,7 @@ export function detailTorso(t, c, name) {
     for (const s of [-1, 1]) { add(t, 0.05, 0.42, 0.03, mat('metal'), s * 0.93, 1.3, 0.65).rotation.z = s * 0.35; add(t, 0.26, 0.05, 0.08, shade(c.top, 1.45), s * 0.68, 2.48, 0.7).rotation.z = s * -0.45; }
     add(t, 2.22, 0.2, 0.04, seam, 0, 0.1, -0.645);
   }
+  if (c.outfit === 'cardigan') return; // tertutup ban bawah kardigan
   add(t, 2.16, 0.14, 1.27, shade(c.pants, 0.55), 0, -0.04, 0); // sabuk
   add(t, 0.3, 0.14, 0.05, name === 'attendant' ? gold : mat('metal'), 0, -0.04, 0.65);
 }

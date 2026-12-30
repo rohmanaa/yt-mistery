@@ -1,0 +1,5 @@
+// Gaya gerak, daftar aksi, dan ekspresi Ibu. Memakai sistem animasi yang sudah ada (../../shared/).
+export const style = { body: { calm: { spine: -0.02, chest: -0.02, head: 0.06, gesture: 0.65 }, react: { spine: 0.1, neck: 0.03, shoulderUp: 0.04, armForward: 0.18, armsOut: 0.08, elbow: 0.6, weight: 0.1 },
+  lag: { head: 0.09, shoulder: 0.15, torso: 0.19, arm: 0.23, leg: 0.3 }, attack: 10, release: 4 }, acting: { face: 0.05, duration: 0.26, lag: { head: 0.09, shoulder: 0.17, arm: 0.23 }, attack: 9, release: 5, neck: 0.65, period: 2.9, hold: 0.3, shoulder: 0.4, swing: 0.85 }, intensity: 0.85, armL: 0.55, armR: 0.8, rest: {}, seed: 67, posture: { spine: -0.01, shoulder: -0.02, arms: 0.02, stride: 0.92, glance: 0, guard: 0.9 } };
+export const actions = ['idle', 'jalan pelan', 'jalan', 'lari', 'berhenti', 'kiri', 'kanan', 'melihat sekitar', 'gestur', 'menunjuk', 'angkat senter', 'buka pintu', 'tutup pintu', 'ambil benda', 'kaget', 'takut', 'gemetar sedang', 'berpikir', 'pulih'];
+export const expressions = ['netral', 'senyum sopan', 'tenang', 'khawatir', 'kaget', 'takut', 'serius', 'penasaran', 'lega'];

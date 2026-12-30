@@ -10,6 +10,8 @@ export function createVoxelHair(head, c) {
   const block = (w, h, d, x, y, z) => add(head, w, h, d, tones[(r() * tones.length) | 0], x, y, z);
 
   if (long) return sleekLong(block, v, r);
+  if (c.hairStyle === 'father') return sidePart(block, v, c, head);
+  if (c.hairStyle === 'curly') return curly(block, v);
 
   // mahkota rapi: satu lapis rata dengan sedikit undakan (petugas tertutup topi)
   if (!cap) {
@@ -82,5 +84,49 @@ function sleekLong(block, v, r) {
   [[-1.11, 1.9], [-0.74, 2.14], [-0.37, 2.3], [0, 2.44], [0.37, 2.32], [0.74, 2.18], [1.11, 1.94]].forEach(([x, low]) => {
     const d = v(0.3, 0.34);
     block(0.39, 2.86 - low, d, x, (2.86 + low) / 2, 1.14 + d / 2);
+  });
+}
+
+/** Ayah: pendek rapi, belah samping, dahi terbuka, sedikit uban di pelipis. */
+function sidePart(block, v, c, head) {
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) {
+    const h = (i < 2 ? 0.34 : 0.46) - (j === 0 ? 0.1 : 0); // sisi kanan lebih rendah: garis belah
+    block(0.52, h, 0.54, -1.2 + i * 0.48, 2.5 + h / 2, -1.1 + j * 0.54);
+  }
+  for (let i = 0; i < 6; i++) for (let y = 2.55; y > 1.0; y -= 0.44) block(0.52, 0.5, v(0.34, 0.4), -1.2 + i * 0.48, y, -1.36);
+  for (const s of [-1, 1]) {
+    for (let j = 0; j < 5; j++) {
+      const z = -1.02 + j * 0.46, end = [1.2, 1.4, 1.75, 1.95, 1.95][j];
+      for (let y = 2.6; y > end; y -= 0.42) block(0.26, 0.46, 0.48, s * 1.36, y, z);
+    }
+    add(head, 0.08, 0.5, 0.3, 0x8f877e, s * 1.5, 1.95, 0.55); // uban pelipis
+    add(head, 0.07, 0.24, 0.3, 0xa39b91, s * 1.5, 2.2, 0.82);
+    add(head, 0.12, 0.62, 0.22, c.hair, s * 1.27, 1.5, 0.92); // cambang
+  }
+  [[-1.05, 2.22], [-0.63, 2.38], [-0.21, 2.34], [0.21, 2.28], [0.63, 2.22], [1.05, 2.14]]
+    .forEach(([x, low], i) => block(0.44, 2.96 - low - (i === 0 ? 0.14 : 0), 0.34, x, (2.96 + low) / 2 - (i === 0 ? 0.07 : 0), 1.3));
+}
+
+/** Ibu: ikal sebahu. Gumpalan kubus berselang-seling supaya terbaca ikal, bukan lurus. */
+function curly(block, v) {
+  const curl = (x, y, z, s = 0.5) => block(s + v(-0.05, 0.06), s + v(-0.05, 0.06), s + v(-0.05, 0.06), x + v(-0.06, 0.06), y + v(-0.05, 0.05), z + v(-0.06, 0.06));
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) curl(-1.12 + i * 0.45, 2.7 + ((i + j) % 2) * 0.14 - (j === 0 ? 0.1 : 0), -1.08 + j * 0.54, 0.54);
+  for (let i = 0; i < 6; i++) for (let k = 0; k < 7; k++) {
+    const y = 2.45 - k * 0.4;
+    if (y < 0.25 && (i === 0 || i === 5)) continue;
+    curl(-1.12 + i * 0.45, y, -1.36 - ((i + k) % 2) * 0.14);
+  }
+  for (const s of [-1, 1]) {
+    for (let j = 0; j < 4; j++) for (let k = 0; k < 6; k++) {
+      const z = -0.96 + j * 0.46, y = 2.5 - k * 0.42;
+      if (j === 3 && k > 1 && k < 4) continue; // telinga dan pipi tetap terlihat
+      if (y < 0.7 && j === 0) continue;
+      curl(s * (1.34 + ((j + k) % 2) * 0.13), y, z, 0.46);
+    }
+    for (const y of [1.55, 1.2, 0.85, 0.5]) block(0.36, 0.42, 0.42, s * 1.36, y, 0.7); // ikal pembingkai wajah, menempel dan saling menyambung
+    curl(s * 1.3, 2.42, 0.95, 0.44);
+  }
+  [[-1.08, 2.14], [-0.66, 2.36], [-0.24, 2.5], [0.2, 2.42], [0.64, 2.28], [1.08, 2.04]].forEach(([x, y], i) => {
+    curl(x, y + 0.2, 1.28, 0.44); if (i % 2 === 0) curl(x + 0.12, y + 0.48, 1.14, 0.42);
   });
 }

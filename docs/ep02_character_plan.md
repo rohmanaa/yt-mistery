@@ -56,7 +56,7 @@
 ### D. Ibu — Karakter Pendukung Keluarga (`New / Required — P0`)
 - **Basis Pembuatan:** Dibangun memakai *shared builder/rig* di `src/characters/shared/` (bukan model eksternal).
 - **Skala & Proporsi:** Dewasa (`≈ 8.5–9` blok karakter × `0.25`, sedikit lebih ramping dari Ayah).
-- **Rencana Visual:** **Hijab maroon**, pakaian/jaket warna **cokelat gelap**, sederhana dan hangat.
+- **Rencana Visual (diputuskan pemilik proyek 2026-12-30, menggantikan hijab maroon):** rambut cokelat **ikal sebahu**, **syal krem**, kardigan krem, celana cokelat gelap, sepatu cokelat, tas selempang kecil.
 - **Ekspresi Utama:** Lembut (kedatangan), khawatir (ketukan & sunyi malam ketiga), terkejut (desa rusak & foto terakhir).
 - **Peran di EP02:** Mendampingi keluarga saat kedatangan (`S01–S03`), **menemukan foto penghuni lama** (`S07`), menjaga keluarga saat malam kedua & ketiga (`S08`, `S11–S13`), berlari bersama keluarga (`S14–S15`), menatap foto *twist* (`S16`).
 - **Kebutuhan Animasi:** Idle, Walk, Run, Turn, Look, Hold item (foto lama), Surprise, Scared/Recoil, Group movement.

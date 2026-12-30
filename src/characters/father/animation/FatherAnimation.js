@@ -1,0 +1,5 @@
+// Gaya gerak, daftar aksi, dan ekspresi Ayah. Memakai sistem animasi yang sudah ada (../../shared/).
+export const style = { body: { calm: { spine: -0.03, chest: -0.04, head: 0.03, gesture: 0.6 }, react: { spine: 0.08, neck: 0.02, armForward: 0.14, armsOut: 0.22, elbow: 0.35, weight: 0.12 },
+  lag: { head: 0.1, shoulder: 0.16, torso: 0.2, arm: 0.26, leg: 0.3 }, attack: 9, release: 4 }, acting: { face: 0.05, duration: 0.28, lag: { head: 0.1, shoulder: 0.18, arm: 0.26 }, attack: 8, release: 5, neck: 0.6, period: 3.2, hold: 0.3, shoulder: 0.35, swing: 0.95 }, intensity: 0.8, armL: 0.85, armR: 0.85, rest: {}, seed: 53, posture: { spine: -0.02, shoulder: 0, arms: 0.07, stride: 0.98, glance: 0, guard: 0.8 } };
+export const actions = ['idle', 'jalan pelan', 'jalan', 'lari', 'berhenti', 'kiri', 'kanan', 'melihat sekitar', 'gestur', 'menunjuk', 'angkat senter', 'buka pintu', 'tutup pintu', 'ambil benda', 'kaget', 'takut', 'gemetar sedang', 'berpikir', 'pulih'];
+export const expressions = ['netral', 'tenang', 'serius', 'khawatir', 'kaget', 'takut', 'tegas', 'berpikir', 'lega'];

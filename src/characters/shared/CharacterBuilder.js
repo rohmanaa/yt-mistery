@@ -66,7 +66,7 @@ export function createVoxelBody(parent, c, name, hip) {
   } else {
     part(torso, 0.85, 2.5, 0.05, c.inner, 0, 1.25, 0.64);
     for (const x of [-0.56, 0.56]) part(torso, 0.3, 1.1, 0.14, c.top, x, 1.95, 0.67);
-    part(torso, 1.9, 0.4, 0.45, c.top, 0, 2.5, -0.65); // kerah/hoodie
+    if (!c.outfit) part(torso, 1.9, 0.4, 0.45, c.top, 0, 2.5, -0.65); // kerah/hoodie
   }
   D.detailTorso(torso, c, name);
   return torso;
@@ -78,7 +78,7 @@ function limbs(root, torso, c, hip) {
     part(leg, 1.0, 2.3, 1.05, c.pants, 0, -1.15, 0);
     part(leg, 1.06, 0.38, 1.25, c.shoe, 0, -2.45, 0.08);
     part(leg, 1.1, 0.18, 1.32, c.sole, 0, -2.71, 0.1);
-    D.detailLeg(leg, c, Math.sign(x), c.hairStyle === 'cap');
+    D.detailLeg(leg, c, Math.sign(x), c.hairStyle === 'cap' || Boolean(c.dressShoe));
     return leg;
   });
   const arms = [-1.53, 1.53].map((x) => {
@@ -109,7 +109,7 @@ export function createVoxelCharacter(def) {
   const { legs, arms } = limbs(root, torso, c, M.HIP);
   const [armR, armL] = arms; // karakter menghadap +z: tangan kanannya ada di -x
   // ransel / tas: sendi sendiri agar bisa berayun
-  const { accessory = null, props = {} } = def.addGear?.({ torso, armR, armL, design: c }) ?? {};
+  const { accessory = null, props = {} } = def.addGear?.({ torso, head, legs, armR, armL, design: c }) ?? {};
 
   // Proporsi: setiap bagian diskalakan sendiri (geometri dan detail ikut). Dilakukan sebelum rig dibangun.
   legs.forEach((l) => scaleChildren(l, P.legs.w, P.legs.len, P.legs.w));

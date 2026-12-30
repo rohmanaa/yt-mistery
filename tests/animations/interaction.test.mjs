@@ -8,7 +8,7 @@ const CAST = await import('../../src/characters/index.js');
 const createVoxelCharacter = (n) => build(CAST[n]);
 const { AnimationController } = await import('../../src/characters/shared/AnimationController.js');
 const { buildLab } = await import('../../src/preview/lab.js');
-const NAMES = ['ari', 'lina', 'attendant'];
+const NAMES = ['ari', 'lina', 'attendant', 'father', 'mother'];
 const V = (...a) => new THREE.Vector3(...a);
 
 function setup(name) {

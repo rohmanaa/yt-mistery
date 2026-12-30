@@ -19,7 +19,7 @@ export function buildLab() {
   return {
     group, doors: [door], item, target: marker.position, update: () => {},
     look: { bg: 0x0b0f17, fog: null, hemi: [0xdde6ff, 0x3a3038, 1.7], sun: [0xfff0dd, 2, [4, 8, 7]], exposure: 1, bloom: 0.15 },
-    spawn: { ari: [-1.3, 0, 2, 0], lina: [0.3, 0, 2, 0], attendant: [1.7, 0, 2.4, 0] },
+    spawn: { ari: [-1.3, 0, 2, 0], lina: [0.3, 0, 2, 0], attendant: [1.7, 0, 2.4, 0], father: [-1.3, 0, 2.2, 0], mother: [0.3, 0, 2.2, 0] },
     shots: {
       depan: shot([0, 2.6, 12], [0, 1, 0]), samping: shot([12, 2.4, 0.5], [0, 1, 0.5]), serong: shot([8, 4, 9], [-0.5, 0.9, 0]),
       pintu: shot([2.2, 2.6, 4.2], [-3, 1.3, -0.5]), benda: shot([6.5, 2.2, 3], [2.6, 0.8, 0.2]),
