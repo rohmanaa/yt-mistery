@@ -20,7 +20,8 @@ export function reachArm(pose, side, target, w = 1) {
     pose.r[n] = cur.map((v, i) => v + (to[i] - v) * w);
   }
 }
-const chin = (a, pose, w) => reachArm(pose, 'Right', new THREE.Vector3(1.25, 0.12, 1.42), w);
+// tangan di bawah dagu, bukan di depan mulut; saat bicara turun lagi ke dada
+const chin = (a, pose, w) => reachArm(pose, 'Right', new THREE.Vector3(1.25, -0.42 - 0.4 * a.mouthClear, 1.42), w);
 
 const Base = { priority: 0, chin };
 const face = (a, name, dur, opts) => transitionExpression(a.ch, name, dur, opts);

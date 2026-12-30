@@ -69,7 +69,7 @@ export class AnimationController {
     this.body = { crouch: 0, lean: 0 };
     this.cur = { crouch: 0, lean: 0 };
     this.state = 'Idle'; this.args = {}; this.t = 0; this.clock = this.style.seed % 5; this.action = 'idle';
-    this.bodyW = 1; this.armsW = 1;
+    this.bodyW = 1; this.armsW = 1; this.mouthClear = 0;
     this.base = new Pose(this.ch.metrics); this.from = null; this.fade = 0; this.fadeTime = 0; this.lookTarget = null; this.neckYaw = 0;
     this.loco.reset(); this.tremble.stop(); this.secondary.reset();
     transitionExpression(this.ch, 'netral', 0);
@@ -204,6 +204,7 @@ export class AnimationController {
     const dt = this.paused ? 0 : Math.min(0.1, rawDt * this.speedScale);
     const c = this.ch, o = c.object, loco = this.loco;
     this.t += dt; this.clock += dt;
+    this.mouthClear = damp(this.mouthClear, c.speech ? 1 : 0, 7, dt);
     if (this.task && dt > 0 && this.task.next(dt).done) { this.task = null; this.releasing = true; this.handsFree = false; this.action = 'idle'; if (this.state !== 'HoldingObject') this.play('Idle', {}, { force: true }); }
     loco.update(dt);
     if ((this.state === 'Walking' || this.state === 'Running') && !loco.moving) { this.action = 'idle'; this.play('Stopping', { run: this.state === 'Running' }, { force: true }); }
