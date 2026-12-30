@@ -16,3 +16,4 @@ Baca sebelum mengerjakan prompt apa pun.
 - 30-12: Stage 02A dimulai.
 - 30-12: Stage 02A P0 (kontak kaki, dagu) selesai di 051168b. Sisanya belum (duduk, keluarga, interaksi benda, material, GPU).
 - 31-12: V3 bagian 1: emosi seluruh badan (src/characters/shared/emotions.js). Jangan dibuat ulang; tambah di file itu.
+- 31-12: V3 bagian 2: postur duduk/jongkok/berlutut/berbaring (src/characters/shared/posture.js; actor.posture = 'duduk'). BELUM: jari, jatuh/dorong, tidur, interaksi benda, pose keluarga, material, navigasi, GPU.

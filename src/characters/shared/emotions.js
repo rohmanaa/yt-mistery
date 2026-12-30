@@ -54,7 +54,10 @@ export function emotionLayer(a, pose, dt) {
   const add = (joint, v) => pose.add(joint, v[0] * w, (v[1] ?? 0) * w, (v[2] ?? 0) * w);
   // lengan yang dipakai gestur menggantikan pose pegang (senter/buku), bukan ditumpuk di atasnya
   const own = (joint) => { const r = pose.r[joint]; if (r) for (let i = 0; i < 3; i++) r[i] *= 1 - Math.min(1, w); };
-  for (const [key, v] of Object.entries(b)) {
+  if (s.name) s.holding ??= (pose.r.LeftForearm?.[0] ?? 0) < -0.7; else s.holding = null;
+  for (let [key, v] of Object.entries(b)) {
+    if (s.holding && s.shown === 'e girang' && key.startsWith('Both') && /Arm|Forearm/.test(key)) key = 'Right' + key.slice(4);
+    if (s.holding && s.shown === 'e halo' && key.startsWith('Left')) { key = 'Right' + key.slice(4); v = [v[0], v[1], v[2]]; }
     if (!Array.isArray(v) && key !== 'BothShoulder') continue;
     if (key === 'BothShoulder') { pose.move('LeftShoulder', 0, v * w, 0).move('RightShoulder', 0, v * w, 0); continue; }
     const sides = key.startsWith('Both') ? [['Left' + key.slice(4), 1], ['Right' + key.slice(4), -1]] : [[key, key.startsWith('Right') ? -1 : 1]];
@@ -64,7 +67,7 @@ export function emotionLayer(a, pose, dt) {
     }
   }
   // gerak hidup: tidak membeku di satu pose
-  if (b.wave) add('LeftForearm', [0, 0, Math.sin(t * 9) * 0.5]);
+  if (b.wave) add(s.holding ? 'RightForearm' : 'LeftForearm', [0, 0, Math.sin(t * 9) * 0.5]);
   if (b.scratch) add('LeftForearm', [Math.sin(t * 12) * 0.14, 0, 0]);
   if (b.sob) { const k = Math.max(0, Math.sin(t * 7)) * Math.max(0, Math.sin(t * 1.7)); add('Chest', [k * 0.1, 0, 0]); add('Head', [k * 0.1, 0, 0]); }
   if (b.tremble) add('Head', [0, Math.sin(t * 31) * 0.035 * b.tremble, Math.sin(t * 23) * 0.03 * b.tremble]);

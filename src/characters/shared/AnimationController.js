@@ -6,6 +6,7 @@ import { JointController, Pose } from './JointController.js';
 import { Locomotion } from './Locomotion.js';
 import { Tremble } from './TrembleSystem.js';
 import { SecondaryMotion } from './SecondaryMotion.js';
+import { postureLayer } from './posture.js';
 import { emotionLayer } from './emotions.js';
 import { runMood } from './runMood.js';
 import { runArm } from './runArm.js';
@@ -281,6 +282,7 @@ export class AnimationController {
     applyProps(this, pose);
     pose.add('Spine', 0.95 * crouch + lean).add('Neck', -0.35 * crouch).move('Hips', 0, -1.2 * crouch, -0.3 * crouch);
     loco.solveFeet(pose, dt);
+    postureLayer(this, pose, dt);
     clearChin(pose, c);
     this.joints.apply(pose);
     this.solveHand(dt);
