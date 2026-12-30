@@ -150,6 +150,17 @@ export function buildSecret404() {
     m.castShadow = false; m.visible = false; group.add(m);
     return m;
   });
+  // sisipan cold open: buku tamu 307 (benda yang sama) terbuka di halaman nama
+  const desk = new Builder();
+  desk.box('woodDark', 1.4, 0.12, 1.2, 30, 1.03, 0).box('wood', 1.2, 0.05, 1, 30, 1.09, 0);
+  group.add(desk.build());
+  const guest = createGuestBook();
+  guest.group.name = 'buku-cold-open';
+  guest.group.position.set(30, 1.115, 0);
+  guest.open(); guest.update(2);
+  group.add(guest.group);
+  const lamp = new THREE.PointLight(0xffb45a, 3, 4, 1.4);
+  lamp.position.set(30.7, 2.2, 0.6); group.add(lamp);
   let passing = 0;
   const restZ = door.pivot.position.z;
   let knock = 0, opening = 0;

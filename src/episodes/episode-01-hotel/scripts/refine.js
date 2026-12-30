@@ -93,7 +93,7 @@ const REFINE = {
       { at: 65.6, actor: A, walk: [-0.15, -18.45, 'jalan pelan'] },
       cut(66.2, cam([1.7, 1.7, -16.6], [-0.1, 1.0, -19], 40)),
       { at: 67.8, actor: A, look: [0, 0.2, -20] }, { at: 68, actor: A, crouch: [1.1, 0.55] },
-      cut(70, GAP), { at: 69.9, world: 'peek' }, { at: 73.4, actor: A, crouch: [0, 0] }, { at: 73.8, actor: A, walk: [-0.2, -17.6, 'jalan pelan'] },
+      cut(70, GAP), { at: 70, visible: [A, false] }, { at: 73.4, visible: [A, true] }, { at: 69.9, world: 'peek' }, // sudut pandang Ari { at: 73.4, actor: A, crouch: [0, 0] }, { at: 73.8, actor: A, walk: [-0.2, -17.6, 'jalan pelan'] },
       cut(73.4, cam([2.4, 2.1, -16.4], [0, 1.4, -18.6], 42)),
     ],
     drop: [69],

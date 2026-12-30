@@ -1,12 +1,13 @@
 // Produksi Episode 01: satu perintah -> satu MP4. Jalankan: npm run produce  (Windows: PRODUCE_EP01.bat)
 //   --only EV-05,title   render segmen tertentu saja (uji cepat; hasil diberi nama _UJI)
 //   --scale 0.5          resolusi uji
+//   --fps 15             preview cepat: simulasi tetap 30 fps, gambar ditulis tiap frame ke-2
 //   --subtitle           hanya buat EP01_ID.srt dan EP01_EN.srt (tanpa video)
 //   --bakar              tanam teks Indonesia di gambar (default: track subtitle yang bisa dipilih)
 //   --force              abaikan segmen yang sudah jadi
 //   --redo EV-05,title   render ulang segmen itu saja, pakai hasil lama untuk yang lain
 //   --preview            hanya frame sampel tiap 4 detik ke output/preview-cepat (tanpa video)
-import { mkdir, readFile, writeFile, rename, rm, stat, readdir } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, rename, rm, stat, readdir, copyFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
 import { createHash } from 'node:crypto';
@@ -26,7 +27,8 @@ edit.width = Math.round(edit.width * scale / 2) * 2; edit.height = Math.round(ed
 edit.subtitle = { size: Math.round(edit.subtitle.size * scale), bottom: Math.round(edit.subtitle.bottom * scale) };
 if (only) edit.segments = edit.segments.filter((s) => only.includes(s.id));
 
-const out = path.join(ROOT, 'output'), work = path.join(out, scale === 1 ? 'work' : `work-${scale}`);
+const every = arg('fps') ? Math.round(edit.fps / +arg('fps')) : 1, outFps = edit.fps / every;
+const out = path.join(ROOT, 'output'), work = path.join(out, scale === 1 && every === 1 ? 'work' : `work-${scale}-${outFps}`);
 await mkdir(work, { recursive: true });
 if (!FFMPEG) { console.error('ffmpeg tidak ditemukan. Jalankan "npm install" atau pasang ffmpeg.'); process.exit(1); }
 
@@ -82,6 +84,11 @@ if (preview) {
 console.log('[1/4] Mencampur audio seluruh episode…');
 const master = path.join(work, `master-${key}.wav`), meta = path.join(work, `audio-${key}.json`);
 let info;
+// --audio-lama: pakai campuran terakhir (hanya bila dialog, SFX, musik, dan durasi tidak berubah)
+if (process.argv.includes('--audio-lama')) {
+  const last = (await readdir(work)).filter((f) => f.startsWith('master-')).sort().at(-1)?.slice(7, -4);
+  if (last) { await copyFile(path.join(work, `master-${last}.wav`), master); await copyFile(path.join(work, `audio-${last}.json`), meta); }
+}
 if (!force && existsSync(master) && existsSync(meta)) info = JSON.parse(await readFile(meta));
 else {
   const page = await studio();
@@ -128,11 +135,12 @@ for (const [order, segment] of edit.segments.entries()) {
   const dissolve = Math.round((segment.in?.seconds ?? 0) * edit.fps);
   const partial = file.replace('.mp4', '.partial.mp4');
   let frame = null;
-  await ffmpeg(['-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(edit.fps), '-i', '-', '-vf', 'scale=in_range=full:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', edit.preset, '-crf', String(edit.crf),
-    '-color_range', 'tv', '-g', String(edit.fps * 2), '-video_track_timescale', '90000', partial], {
+  await ffmpeg(['-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(outFps), '-i', '-', '-vf', 'scale=in_range=full:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', edit.preset, '-crf', String(edit.crf),
+    '-color_range', 'tv', '-g', String(Math.round(outFps * 2)), '-video_track_timescale', '90000', partial], {
     input: async (stdin) => {
       try {
         for (let i = 0; await page.evaluate((still) => window.pv.next(still), !!previous && i <= dissolve); i++) {
+          if (i % every) continue;
           await page.evaluate(() => window.pv.render());
           frame = await page.screenshot({ type: 'jpeg', quality: 95 });
           if (!stdin.write(frame)) await new Promise((r) => stdin.once('drain', r));
@@ -155,7 +163,7 @@ server.close();
 console.log('[3/4] Menggabungkan video dan audio…');
 const list = path.join(work, 'concat.txt');
 await writeFile(list, videos.map((v) => `file '${v.replace(/\\/g, '/')}'`).join('\n'));
-const name = only || scale !== 1 ? edit.output.replace('.mp4', '_UJI.mp4') : edit.output;
+const name = only || scale !== 1 || every > 1 ? edit.output.replace('.mp4', '_UJI.mp4') : edit.output;
 const final = path.join(out, name);
 // ditulis dulu sebagai berkas sementara; nama FINAL hanya diberikan bila QC lolos
 const draft = path.join(work, name);
@@ -167,8 +175,8 @@ await ffmpeg(['-y', '-i', master, '-c:a', 'pcm_s16le', path.join(out, 'EP01_mast
 
 // ---------- 4. QC: memutar ulang seluruh file hasil ----------
 console.log('[4/4] QC: memutar seluruh film…');
-const expected = info.marks.reduce((n, m) => n + m.frames, 0);
-const report = await qc(draft, { edit, info, expected, log, out });
+const expected = info.marks.reduce((n, m) => n + Math.ceil(m.frames / every), 0);
+const report = await qc(draft, { edit: { ...edit, fps: outFps }, info: every > 1 ? { ...info, marks: info.marks.map((m) => ({ ...m, frames: Math.ceil(m.frames / every) })) } : info, expected, log, out });
 const delivered = report.ok ? final : final.replace('.mp4', '_GAGAL-QC.mp4');
 await rm(final, { force: true }); // hasil lama tidak boleh terlihat seperti hasil kali ini
 await rename(draft, delivered);

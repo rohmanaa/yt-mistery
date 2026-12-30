@@ -118,3 +118,11 @@ test('pintu putih menuju tangga: mereka menaikinya sebelum kilatan putih', () =>
   const climb = steps.find((s) => s.climb).at, flash = steps.find((s) => s.page?.white).at;
   assert.ok(steps.find((s) => s.world === 'whiteOpen').at <= climb && climb + 4 < flash);
 });
+
+test('cold open: buku tamu yang disebut Lina benar-benar ada di depan kamera sisipan', () => {
+  const w = SCENES.secret404.build(engine);
+  const book = w.group.getObjectByName('buku-cold-open');
+  assert.ok(book, 'buku cold open hilang dari adegan');
+  const insert = episode.timeline.find((e) => e.id === 'EV-00').steps.find((s) => s.shot?.look?.[0] > 20);
+  assert.ok(insert && Math.abs(insert.shot.look[0] - book.position.x) < 0.5);
+});

@@ -71,6 +71,8 @@
     window.pv.card.style.opacity = 0;
     s.player.stop();
     document.querySelector('#caption').textContent = '';
+    // kartu teks tanpa adegan: latarnya hitam, bukan panggung studio bawaan
+    s.engine.renderer.domElement.style.visibility = seg.type === 'disclaimer' || seg.type === 'endcard' ? 'hidden' : 'visible';
     if (seg.type === 'title') {
       s.load(seg.scene); await wait(600);
       for (const a of Object.values(s.manager.actors)) a.ch.object.visible = false;
