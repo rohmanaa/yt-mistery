@@ -11,7 +11,7 @@ import { ENTER } from '../../src/episodes/episode-01-hotel/scripts/doorEntry.js'
 const event = episode.timeline.find((e) => e.id === 'EV-05');
 
 test('EV-05: durasi dan dialog tidak berubah', () => {
-  assert.ok(Math.abs(event.duration - (122.5 + ENTER + 8 + 2.6)) < 1e-6); // keluar kamar disunting ulang // +adegan masuk dan keluar kamar
+  assert.ok(Math.abs(event.duration + event.squeezed - (122.5 + ENTER + 8 + 2.6)) < 1e-6); // keluar kamar disunting ulang // +adegan masuk dan keluar kamar
   const says = event.steps.filter((s) => s.say);
   assert.equal(says.length, 17);
   assert.equal(says[0].at, 10 + ENTER);

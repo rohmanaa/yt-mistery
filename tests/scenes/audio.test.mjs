@@ -35,7 +35,7 @@ test('lembar spotting hanya memakai file yang ada dan waktunya di dalam event', 
   for (const [id, list] of Object.entries(cues)) {
     const event = episode.timeline.find((e) => e.id === id);
     for (const c of list) {
-      assert.ok(c.at < event.duration, `${id} ${c.at}`);
+      assert.ok(c.at < event.duration + (event.squeezed ?? 0), `${id} ${c.at}`); // waktu lembar = sebelum jump cut
       if (c.music?.[0]) assert.ok(audio.music[c.music[0]], c.music[0]);
       if (c.sfx) assert.ok(audio.files[c.sfx[0]], c.sfx[0]);
     }

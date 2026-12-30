@@ -71,7 +71,7 @@ export function buildLobby({ embedded = false, liftSet = false, quality = 'high'
   register.position.set(-1.45, 1.475, -7.02); register.rotation.x = -Math.PI / 2; b.add(register);
   for (const [x, z, s] of [[-1.19, -6.87, 0.035], [-1.62, -6.85, 0.022]]) b.box(flat(0x0b1450, 1), s, 0.006, s * 0.8, x, 1.48, z);
   // brosur hotel: hanya tiga lantai
-  const brochure = textSign(['RIVERMIST', 'LANTAI 3', 'LANTAI 2', 'LANTAI 1'], 0.46, 0.5, { glow: false, bg: '#d9cba6', color: '#2b1a10' });
+  const brochure = textSign(['RIVERMIST', 'LANTAI 3', '307 307 307', 'LANTAI 2', 'LANTAI 1'], 0.46, 0.5, { glow: false, bg: '#d9cba6', color: '#2b1a10' });
   brochure.position.set(-2.7, 1.45, -6.98); brochure.rotation.x = -Math.PI / 2; brochure.name = 'brosur-meja'; b.add(brochure);
   // Tangga kayu di kanan
   for (let i = 0; i < 12; i++) {

@@ -149,6 +149,7 @@ export function buildSecret404() {
     group, ceiling, doors: [door],
     story: {
       knock: () => { knock = 2.4; passing = 4.4; },
+      peek: () => { passing = 4.4; }, // saat Ari mengintip: cahaya dan bayangan kaki lewat lagi, pintu tetap tertutup
       // pemicu: lampu ujung lorong meredup, lalu pintu putih di sana terbuka pelan
       whiteGlow: () => { opening = 1.6; white.openTo(0.6); },
     },

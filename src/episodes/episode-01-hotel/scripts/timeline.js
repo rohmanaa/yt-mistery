@@ -1,5 +1,4 @@
 import { LOBBY_LOOK } from '../environment/lobby.js';
-import { LOBBY_PLAN } from '../environment/hotelPlan.js';
 import { directCrawler } from './ceilingCrawler.js';
 import { guestBookScene } from './guestBookScene.js';
 // Timeline Episode 01: data saja. Dijalankan oleh systems/StoryDirector.js di atas Timeline Controller.
@@ -96,8 +95,7 @@ for (const e of edited) if (e.id === 'EV-01') {
   const inside = e.steps.find((s) => s.shot?.enter)?.at;
   e.steps = e.steps.concat([
     { at: inside, relight: LOBBY_LOOK },
-    { at: inside, actor: 'attendant', place: [0, -9.2 + LOBBY_PLAN.z, 0], floor: LOBBY_PLAN.y },
-    { at: inside, visible: ['attendant', true] },
+    // petugas belum diperlihatkan: di EV-02 ia baru "ada" sesudah Ari memanggil
   ]).sort((a, b) => a.at - b.at);
 }
 

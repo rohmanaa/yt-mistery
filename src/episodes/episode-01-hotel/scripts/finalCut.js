@@ -1,6 +1,8 @@
 // Meja sunting: diterapkan paling akhir pada timeline, seperti memotong in-point/out-point footage.
 // Semua langkah sesudah potongan (dialog, kamera, audio) ikut bergeser bersama-sama.
 
+import { refine } from './refine.js';
+
 /** Langkah yang menetapkan keadaan; tetap berlaku walau waktunya dibuang. */
 const isState = (s) => s.place || s.look || s.prop || s.visible || s.music || (s.world && !/^room307(Open|Close)$/.test(s.world));
 
@@ -42,4 +44,4 @@ const EDITS = {
   'EV-06': (e) => dropCut(cutEarlier(trim(e, 0, 5.4), 4.2, 1.2), 59.5),
 };
 
-export const finalCut = (event) => EDITS[event.id]?.(event) ?? event;
+export const finalCut = (event) => refine(EDITS[event.id]?.(event) ?? event);

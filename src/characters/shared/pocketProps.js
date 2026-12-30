@@ -7,7 +7,7 @@ const BROCHURE_AT = new THREE.Vector3(0.45, 0.35, 1.15); // ruang Chest: di depa
 
 function make(name, where) {
   if (where === 'hand') { // terbuka: hanya tiga lantai, tanpa rute ke mana pun
-    const page = textSign(['RIVERMIST', 'LANTAI 3', 'LANTAI 2', 'LANTAI 1'], 1.25, 1.35, { glow: false, bg: '#d9cba6', color: '#2b1a10' });
+    const page = textSign(['RIVERMIST', 'LANTAI 3', '307 307 307', 'LANTAI 2', 'LANTAI 1'], 1.25, 1.35, { glow: false, bg: '#d9cba6', color: '#2b1a10' });
     const sheet = new THREE.Group(); // kertas punya punggung: tetap terlihat dari depan
     const back = new THREE.Mesh(new THREE.BoxGeometry(1.29, 1.39, 0.06), new THREE.MeshStandardMaterial({ color: 0xc9b98f, emissive: 0x2a2416 }));
     back.position.z = -0.05; sheet.add(back, page);

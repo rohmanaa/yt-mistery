@@ -1,7 +1,7 @@
 import { Raycaster, Vector3 } from 'three';
 // Penerjemah data kejadian menjadi cue untuk Timeline Controller. Tidak mengenal episode tertentu.
 import { setExpression } from '../characters/shared/CharacterBuilder.js';
-export const OPS = ['press', 'card', 'relight', 'shot', 'say', 'walk', 'set', 'look', 'pick', 'tryDoor', 'visible', 'sense', 'otherPresence', 'world', 'sound', 'face', 'mood', 'book', 'page', 'music', 'sfx', 'place', 'prop', 'trace', 'climb'];
+export const OPS = ['skip', 'crouch', 'press', 'card', 'relight', 'shot', 'say', 'walk', 'set', 'look', 'pick', 'tryDoor', 'visible', 'sense', 'otherPresence', 'world', 'sound', 'face', 'mood', 'book', 'page', 'music', 'sfx', 'place', 'prop', 'trace', 'climb'];
 
 /** Isian wajah per adegan: look.faceFill = [warna, intensitas]; bawaannya hangat dan halus. */
 const withFill = (stage, shot) => ({ ...shot, fill: stage.world.look?.faceFill ?? [0xffe2c4, 0.45] });
@@ -124,6 +124,7 @@ export function runStep(step, stage, io, hold, line) {
   // place: [x, z, arahHadap?] — arah diberikan bila event meneruskan posisi event sebelumnya
   if (step.place?.length > 2) a.heading = a.loco.heading = a.ch.object.rotation.y = step.place[2];
   if (step.walk) a.walkTo(...step.walk);
+  if (step.crouch) [a.body.crouch, a.body.lean] = step.crouch; // bungkuk/jongkok; set() berikutnya mengembalikannya
   if (step.set) a.set(step.set);
   if (step.look) {
     const [x, y, z] = step.look, p = a.ch.object.position;
@@ -143,6 +144,11 @@ export function runStep(step, stage, io, hold, line) {
   if (step.world) stage.world.story[step.world]();
   if (step.sound) io.sound(step.sound);
   if (step.music) io.music?.(...step.music);
+  // jump cut: aksi tokoh dan benda dimajukan tanpa ditayangkan; hasilnya sama dengan menunggu
+  if (step.skip) {
+    for (let i = Math.round(step.skip * 30); i > 0; i--) stage.update(1 / 30, step.at);
+    for (const actor of Object.values(stage.actors)) actor.loco.contacts?.splice(0); // tanpa rentetan bunyi langkah
+  }
   if (step.sfx) io.sfx?.(...step.sfx);
 }
 
