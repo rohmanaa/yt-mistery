@@ -72,3 +72,9 @@ Belum beres: insert tekan tombol EV-03 (9–11 dtk) masih didominasi kepala. Dip
 - EV-06: menunggu lift dan keluar di B1 dipendekkan 4,4 dtk.
 - EV-07: punggung Ari 13,5 dtk dipecah dengan reaksi Lina dan sudut depan Ari; 2,6 dtk hening dipangkas.
 - Durasi cerita: 635,9 menjadi 623,5 dtk. Diperiksa dari frame di sekitar cut, belum dari playback.
+
+## Akting dan aksi tangan
+
+- Pose "berpikir": tangan di bawah dagu, turun ke dada saat tokoh bicara, sehingga mulut terlihat.
+- Sisipan dekat: brosur (EV-02), tombol panggil dan tombol lantai (EV-03, Ari tidak lagi disembunyikan), kartu di gagang 307 (EV-04), gagang 404 (EV-07, sebelumnya tertutup shot Lina).
+- Durasi dan dialog tidak berubah. Diperiksa dari frame, belum dari playback.
