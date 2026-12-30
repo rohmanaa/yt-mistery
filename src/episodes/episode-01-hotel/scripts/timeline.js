@@ -1,3 +1,4 @@
+import { coverage } from './coverage.js';
 import { breakStatic } from './breakStatic.js';
 import { LOBBY_LOOK } from '../environment/lobby.js';
 import { directCrawler } from './ceilingCrawler.js';
@@ -103,4 +104,4 @@ for (const e of edited) if (e.id === 'EV-01') {
 }
 
 // terakhir: potong footage (lihat finalCut.js)
-export const timeline = edited.map(finalCut).map(breakStatic).map(cutContinuity).map(pacingV2);
+export const timeline = edited.map(finalCut).map(breakStatic).map(cutContinuity).map(pacingV2).map(coverage);

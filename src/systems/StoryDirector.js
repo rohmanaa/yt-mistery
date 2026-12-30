@@ -104,12 +104,30 @@ function shoulderShot(stage, { shoulder, toward, back = 1.5, side = -0.55, heigh
   return { from, look: toward, fov };
 }
 
+/** Balik bahu atau berdua dalam satu frame; kalau posisinya tidak memungkinkan, pakai close-up asalnya. */
+function pairShot(stage, shot) {
+  stage.world.group.updateMatrixWorld(true);
+  const solid = []; stage.world.group.traverseVisible((o) => { if (o.isMesh) solid.push(o); });
+  const names = shot.two ?? [shot.ots, shot.by];
+  const [a, b] = names.map((n) => stage.actors[n].ch.object.position.clone().setY(stage.actors[n].ch.object.position.y + 1.65));
+  const gap = a.distanceTo(b);
+  if (names.some((n) => !stage.actors[n].ch.object.visible) || gap < 0.7 || gap > 4.5) return null;
+  const clear = (from, to) => { const d = to.clone().sub(from), far = d.length() - 0.4; return new Raycaster(from, d.normalize(), 0.1, far).intersectObjects(solid, false).length === 0; };
+  const mid = a.clone().add(b).multiplyScalar(0.5), along = a.clone().sub(b).setY(0).normalize(), side = new Vector3(along.z, 0, -along.x);
+  for (const s of [1, -1]) {
+    const from = shot.two ? mid.clone().addScaledVector(side, s * (gap + 2.1)) : b.clone().addScaledVector(along, -1.5).addScaledVector(side, s * 0.95);
+    from.y += 0.3;
+    if (clear(from, a) && (!shot.two || clear(from, b))) return { from: from.toArray(), look: (shot.two ? mid : a).toArray(), fov: 42 };
+  }
+  return null;
+}
+
 /** stage: panggung yang adegannya sudah dimuat · io: { cut(shot), say(who, text), sound(name), page(data, seconds) } */
 export function runStep(step, stage, io, hold, line) {
   const a = step.actor ? stage.actors[step.actor] : null;
   const shot = step.shot;
   // hold = lama shot ini bertahan, supaya gerak from -> to selesai tepat saat cut berikutnya
-  if (shot) io.cut(shot.shoulder ? withFill(stage, shoulderShot(stage, shot)) : shot.face ? withFill(stage, faceShot(stage, shot)) : shot.front ? withFill(stage, frontShot(stage, shot)) : shot.follow ? withFill(stage, followShot(stage, shot)) : shot, hold);
+  if (shot) io.cut(shot.two || shot.ots ? withFill(stage, pairShot(stage, shot) ?? (shot.fallback.face ? faceShot(stage, shot.fallback) : frontShot(stage, shot.fallback))) : shot.shoulder ? withFill(stage, shoulderShot(stage, shot)) : shot.face ? withFill(stage, faceShot(stage, shot)) : shot.front ? withFill(stage, frontShot(stage, shot)) : shot.follow ? withFill(stage, followShot(stage, shot)) : shot, hold);
   if (step.face) {
     const [from, to] = step.face.map((n) => stage.actors[n]), p = from.ch.object.position, q = to.ch.object.position;
     from.look(q.clone().setY(q.y + 1.6)); from.heading = Math.atan2(q.x - p.x, q.z - p.z);
