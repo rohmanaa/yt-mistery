@@ -63,3 +63,12 @@ Dasar: lembar frame sebelum/sesudah tiap cut (`tools/cut-sheet.py`). Belum ada p
 | EV-03 lift (31 dtk) | Tombol tertutup | Sudut dinaikkan; tombol terlihat, kepala Ari masih mendominasi |
 
 Belum beres: insert tekan tombol EV-03 (9–11 dtk) masih didominasi kepala. Diperiksa lewat frame diam, bukan playback penuh.
+
+## Tindak lanjut audit dead air V2 (`scripts/pacingV2.js`)
+
+- Shot kilatan (kurang dari 0,35 dtk) dibuang otomatis; dijaga `tests/scenes/pacingV2.test.mjs`.
+- EV-02: jalan petugas memutari meja dilompati 3,2 dtk.
+- EV-05: "Jangan sentuh pintu" di wajah Lina; denah muncul sebelum "404" (shot Ari sebelumnya masuk ke lemari); denah basement dipendekkan 2,2 dtk.
+- EV-06: menunggu lift dan keluar di B1 dipendekkan 4,4 dtk.
+- EV-07: punggung Ari 13,5 dtk dipecah dengan reaksi Lina dan sudut depan Ari; 2,6 dtk hening dipangkas.
+- Durasi cerita: 635,9 menjadi 623,5 dtk. Diperiksa dari frame di sekitar cut, belum dari playback.

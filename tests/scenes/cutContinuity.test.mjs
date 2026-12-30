@@ -25,7 +25,7 @@ test('tokoh tidak pernah berpindah mendadak tanpa pergantian kamera; Ari tetap m
           && !e.steps.some((s) => (s.shot || s.page) && Math.abs(s.at - t) < 0.25)) bad.push(`${e.id} ${t.toFixed(1)} ${n}`);
         last[n] = o.position.clone();
       }
-      if (e.id === 'EV-07' && Math.abs(t - 74) < 0.02) {
+      if (e.id === 'EV-07' && Math.abs(t - 71.4) < 0.02) {
         const ari = stage.actors.ari.ch.object;
         assert.ok(Math.cos(ari.rotation.y - Math.PI) > 0.8, 'Ari membelakangi pintu: ' + ari.rotation.y.toFixed(2));
       }

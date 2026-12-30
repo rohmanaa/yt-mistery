@@ -15,7 +15,7 @@ function shotAt(e, at) {
  * Jump cut: buang detik from..to. Perintah di dalamnya dijalankan di `from`, lalu panggung dimajukan
  * (op `skip`) sehingga posisi tokoh sama dengan bila waktunya ditayangkan. Hanya kamera terakhir yang dipakai.
  */
-function squeeze(e, from, to) {
+export function squeeze(e, from, to) {
   const length = to - from;
   if (e.steps.some((s) => s.say && s.at >= from && s.at < to)) throw new Error(`${e.id}: potongan ${from} membuang dialog`);
   const inside = (s) => s.at >= from - 1e-6 && s.at < to - 1e-6;

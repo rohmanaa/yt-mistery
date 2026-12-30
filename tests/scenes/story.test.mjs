@@ -57,7 +57,7 @@ test('404: deteksi lemah, sedang, lalu Other Presence hanya setelah langkahnya',
   assert.deepEqual(got, [['pintu-404-dekat', 'weak'], ['pintu-404-sentuh', 'medium'], ['story:otherPresence', 'strong']]);
   assert.ok(r.log[0].t < IN + 13, 'Lina merasakan sebelum Ari menyentuh pintu');
   const red = r.modes.filter(([, m]) => m === 'otherPresence');
-  assert.ok(red.length && red[0][0] >= IN + 34);
+  assert.ok(red.length && red[0][0] >= IN + 34 - 2.6); // pacingV2 memangkas 2,6 dtk hening sebelum ketukan
   assert.equal(r.modes.at(-1)[1], 'normal');
   assert.equal(r.stage.world.doors[0].value, 0, 'pintu tetap tertutup');
 });
