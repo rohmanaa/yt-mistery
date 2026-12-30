@@ -21,6 +21,7 @@ import { directWhiteStairs } from './whiteStairs.js';
 import { directKeyHandoff, keepCard } from './keyHandoff.js';
 import { withAudio } from '../audio/cues.js';
 import { finalCut } from './finalCut.js';
+import { cutContinuity } from './cutContinuity.js';
 const say = (at, who, text) => ({ at, say: [who, text] });
 const walk = (at, actor, x, z, gait = 'jalan') => ({ at, actor, walk: [x, z, gait] });
 const act = (at, actor, set) => ({ at, actor, set });
@@ -101,4 +102,4 @@ for (const e of edited) if (e.id === 'EV-01') {
 }
 
 // terakhir: potong footage (lihat finalCut.js)
-export const timeline = edited.map(finalCut).map(breakStatic);
+export const timeline = edited.map(finalCut).map(breakStatic).map(cutContinuity);
