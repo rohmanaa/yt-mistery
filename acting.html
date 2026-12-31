@@ -16,11 +16,15 @@
 <select id="light" aria-label="Cahaya"></select>
 <label><input type="checkbox" id="fill" checked>Isian wajah</label>
 <label><input type="checkbox" id="faces" checked>Sisipan wajah</label>
-<select id="vemo" aria-label="VFX emosi"><option value="">VFX emosi…</option><option value="anger">Marah</option><option value="surprise">Kaget</option><option value="fear">Takut</option><option value="happiness">Senang</option></select>
+<select id="vemo" aria-label="VFX emosi"><option value="">VFX emosi…</option><option value="anger">Marah</option><option value="surprise">Kaget</option><option value="fear">Takut</option><option value="happiness">Senang</option><option value="sadness">Sedih</option><option value="sleepy">Mengantuk</option><option value="thinking">Berpikir</option><option value="embarrassed">Malu</option></select>
 <select id="vlvl" aria-label="VFX intensitas"><option value="1">Tingkat 1</option><option value="2">Tingkat 2</option><option value="3">Tingkat 3</option><option value="4">Tingkat 4</option><option value="5">Tingkat 5</option><option value="6">Tingkat 6</option><option value="7" selected>Tingkat 7</option></select>
 <select id="vmode" aria-label="Mode VFX"><option value="expressive">Ekspresif</option><option value="horror">Cinematic Horror</option></select>
 <label><input type="checkbox" id="vfxon" checked>VFX</label>
 <label><input type="checkbox" id="vdbg">Titik lampiran</label>
+<label><input type="checkbox" id="vbounds">Batas VFX</label>
+<label><input type="checkbox" id="vdyn" checked>Dinamika wajah</label>
+<label><input type="checkbox" id="vlbl" checked>Label nama</label>
+<details id="vkinds"><summary>Simbol</summary></details>
 <button id="vreset">Reset VFX</button>
 </div>
 <div id="info">Seret untuk memutar kamera, gulir/cubit untuk zoom.</div>
@@ -33,6 +37,8 @@ import { MOODS, SMILES, FEAR } from './src/characters/shared/personality.js';
 import { SCENARIOS, NAMES, THREAT, bond, director } from './src/characters/shared/scenarios.js';
 import { RIGS, applyRig, faceFill } from './src/characters/shared/lighting.js';
 import { CharacterVfx } from './src/characters/shared/CharacterVfx.js';
+import { FacialDynamics } from './src/characters/shared/facialDynamics.js';
+import { KINDS } from './src/characters/shared/vfxSymbols.js';
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search), W = +(Q.get('w') ?? 1280), H = +(Q.get('h') ?? 720);
 const R = new THREE.WebGLRenderer({ antialias: true }); R.setSize(W, H, false); R.shadowMap.enabled = true;
@@ -50,7 +56,7 @@ const LABEL = { ari: 'Ari', lina: 'Lina', father: 'Ayah', mother: 'Ibu' };
 let cast = [], step = null, clock = 0, action = ['feel', 'neutral'], paused = false, orbit = { yaw: 0, zoom: 1 }, pair = false;
 
 function load(who = $('who').value) {
-  for (const a of cast) { scene.remove(a.ch.object); a.vfx?.dispose(); }
+  for (const a of cast) { scene.remove(a.ch.object); a.vfx?.dispose(); a.dyn?.dispose(); }
   const names = pair ? NAMES.flatMap((n) => [n, n]) : who === 'all' ? NAMES : [who];
   cast = names.map((n) => createCharacter(C[n]).useNatural().usePersonality(7));
   for (const a of cast) {
@@ -92,18 +98,31 @@ function run(kind = action[0], id = action[1]) {
   });
 }
 // VFX emosi: komponen dibuat sekali per karakter; kontrol toolbar hanya mengatur keadaannya.
+const vkindsBox = $('vkinds');
+for (const k of Object.keys(KINDS)) {
+  const l = document.createElement('label'); const c = document.createElement('input');
+  c.type = 'checkbox'; c.value = k; c.checked = true; c.addEventListener('change', applyVfx);
+  l.append(c, ' ' + k); vkindsBox.append(l);
+}
+function kindList() {
+  const on = [...vkindsBox.querySelectorAll('input')].filter((c) => c.checked).map((c) => c.value);
+  return on.length === Object.keys(KINDS).length ? null : on;
+}
 function applyVfx() {
-  const emo = $('vemo').value;
+  const emo = $('vemo').value, mode = $('vmode').value, on = $('vfxon').checked;
+  const req = emo ? [{ emotion: emo, level: +$('vlvl').value }] : [];
   for (const a of cast) {
-    a.vfx ??= new CharacterVfx(a.ch);
-    a.vfx.setMode($('vmode').value);
-    a.vfx.setEnabled($('vfxon').checked);
-    a.vfx.setDebug($('vdbg').checked);
-    a.vfx.show(emo ? [{ emotion: emo, level: +$('vlvl').value }] : []);
+    a.vfx ??= new CharacterVfx(a.ch, { character: a.ch.def.name });
+    a.dyn ??= new FacialDynamics(a.ch);
+    a.vfx.setMode(mode); a.vfx.setEnabled(on); a.vfx.setDebug($('vdbg').checked); a.vfx.setBounds($('vbounds').checked);
+    a.vfx.setKinds(kindList());
+    a.vfx.show(req);
+    a.dyn.setEnabled($('vdyn').checked && on);
+    a.dyn.show(req, { mode, character: a.ch.def.name });
   }
 }
-for (const id of ['vemo', 'vlvl', 'vmode', 'vfxon', 'vdbg']) $(id).addEventListener('change', applyVfx);
-$('vreset').addEventListener('click', () => { for (const a of cast) a.vfx?.reset(); $('vemo').value = ''; applyVfx(); });
+for (const id of ['vemo', 'vlvl', 'vmode', 'vfxon', 'vdbg', 'vbounds', 'vdyn', 'vlbl']) $(id).addEventListener('change', applyVfx);
+$('vreset').addEventListener('click', () => { for (const a of cast) { a.vfx?.reset(); } $('vemo').value = ''; applyVfx(); });
 const CAM = { front: 0, full: 0.6, side: Math.PI / 2, back: Math.PI, face: 0, feet: 1.2, top: 0 };
 const v = new THREE.Vector3();
 // sisipan wajah punya jalur sendiri di bawah, tidak menutupi badan
@@ -112,7 +131,7 @@ const wantInset = () => $('faces').checked && $('cam').value !== 'face' && !pair
 const insetSize = () => (wantInset() && cast.length > 1 ? Math.round(Math.min(H * 0.26, W / 4 - 12)) : 0);
 function frame(dt) {
   step?.(clock); clock += dt;
-  for (const a of cast) { a.update(dt); a.vfx?.update(dt); }
+  for (const a of cast) { a.update(dt); a.dyn?.update(dt); a.vfx?.update(dt); }
   render();
 }
 function render() {
@@ -180,7 +199,7 @@ function labels(viewH) {
   const text = caption ?? `${title()} · ${RIGS[$('light').value].label}${$('fill').checked ? '' : ' · tanpa isian'} · ${clock.toFixed(1)} s`;
   g.fillStyle = '#000a'; g.fillRect(8, 8, g.measureText(text).width + 20, 36); g.fillStyle = '#fff'; g.fillText(text, 18, 15);
   g.textAlign = 'center'; g.font = '600 18px system-ui';
-  cast.forEach((a, i) => {
+  if ($('vlbl').checked) cast.forEach((a, i) => {
     a.ch.rig.Head.localToWorld(v.set(0, 3.9, 0)).project(cam);
     const s = pair ? (i % 2 ? 'uneasy' : 'netral') : LABEL[a.ch.def.name];
     const x = (v.x + 1) / 2 * W, y = Math.max(48, (1 - v.y) / 2 * viewH - 20);

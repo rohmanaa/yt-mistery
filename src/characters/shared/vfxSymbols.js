@@ -116,6 +116,25 @@ const PAINT = {
       x.beginPath(); x.arc(s * cx, s * cy, s * r, 0, Math.PI * 2); x.fill();
     }
   },
+  tear(x, s) { // air mata: tetesan biru pucat dengan kilau
+    x.fillStyle = '#9fd8ff'; x.strokeStyle = '#2f6fa8'; x.lineWidth = s * 0.035;
+    x.beginPath(); x.moveTo(s * 0.5, s * 0.12);
+    x.quadraticCurveTo(s * 0.82, s * 0.55, s * 0.5, s * 0.84);
+    x.quadraticCurveTo(s * 0.18, s * 0.55, s * 0.5, s * 0.12); x.fill(); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.arc(s * 0.42, s * 0.5, s * 0.06, 0, Math.PI * 2); x.fill();
+  },
+  zed(x, s) { // huruf Z untuk kantuk
+    x.fillStyle = '#9be7ff'; x.strokeStyle = '#1b2a3a'; x.lineWidth = s * 0.04;
+    x.font = `bold ${Math.round(s * 0.7)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.strokeText('Z', s / 2, s / 2); x.fillText('Z', s / 2, s / 2);
+  },
+  bubble(x, s) { // gelembung pikiran
+    x.fillStyle = 'rgba(245,247,250,0.95)'; x.strokeStyle = '#3a3f4b'; x.lineWidth = s * 0.04;
+    x.beginPath(); x.arc(s * 0.55, s * 0.42, s * 0.34, 0, Math.PI * 2); x.fill(); x.stroke();
+    for (const [cx, cy, r] of [[0.2, 0.84, 0.07], [0.3, 0.72, 0.1]]) {
+      x.beginPath(); x.arc(s * cx, s * cy, s * r, 0, Math.PI * 2); x.fill(); x.stroke();
+    }
+  },
 };
 
 /**
@@ -141,6 +160,9 @@ export const KINDS = {
   tremble:   { paint: 'tremble',   anchors: ['beside_l', 'beside_r'],        size: 0.9, motion: 'shake',   prio: 4, horror: true },
   blue:      { paint: 'blue',      anchors: ['beside_l', 'beside_r', 'forehead'], size: 0.6, motion: 'drip', prio: 1, horror: true },
   dark:      { paint: 'dark',      anchors: ['above', 'beside_l'],           size: 1.4, motion: 'rise',    prio: 2, horror: true },
+  tear:      { paint: 'tear',    anchors: ['tear_l', 'tear_r'],           size: 0.7, motion: 'drip',    prio: 4, horror: true },
+  zed:       { paint: 'zed',     anchors: ['above', 'beside_r'],          size: 0.9, motion: 'rise',    prio: 2, horror: false },
+  bubble:    { paint: 'bubble',  anchors: ['beside_r'],                   size: 1.2, motion: 'bob',     prio: 3, horror: false },
 };
 
 const cache = new Map();

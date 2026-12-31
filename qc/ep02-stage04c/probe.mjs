@@ -10,8 +10,8 @@ await p.evaluate(([w, c]) => {
   api.run('feel', 'neutral');           // memuat ulang karakter sesuai pilihan
 }, [who, cam]);
 await p.evaluate(([e, l, m]) => {
-  const set = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('change')); };
-  set('vmode', m); set('vlvl', l); set('vemo', e);
+  const set = (id, v) => { const el = document.getElementById(id); if (el.type === 'checkbox') el.checked = v; else el.value = v; el.dispatchEvent(new Event('change')); };
+  set('vlbl', false); set('vmode', m); set('vlvl', l); set('vemo', e);
 }, [emo, level, mode]);
 await p.evaluate(() => { for (let i = 0; i < 90; i++) api.frame(1 / 30); });
 const data = await p.evaluate(() => api.shot('image/jpeg').split(',')[1]);

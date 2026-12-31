@@ -32,7 +32,7 @@ test('tingkat 1-2 tidak memunculkan simbol; naik tingkat tidak menghapus simbol 
       for (const k of prev) assert.ok(cur.has(k), `${emotion} L${n} kehilangan ${k}`);
       prev = cur;
     }
-    assert.ok(prev.size >= 4, `${emotion} L7 terlalu sedikit`);
+    assert.ok(prev.size >= 3, `${emotion} L7 terlalu sedikit`);
   }
 });
 

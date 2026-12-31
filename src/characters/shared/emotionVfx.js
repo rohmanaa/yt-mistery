@@ -6,9 +6,8 @@ export const MODES = ['expressive', 'horror'];
 export const LIMIT = { expressive: 6, horror: 3 };
 
 /**
- * Titik lampiran di ruang lokal kepala (satuan voxel, sebelum skala kepala).
- * Kepala ~2,5 lebar, sisi depan z ~1,2, tengkorak naik sampai y ~2,6.
- * Perkiraan dari geometri kepala; posisi sebenarnya diperiksa visual lewat "Titik lampiran" di acting.html.
+ * Titik lampiran cadangan di ruang lokal kepala (satuan voxel). Dipakai bila kepala tidak bisa diukur.
+ * Nilai asli dihitung ulang per karakter dengan anchorsFor() di CharacterVfx.js.
  * Tidak ada titik di area mata atau mulut.
  */
 export const ANCHORS = {
@@ -18,9 +17,11 @@ export const ANCHORS = {
   beside_r: [-2.3, 2.3, 0],
   cheek_l: [1.2, 0.9, 1.35],
   cheek_r: [-1.2, 0.9, 1.35],
+  tear_l: [1.5, 1.7, 1.35],
+  tear_r: [-1.5, 1.7, 1.35],
 };
 
-export const EMOTIONS_VFX = ['anger', 'surprise', 'fear', 'happiness'];
+export const EMOTIONS_VFX = ['anger', 'surprise', 'fear', 'happiness', 'sadness', 'sleepy', 'thinking', 'embarrassed'];
 
 /** LEVELS[emosi][n-1] = daftar simbol pada tingkat n (kumulatif, tingkat 1-2 tanpa simbol). */
 export const LEVELS = {
@@ -55,6 +56,38 @@ export const LEVELS = {
     ['sparkle', 'star', 'blush', 'heart'],
     ['sparkle', 'star', 'blush', 'heart', 'starburst'],
   ],
+  sadness: [
+    [], [],
+    ['tear'],
+    ['tear', 'blue'],
+    ['tear', 'blue', 'dark'],
+    ['tear', 'blue', 'dark'],
+    ['tear', 'blue', 'dark', 'sweat'],
+  ],
+  sleepy: [
+    [], [],
+    ['zed'],
+    ['zed'],
+    ['zed'],
+    ['zed', 'dark', 'bubble'],
+    ['zed', 'dark', 'bubble'],
+  ],
+  thinking: [
+    [], [],
+    ['bubble'],
+    ['bubble', 'question'],
+    ['bubble', 'question'],
+    ['bubble', 'question', 'sparkle'],
+    ['bubble', 'question', 'sparkle', 'star'],
+  ],
+  embarrassed: [
+    [], [],
+    ['blush'],
+    ['blush', 'sweat'],
+    ['blush', 'sweat', 'heart'],
+    ['blush', 'sweat', 'heart', 'steam'],
+    ['blush', 'sweat', 'heart', 'steam'],
+  ],
 };
 
 /** Pasangan simbol yang tidak boleh tampil bersamaan; yang prioritasnya lebih rendah dibuang. */
@@ -65,19 +98,37 @@ export const CONFLICTS = [
   ['star', 'dark'],
   ['sparkle', 'dark'],
   ['starburst', 'dark'],
+  ['heart', 'tear'],
 ];
 
 /**
+ * Penyetelan intensitas per kepribadian (pengali tingkat). Ari menahan reaksi takut, Lina lebih ekspresif,
+ * Ayah lebih terkendali, Ibu hangat dan tidak teatrikal. Nilai awal; perlu penilaian pemilik.
+ */
+export const PERSONALITY_VFX = {
+  ari: { fear: 0.85, surprise: 1.0, anger: 0.9, happiness: 1.0, sadness: 0.9, embarrassed: 0.9 },
+  lina: { fear: 1.15, surprise: 1.15, anger: 1.0, happiness: 1.2, sadness: 1.1, embarrassed: 1.15 },
+  father: { fear: 0.7, surprise: 0.85, anger: 1.1, happiness: 0.8, sadness: 0.8, embarrassed: 0.7 },
+  mother: { fear: 0.9, surprise: 0.95, anger: 0.8, happiness: 1.05, sadness: 1.0, embarrassed: 0.9 },
+};
+
+/** Tingkat efektif setelah penyesuaian kepribadian; tetap dalam 0..7. */
+export function scaleLevel(emotion, level, character = null) {
+  const k = PERSONALITY_VFX[character]?.[emotion] ?? 1;
+  return Math.min(7, Math.max(0, Math.round(level * k)));
+}
+
+/**
  * Menghitung simbol yang harus tampil untuk daftar permintaan emosi.
- * requests: [{ emotion, level }]; emosi campuran (mis. takut + kaget) digabung, kekuatan = tingkat tertinggi / 7.
+ * requests: [{ emotion, level }]; emosi campuran digabung, kekuatan = tingkat tertinggi / 7.
  * Mengembalikan Map jenis simbol -> kekuatan (0..1).
  */
-export function resolveVfx(requests = [], { mode = 'expressive', only = null, max = LIMIT[mode] } = {}) {
+export function resolveVfx(requests = [], { mode = 'expressive', only = null, max = LIMIT[mode], character = null } = {}) {
   if (!MODES.includes(mode)) throw new Error('mode tidak dikenal: ' + mode);
   const found = new Map();
   for (const { emotion, level } of requests) {
     const row = LEVELS[emotion];
-    const n = Math.min(7, Math.max(0, Math.round(level)));
+    const n = scaleLevel(emotion, level, character);
     if (!row || !n) continue;
     for (const kind of row[n - 1]) found.set(kind, Math.max(found.get(kind) ?? 0, n / 7));
   }
