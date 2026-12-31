@@ -7,7 +7,7 @@
 ## Main entry points
 
 - `index.html`: Main Studio dashboard.
-- `legacy.html`: preserved Episode 1 Three.js application and existing cinematic runtime.
+- `index.html?mode=ep01-preview`: preserved Episode 1 Three.js application and existing cinematic runtime within the studio entry point.
 - `ep02.html`: preserved Episode 2 blockout viewer.
 - `modules/characters/`, `modules/environments/`, `modules/episodes/`, `modules/audio/`, `modules/assets/`, `modules/export/`: independent module pages.
 

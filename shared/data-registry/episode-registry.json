@@ -9,7 +9,7 @@
     "finalization": "Lolos QC",
     "exportStatus": "Tersedia",
     "thumbnail": "assets/thumbnails/EP01-THE-HOTEL-THAT-NEVER-ENDS.png",
-    "openUrl": "legacy.html",
+    "openUrl": "index.html?mode=ep01-preview",
     "media": "output/EP01_HOTEL_YANG_TAK_PERNAH_BERAKHIR_FINAL.mp4",
     "durationSeconds": 638.5,
     "resolution": "1920x1080",

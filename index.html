@@ -5,60 +5,90 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>YT MISTERY STUDIO</title>
   <link rel="stylesheet" href="shared/studio.css">
-  <script>if (new URLSearchParams(location.search).has('render')) location.replace('legacy.html'+location.search);</script>
 </head>
 <body>
   <div id="app" class="studio-shell"></div>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
   <script type="module">
-    import { DataLoader } from './shared/data-loader.js';
-    import { nav } from './shared/studio-nav.js';
+    const params = new URLSearchParams(location.search);
+    const mode = params.get('mode');
+    const productionRender = params.has('render');
 
-    const app = document.querySelector('#app');
-    app.innerHTML = nav('dashboard') + '<main class="main"><div class="topbar"><div><div class="eyebrow">YT MISTERY STUDIO</div><h1>Production Overview</h1></div><div class="top-actions"><a class="btn" href="modules/episodes/index.html">Episodes</a><a class="btn primary" href="modules/export/index.html">Export Center</a></div></div><div id="stats" class="stats"><div class="stat"><small>Memuat data</small><strong>—</strong></div></div><div id="dashboard" class="dashboard-grid"></div></main>';
+    if (mode === 'ep01-preview' || productionRender) {
+      document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="styles/core.css"><link rel="stylesheet" href="styles/ui.css">');
+      document.querySelector('#app').removeAttribute('class');
+      document.querySelector('#app').innerHTML = `
+        <h1>The Hotel That Never Ends</h1>
+        <div class="sub">EPISODE 01 · PREVIEW PRODUKSI</div>
+        <div id="stage"><div id="fade"></div><div id="caption" role="status" aria-live="polite"></div><div id="status">Memuat…</div></div>
+        <div class="row"><h2>Lokasi</h2><div class="btns" id="scenes"></div></div>
+        <div class="row"><h2>Cerita</h2><div class="btns" id="story"></div><div class="btns" id="story-ctl">
+          <button id="story-pause" aria-pressed="false">Jeda cerita</button><button id="story-replay">Ulang</button>
+          <input id="story-seek" type="range" min="0" max="1000" value="0" aria-label="Posisi cerita"><span id="story-time">0:00 / 0:00</span>
+        </div></div>
+        <div class="row"><h2>Kamera</h2><div class="btns" id="shots"></div></div>
+        <div class="row"><h2>Karakter</h2><div class="btns"><span class="btns" id="who"></span><select id="expr" aria-label="Ekspresi"></select></div></div>
+        <div class="row"><h2>Animasi</h2><div class="btns" id="actions"></div></div>
+        <div class="row" id="sense" hidden><h2>Indra keenam</h2><div class="btns">
+          <select id="anomaly" aria-label="Intensitas anomali"><option value="none">Tanpa anomali</option><option value="weak">Lemah</option><option value="medium" selected>Sedang</option><option value="strong">Kuat</option></select>
+          <button data-go="walk">Lina berjalan ke sumber</button><button data-go="run">Lina berlari ke sumber</button><button data-go="leave">Menjauh</button><button data-go="interrupt">Sela (kaget)</button><button data-go="restart">Mulai ulang</button><span id="sense-state"></span>
+        </div></div>
+        <div class="row"><h2>Putar</h2><div class="btns"><select id="speed" aria-label="Kecepatan animasi"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button id="pause" aria-pressed="false">Jeda</button><button id="replay">Ulang</button><button id="reset">Reset</button></div></div>
+        <div class="row"><h2>Pratinjau</h2><div class="btns">
+          <button id="test">Putar semua shot</button><button id="door" hidden>Buka/tutup pintu</button><button id="extend" hidden>Perpanjang lorong</button>
+          <button id="sound" aria-pressed="false">Suara</button><button id="quality">Kualitas: tinggi</button><button id="clean">Layar bersih</button><a class="btn" href="index.html">Kembali ke studio</a>
+        </div></div>`;
+      await import('./src/app/Bootstrap.js');
+    } else {
+      const { DataLoader } = await import('./shared/data-loader.js');
+      const { nav } = await import('./shared/studio-nav.js');
+      const app = document.querySelector('#app');
+      app.innerHTML = nav('dashboard') + '<main class="main"><div class="topbar"><div><div class="eyebrow">YT MISTERY STUDIO</div><h1>Production Overview</h1></div><div class="top-actions"><a class="btn" href="modules/episodes/index.html">Episodes</a><a class="btn primary" href="modules/export/index.html">Export Center</a></div></div><div id="stats" class="stats"><div class="stat"><small>Memuat data</small><strong>—</strong></div></div><div id="dashboard" class="dashboard-grid"></div></main>';
 
-    const loader = new DataLoader('.');
-    try {
-      const [episodes, characters, environments, assets] = await Promise.all([
-        loader.loadRegistry('episode'), loader.loadRegistry('character'),
-        loader.loadRegistry('environment'), loader.loadRegistry('asset')
-      ]);
-      const inProduction = episodes.filter(e => /produksi|blockout/i.test(e.status));
-      const completed = episodes.filter(e => /selesai/i.test(e.status));
-      const ready = episodes.filter(e => e.exportStatus === 'Tersedia');
-      document.querySelector('#stats').innerHTML = [
-        ['Episodes', episodes.length], ['Characters', characters.length],
-        ['Environments', environments.length], ['Assets', assets.length]
-      ].map(([label,value]) => `<div class="stat"><small>${label}</small><strong>${value}</strong></div>`).join('');
+      const loader = new DataLoader('.');
+      try {
+        const [episodes, characters, environments, assets] = await Promise.all([
+          loader.loadRegistry('episode'), loader.loadRegistry('character'),
+          loader.loadRegistry('environment'), loader.loadRegistry('asset')
+        ]);
+        const inProduction = episodes.filter(e => /produksi|blockout/i.test(e.status));
+        const completed = episodes.filter(e => /selesai/i.test(e.status));
+        const ready = episodes.filter(e => e.exportStatus === 'Tersedia');
+        document.querySelector('#stats').innerHTML = [
+          ['Episodes', episodes.length], ['Characters', characters.length],
+          ['Environments', environments.length], ['Assets', assets.length]
+        ].map(([label,value]) => `<div class="stat"><small>${label}</small><strong>${value}</strong></div>`).join('');
 
-      const ep01 = episodes.find(e => e.id === 'ep01');
-      const rows = episodes.map(ep => {
-        const statusClass = ep.exportStatus === 'Tersedia' ? 'ready' : ep.status === 'Dalam produksi' ? 'work' : '';
-        const thumb = ep.thumbnail ? `<img class="episode-thumb" src="${ep.thumbnail}" alt="">` : `<div class="episode-thumb"></div>`;
-        return `<div class="episode-row">${thumb}<div><h3>EP${String(ep.episodeNumber).padStart(2,'0')} — ${ep.title}</h3><p>${ep.status} · ${ep.finalization}</p><span class="status ${statusClass}">${ep.exportStatus}</span></div><div class="row-actions">${ep.openUrl ? `<a class="btn" href="${ep.openUrl}">Open</a>` : ''}${ep.media ? `<a class="btn" href="${ep.media}" target="_blank">Preview</a>` : ''}<a class="btn" href="modules/export/index.html?id=${ep.id}">Export</a></div></div>`;
-      }).join('');
+        const ep01 = episodes.find(e => e.id === 'ep01');
+        const rows = episodes.map(ep => {
+          const statusClass = ep.exportStatus === 'Tersedia' ? 'ready' : ep.status === 'Dalam produksi' ? 'work' : '';
+          const thumb = ep.thumbnail ? `<img class="episode-thumb" src="${ep.thumbnail}" alt="">` : `<div class="episode-thumb"></div>`;
+          return `<div class="episode-row">${thumb}<div><h3>EP${String(ep.episodeNumber).padStart(2,'0')} — ${ep.title}</h3><p>${ep.status} · ${ep.finalization}</p><span class="status ${statusClass}">${ep.exportStatus}</span></div><div class="row-actions">${ep.openUrl ? `<a class="btn" href="${ep.openUrl}">Open</a>` : ''}${ep.media ? `<a class="btn" href="${ep.media}" target="_blank">Preview</a>` : ''}<a class="btn" href="modules/export/index.html?id=${ep.id}">Export</a></div></div>`;
+        }).join('');
 
-      const media = ep01 && ep01.media ? `<video id="film" controls preload="metadata" poster="${ep01.thumbnail}"><source src="${ep01.media}" type="video/mp4"></video>` : `<div class="empty-media">Film belum siap<br><small>Output final tidak ditemukan</small></div>`;
-      document.querySelector('#dashboard').innerHTML = `
-        <section class="panel"><h2>Film Preview</h2><div class="film-stage">${media}</div><div class="film-meta">
-          <div class="meta-item">Episode<strong>${ep01 ? ep01.title : 'Tidak tersedia'}</strong></div>
-          <div class="meta-item">Resolusi<strong>${ep01?.resolution || '—'}</strong></div>
-          <div class="meta-item">Frame rate<strong>${ep01 ? ep01.fps+' fps' : '—'}</strong></div>
-          <div class="meta-item">File<strong>${ep01 ? ep01.exportStatus : 'Belum tersedia'}</strong></div>
-        </div></section>
-        <aside class="panel"><h2>Recent Episodes</h2><div class="episode-list">${rows}</div></aside>
-        <section class="panel"><h2>Production Status</h2><div class="activity">
-          <div class="activity-item"><small>Episode aktif</small><strong>${inProduction.map(e=>e.title).join(', ') || 'Tidak ada'}</strong></div>
-          <div class="activity-item"><small>Episode selesai</small><strong>${completed.map(e=>e.title).join(', ') || 'Tidak ada'}</strong></div>
-          <div class="activity-item"><small>Siap export</small><strong>${ready.map(e=>e.title).join(', ') || 'Tidak ada'}</strong></div>
-        </div></section>
-        <aside class="panel"><h2>Recent Activity</h2><div class="activity">
-          <div class="activity-item"><small>31 Des 2026</small><strong>EP02 Stage 03 locomotion V1</strong></div>
-          <div class="activity-item"><small>31 Des 2026</small><strong>EP02 family poses selesai</strong></div>
-          <div class="activity-item"><small>EP01</small><strong>Final video QC lulus</strong></div>
-        </div></aside>`;
-    } catch (error) {
-      document.querySelector('#stats').innerHTML = `<div class="stat"><small>Registry</small><strong>Error</strong></div>`;
-      document.querySelector('#dashboard').innerHTML = `<section class="panel"><h2>Data tidak dapat dimuat</h2><p>${error.message}</p></section>`;
+        const media = ep01 && ep01.media ? `<video id="film" controls preload="metadata" poster="${ep01.thumbnail}"><source src="${ep01.media}" type="video/mp4"></video>` : `<div class="empty-media">Film belum siap<br><small>Output final tidak ditemukan</small></div>`;
+        document.querySelector('#dashboard').innerHTML = `
+          <section class="panel"><h2>Film Preview</h2><div class="film-stage">${media}</div><div class="film-meta">
+            <div class="meta-item">Episode<strong>${ep01 ? ep01.title : 'Tidak tersedia'}</strong></div>
+            <div class="meta-item">Resolusi<strong>${ep01?.resolution || '—'}</strong></div>
+            <div class="meta-item">Frame rate<strong>${ep01 ? ep01.fps+' fps' : '—'}</strong></div>
+            <div class="meta-item">File<strong>${ep01 ? ep01.exportStatus : 'Belum tersedia'}</strong></div>
+          </div></section>
+          <aside class="panel"><h2>Recent Episodes</h2><div class="episode-list">${rows}</div></aside>
+          <section class="panel"><h2>Production Status</h2><div class="activity">
+            <div class="activity-item"><small>Episode aktif</small><strong>${inProduction.map(e=>e.title).join(', ') || 'Tidak ada'}</strong></div>
+            <div class="activity-item"><small>Episode selesai</small><strong>${completed.map(e=>e.title).join(', ') || 'Tidak ada'}</strong></div>
+            <div class="activity-item"><small>Siap export</small><strong>${ready.map(e=>e.title).join(', ') || 'Tidak ada'}</strong></div>
+          </div></section>
+          <aside class="panel"><h2>Recent Activity</h2><div class="activity">
+            <div class="activity-item"><small>31 Des 2026</small><strong>EP02 Stage 03 locomotion V1</strong></div>
+            <div class="activity-item"><small>31 Des 2026</small><strong>EP02 family poses selesai</strong></div>
+            <div class="activity-item"><small>EP01</small><strong>Final video QC lulus</strong></div>
+          </div></aside>`;
+      } catch (error) {
+        document.querySelector('#stats').innerHTML = `<div class="stat"><small>Registry</small><strong>Error</strong></div>`;
+        document.querySelector('#dashboard').innerHTML = `<section class="panel"><h2>Data tidak dapat dimuat</h2><p>${error.message}</p></section>`;
+      }
     }
   </script>
 </body>
