@@ -156,3 +156,15 @@ export function roadPath(id, eye = 0) {
     });
   });
 }
+
+// ---------- kamera detail: samping/belakang rumah dan interior warung ----------
+/** Posisi dunia dari koordinat lokal bangunan (depan = +z lokal), y relatif tanah. */
+const around = (b, [lx, ly, lz]) => [b.x + lx * Math.cos(b.ry) + lz * Math.sin(b.ry), baseY(b) + ly, b.z - lx * Math.sin(b.ry) + lz * Math.cos(b.ry)];
+const shotOf = (id, buildingId, from, look, fov = 50) => { const b = BUILDINGS.find((q) => q.id === buildingId); return { id, from: around(b, from), look: around(b, look), fov }; };
+export const DETAIL_SHOTS = [
+  shotOf('rumah-03-depan', 'rumah-03', [2.5, 2.4, 9], [0, 1.9, 0]),
+  shotOf('rumah-03-samping', 'rumah-03', [10, 2.8, 1.5], [0, 1.9, 0]),
+  shotOf('rumah-03-belakang', 'rumah-03', [-3.5, 2.6, -8.5], [0, 1.8, 0]),
+  { id: 'rumah-ari-interior', from: [4.6, 2.5, -0.9], look: [-2, 1.4, -7.5], fov: 62 },
+  shotOf('warung-interior', 'warung', [1.6, 2.1, 4.6], [-0.6, 1.4, -2.5], 58),
+];

@@ -38,6 +38,11 @@ export function materials() {
     foam: m('noise', 0xd5eef5, 0.4, 0.2), metal: m('noise', 0x4a4d52, 0.45, 0.15, { metalness: 0.7 }), black: m('noise', 0x14130f, 1),
     red: m('noise', 0xb02a22, 0.8, 0.12), white: m('noise', 0xe8e5da, 0.8, 0.08), blue: m('noise', 0x31588f, 0.8, 0.15), yellow: m('noise', 0xd9a92c, 0.8, 0.15),
     glass: new THREE.MeshStandardMaterial({ color: 0x9fc3cf, roughness: 0.08, metalness: 0.3, transparent: true, opacity: 0.35 }),
+    // Stage 05C: material per bagian, supaya warna/kekasaran bisa diatur tanpa mengubah geometri
+    gentengRed: m('roof', 0xb04c33, 0.65), gentengBrown: m('roof', 0x85493a, 0.7), gentengDark: m('roof', 0x5c4446, 0.72),
+    kusen: m('plank', 0x6a4226, 0.7), daunJendela: m('plank', 0x3f6b5a, 0.75), engsel: m('noise', 0x2b2d31, 0.4, 0.1, { metalness: 0.8 }),
+    selokan: m('brick', 0x77746b, 0.95), airSelokan: m('noise', 0x2c4f55, 0.15, 0.2, { metalness: 0.25 }),
+    papanJembatan: m('plank', 0x96663a, 0.85, 0.3), balokJembatan: m('plank', 0x4a2e1b, 0.8),
     window: glow(0x4a3216, 0xff9d35), lamp: glow(0x6a5020, 0xffbe60), moon: glow(0x333a44, 0xdce9ff), cloud: m('noise', 0xf2f2f0, 1, 0.05),
   };
 }

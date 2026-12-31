@@ -17,18 +17,43 @@ export function roof(k, w, d, y, mat, { type = 'gable', steps = 6, rise = 0.32, 
     if (type === 'gable') for (const s of [-1, 1]) k.box(gableWall, 0.2, rise, Math.max(0.2, 2 * dz - 0.5), s * (w / 2 - 0.1), h + rise / 2, 0);
     else for (const s of [-1, 1]) k.box(mat, 0.5, rise, Math.max(0.3, 2 * dz), s * (len / 2 - 0.2), h + rise / 2, 0);
   }
+  // Stage 05C: deret genteng di bibir tiap tingkat dan karpus bubungan
+  const genteng = { roofRed: 'gentengRed', roofBrown: 'gentengBrown', roofDark: 'gentengDark' }[mat];
+  if (genteng) {
+    for (let i = 0; i < steps; i++) {
+      const run = D / 2 / steps, len = type === 'hip' ? W - i * (D / steps) * 0.85 : W;
+      for (const s of [-1, 1]) {
+        if (hole && hole(i, s)) continue;
+        for (let x = -len / 2 + 0.2 + (i % 2) * 0.17; x <= len / 2 - 0.15; x += 0.42) k.box(genteng, 0.2, 0.09, run + 0.1, x, y + (i + 1) * rise + 0.06, s * (D / 2 - (i + 0.5) * run + 0.04));
+      }
+    }
+    const ridge = type === 'hip' ? W - steps * (D / steps) * 0.85 : W;
+    for (let x = -ridge / 2 + 0.2; x <= ridge / 2 - 0.1; x += 0.5) k.box(genteng, 0.34, 0.16, 0.44, x, y + steps * rise + 0.24, 0);
+  }
   k.box('woodDark', (type === 'hip' ? W - steps * (D / steps) * 0.85 : W) + 0.3, 0.2, 0.34, 0, y + steps * rise + 0.08, 0);
 }
-function windowAt(k, x, y, z, ruined, rand) {
+/** face = 1 menghadap +z lokal, -1 menghadap -z (jendela belakang). */
+function windowAt(k, x, y, z, ruined, rand, face = 1) {
+  const f = (d) => z + d * face;
   k.box(ruined ? 'black' : 'window', 1, 0.95, 0.08, x, y, z);
-  k.box('woodDark', 0.1, 0.95, 0.1, x, y, z + 0.03); k.box('woodDark', 1, 0.09, 0.1, x, y, z + 0.03);
-  for (const s of [-1, 1]) { k.box('woodDark', 0.13, 1.2, 0.18, x + s * 0.56, y, z + 0.04); k.box('woodDark', 1.25, 0.13, 0.22, x, y + s * 0.54, z + 0.05); }
-  if (ruined) k.box('woodRot', 1.3, 0.14, 0.08, x, y + (rand() - 0.5) * 0.5, z + 0.14);
+  k.box('kusen', 0.08, 0.95, 0.06, x, y, f(0.05)); k.box('kusen', 1, 0.07, 0.06, x, y, f(0.05)); // jari-jari kaca
+  for (const s of [-1, 1]) { k.box('kusen', 0.13, 1.2, 0.18, x + s * 0.56, y, f(0.04)); k.box('kusen', 1.25, 0.13, 0.22, x, y + s * 0.54, f(0.05)); }
+  k.box('kusen', 1.4, 0.08, 0.3, x, y - 0.65, f(0.1)); // ambang bawah
+  if (ruined) { k.box('woodRot', 1.3, 0.14, 0.08, x, y + (rand() - 0.5) * 0.5, f(0.14)); return; }
+  for (const s of [-1, 1]) { // daun jendela terbuka rata dinding, dua engsel per daun
+    const cx = x + s * 0.89;
+    k.box('daunJendela', 0.48, 1.04, 0.07, cx, y, f(0.07));
+    for (let i = -0.36; i <= 0.37; i += 0.18) k.box('kusen', 0.4, 0.04, 0.03, cx, y + i, f(0.115));
+    for (const h of [-0.32, 0.32]) { k.box('engsel', 0.2, 0.05, 0.03, x + s * 0.68, y + h, f(0.145)); k.box('engsel', 0.06, 0.14, 0.06, x + s * 0.64, y + h, f(0.14)); }
+  }
 }
 function doorAt(k, x, z, mat = 'woodDark') {
-  k.box(mat, 1.15, 2.2, 0.1, x, 1.45, z); k.box('yellow', 0.09, 0.09, 0.09, x + 0.35, 1.4, z + 0.09);
-  for (const s of [-1, 1]) k.box('woodDark', 0.16, 2.35, 0.2, x + s * 0.65, 1.52, z + 0.02);
-  k.box('woodDark', 1.5, 0.18, 0.22, x, 2.65, z + 0.02);
+  k.box(mat, 1.15, 2.2, 0.1, x, 1.45, z);
+  for (const i of [-0.28, 0.28]) k.box('kusen', 0.05, 2.1, 0.03, x + i, 1.45, z + 0.065); // alur papan
+  k.box('engsel', 0.07, 0.16, 0.05, x + 0.35, 1.4, z + 0.085); k.box('engsel', 0.18, 0.05, 0.05, x + 0.29, 1.43, z + 0.12); // gagang
+  for (const h of [0.65, 1.45, 2.25]) { k.box('engsel', 0.34, 0.07, 0.03, x - 0.4, h, z + 0.085); k.box('engsel', 0.08, 0.18, 0.08, x - 0.57, h, z + 0.09); }
+  for (const s of [-1, 1]) k.box('kusen', 0.16, 2.35, 0.2, x + s * 0.65, 1.52, z + 0.02);
+  k.box('kusen', 1.5, 0.18, 0.22, x, 2.65, z + 0.02);
   k.box('stone', 1.6, 0.18, 0.5, x, 0.09, z + 1.75);
 }
 /** Dinding berongga bergaya rumah kayu di atas pondasi batu. */
@@ -53,7 +78,12 @@ function house(k, o, ruined, rand) {
   terrace(kb, w, inner, h);
   doorAt(kb, tone === 1 ? w * 0.18 : 0, inner / 2 + 0.03);
   for (const x of tone === 1 ? [-w * 0.27] : [-w * 0.31, w * 0.31]) windowAt(kb, x, 1.9, inner / 2 + 0.04, ruined, rand);
-  windowAt(kb, -w * 0.22, 1.9, -inner / 2 - 0.04, ruined, rand);
+  windowAt(kb, -w * 0.22, 1.9, -inner / 2 - 0.04, ruined, rand, -1);
+  // jendela samping: bingkai diputar 90 derajat menghadap keluar dinding
+  for (const s of [-1, 1]) {
+    const side = { box: (m, sx, sy, sz, x, y, z, t) => kb.box(m, sz, sy, sx, s * (w / 2 + 0.04 + z), y, -s * x, t) };
+    windowAt(side, 0, 1.9, 0, ruined, rand);
+  }
   roof(kb, w, inner + 1.3, 0.35 + h + 0.05, ruined ? 'roofRot' : ROOF[tone], { type: o.roof, hole: ruined ? (i, s) => i > 1 && i < 4 && s > 0 : null });
 }
 
@@ -112,6 +142,7 @@ function balai(k, o, ruined, rand) {
   k.box(ruined ? 'plasterOld' : 'plaster', w, 3, 0.25, 0, 2.1, -d / 2);
   for (const x of [-w / 2 + 0.2, -w / 4, w / 4, w / 2 - 0.2]) for (const z of [-d / 2 + 0.2, d / 2 - 0.2]) k.box('wood', 0.3, 3.2, 0.3, x, 2.2, z);
   for (const x of [-3, 3]) windowAt(k, x, 2.2, -d / 2 + 0.17, ruined, rand);
+  for (const x of [-3, 3]) windowAt(k, x, 2.2, -d / 2 - 0.17, ruined, rand, -1);
   for (const s of [-1, 1]) k.box('wood', w / 2 - 2.2, 0.5, 0.12, s * (w / 4 + 1), 0.95, d / 2 - 0.15);
   roof(k, w, d, 3.85, ruined ? 'roofRot' : 'roofRed', { type: 'hip', steps: 8, rise: 0.34 });
   k.sign(['BALAI DESA'], 3, 0.6, 0, 3.45, d / 2 + 0.05);

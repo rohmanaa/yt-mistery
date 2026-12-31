@@ -14,6 +14,7 @@ const DEFAULT = [
   'desaSiang:atas', 'desaSiang:isometrik', 'desaSiang:jalan', 'desaSiang:warung-bu-sari', 'desaSiang:rumah-ari', 'desaSiang:permukiman',
   'desaSoreTerang:pos-ronda', 'desaSiang:sawah-kebun', 'desaSiang:hutan-desa', 'desaSiang:sungai-air-terjun', 'desaSoreTerang:rumah-terbengkalai',
   'desaSiang:gerbang-desa', 'desaSiang:pusat-desa', 'desaSiang:jalan desa', 'desaSore:warung-bu-sari', 'desaSore:jalan', 'desaMalam:isometrik', 'desaMalam:rumah-ari', 'desaMalam:warung-bu-sari', 'desaMisteri:punden',
+  'desaSiang:rumah-03-depan', 'desaSiang:rumah-03-samping', 'desaSiang:rumah-03-belakang', 'desaSiang:rumah-ari-interior', 'desaSiang:warung-interior', 'desaSiang:jembatan-kayu', 'desaRusak:jalan',
 ];
 const wanted = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

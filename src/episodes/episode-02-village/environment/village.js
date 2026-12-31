@@ -59,9 +59,39 @@ function river(b, rand) {
 
 function bridge(b) {
   const k = kit(b, (BRIDGE.x0 + BRIDGE.x1) / 2, BASE, BRIDGE.z), len = BRIDGE.x1 - BRIDGE.x0;
-  for (let i = 0; i < len * 2; i++) k.box(i % 3 ? 'wood' : 'woodPale', 0.48, 0.16, 3, -len / 2 + 0.25 + i * 0.5, -0.07, 0);
-  for (const z of [-1.4, 1.4]) { k.box('woodDark', len, 0.25, 0.25, 0, -0.3, z); k.box('wood', len, 0.14, 0.14, 0, 1.0, z); for (let x = -len / 2; x <= len / 2; x += 2) k.box('woodDark', 0.2, 1.1, 0.2, x, 0.55, z); }
-  for (const x of [-3, 3]) for (const z of [-1.2, 1.2]) k.box('woodDark', 0.35, 3, 0.35, x, -1.6, z);
+  for (let i = 0; i < len * 2; i++) {
+    const x = -len / 2 + 0.25 + i * 0.5;
+    k.box(i % 3 ? 'papanJembatan' : 'woodPale', 0.46, 0.16, 3, x, -0.07, 0);
+    for (const z of [-1.15, 1.15]) k.box('engsel', 0.07, 0.03, 0.07, x, 0.02, z); // paku
+  }
+  for (const z of [-1.4, 1.4]) {
+    k.box('balokJembatan', len, 0.25, 0.25, 0, -0.3, z);
+    for (const y of [0.55, 1.0]) k.box('wood', len, 0.12, 0.12, 0, y, z);
+    for (let x = -len / 2; x <= len / 2; x += 2) { k.box('balokJembatan', 0.2, 1.15, 0.2, x, 0.57, z); k.box('woodPale', 0.28, 0.1, 0.28, x, 1.19, z); }
+  }
+  for (const x of [-3, 3]) {
+    for (const z of [-1.2, 1.2]) k.box('balokJembatan', 0.35, 3, 0.35, x, -1.6, z);
+    k.box('balokJembatan', 0.3, 0.25, 3, x, -0.5, 0);
+    for (const s of [-1, 1]) beam(b, 'balokJembatan', k.world(x + s * 1.8, -0.35, 1.2), k.world(x, -1.9, 1.2), 0.18);
+    for (const s of [-1, 1]) beam(b, 'balokJembatan', k.world(x + s * 1.8, -0.35, -1.2), k.world(x, -1.9, -1.2), 0.18);
+  }
+  // kepala jembatan dari batu, di luar lebar jalur lintas
+  for (const x of [-len / 2, len / 2]) for (const z of [-1.9, 1.9]) { k.box('selokan', 1, 1.5, 0.7, x, -0.35, z); k.box('rock', 1.15, 0.18, 0.85, x, 0.46, z); }
+}
+
+/** Selokan batu terbuka di tepi jalan; gang yang memotong diberi papan penutup. */
+function drainage(b) {
+  const run = (x, z0, z1) => {
+    for (let z = z0; z < z1; z += 1) {
+      const cz = z + 0.5, y = groundY(x, cz), side = x + Math.sign(x) * 0.3;
+      if (inBuilding(x, cz, 0.2)) continue;
+      if (roadAt(side, cz) || inPlaza(side, cz)) { for (let i = -0.3; i <= 0.3; i += 0.3) kit(b, x, y, cz).box('papanJembatan', 0.5, 0.06, 0.27, 0, 0.04, i); continue; }
+      const k = kit(b, x, y, cz);
+      k.box('airSelokan', 0.24, 0.03, 1.02, 0, 0.015, 0);
+      for (const s of [-1, 1]) k.box('selokan', 0.1, 0.14, 1.02, s * 0.17, 0.07, 0);
+    }
+  };
+  for (const s of [-1, 1]) { run(s * 2.2, 31, 50); run(s * 1.72, 6, 13); }
 }
 
 function fields(b, rand) {
@@ -126,6 +156,9 @@ function square(b, ruined, rand) {
   k.box('soil', 5.4, 0.3, 5.4, 0, 0.15, 0);
   for (let i = 0; i < 50; i++) { const x = (rand() - 0.5) * 5, z = (rand() - 0.5) * 5; if (Math.hypot(x, z) > 1.5) FLORA.bunga(kit(b, x, y + 0.3, 22 + z), rand); }
   for (const [x, z, ry] of [[-5.4, 22, Math.PI / 2], [5.4, 22, -Math.PI / 2], [-3, 27.6, Math.PI], [3.5, 16.2, 0]]) PROPS.bangku(kit(b, x, groundY(x, z), z, ry));
+  // variasi pohon pusat desa: mangga, kelapa, kamboja
+  for (const [fn, x, z, size] of [['mangga', -7.4, 17, 0.9], ['mangga', 7.6, 19, 0.8], ['kelapa', -8, 26.5, 1], ['kelapa', 8.2, 14.6, 0.9]]) FLORA[fn](kit(b, x, groundY(x, z), z), size, rand);
+  FLORA.kamboja(kit(b, -7.6, groundY(-7.6, 14.4), 14.4), 0.8);
   PROPS.gerobak(kit(b, 7, y, 28, -0.6));
   PROPS.papanNama(kit(b, -6.5, y, 29.5, 0.4), ['DUSUN TENGAH'], 2.2);
 }
@@ -180,19 +213,23 @@ function forest(b, ruined, rand) {
   const clear = (x, z, r) => !open(x, z) && !inBuilding(x, z, r) && !PADDIES.some((p) => inRect(x, z, p, r)) && !GARDENS.some((p) => inRect(x, z, p, r))
     && ![[r, 0], [-r, 0], [0, r], [0, -r]].some(([i, j]) => roadAt(x + i, z + j)) && !inRect(x, z, [-11, -20, 12, 33]) && !LAMPS.concat(POLES, POLES_WEST).some(([i, j]) => Math.hypot(x - i, z - j) < r + 0.5)
     && L.LOCATIONS.every((l) => [0, 0.15, 0.3, 0.45, 0.6, 0.75].every((t) => // garis pandang kamera pratinjau dibiarkan terbuka
-      Math.hypot(x - l.from[0] - (l.look[0] - l.from[0]) * t, z - l.from[2] - (l.look[2] - l.from[2]) * t) > r + (t ? 0.6 : 2)));
+      Math.hypot(x - l.from[0] - (l.look[0] - l.from[0]) * t, z - l.from[2] - (l.look[2] - l.from[2]) * t) > r + (t ? 0.6 : 2)))
+    && L.DETAIL_SHOTS.every(({ from, look }) => [0, 0.25, 0.5, 0.7].every((t) => Math.hypot(x - from[0] - (look[0] - from[0]) * t, z - from[2] - (look[2] - from[2]) * t) > r + 0.6));
   const village = (x, z) => x > -38 && x < 34 && z > -22 && z < 58;
   // hutan rapat di batas desa; pohon tersebar di antara rumah
   for (let gz = BOUNDS.z0 + 2; gz < BOUNDS.z1 - 1; gz += 4.2) for (let gx = BOUNDS.x0 + 2; gx < BOUNDS.x1 - 1; gx += 4.2) {
     const x = gx + (rand() - 0.5) * 3, z = gz + (rand() - 0.5) * 3, inside = village(x, z);
-    if (rand() < (inside ? 0.72 : 0.08) || !clear(x, z, 2.2)) continue;
-    FLORA.pohon(kit(b, x, groundY(x, z), z), inside ? 0.8 : 0.9 + rand() * 0.6, rand);
+    if (rand() < (inside ? 0.72 : 0.08) || !clear(x, z, inside ? 2.2 : 3.2)) continue;
+    // di permukiman: pohon biasa, mangga, kelapa; di hutan: pohon biasa, ramping, dan sesekali besar
+    const pick = rand(), fn = inside ? (pick < 0.4 ? 'pohon' : pick < 0.72 ? 'mangga' : 'kelapa') : (pick < 0.45 ? 'pohon' : pick < 0.92 ? 'pohonTinggi' : 'pohonBesar');
+    FLORA[fn](kit(b, x, groundY(x, z), z, rand() * 6), inside ? 0.8 : fn === 'pohonBesar' ? 0.6 : 0.9 + rand() * 0.6, rand);
   }
   for (const [x, z] of [[-37, 16], [-20, 47], [34, 16], [33, -6], [-9, -24], [35, -26], [-35, 45]]) if (!open(x, z)) FLORA.bambu(kit(b, x, groundY(x, z), z), rand);
   for (const [x, z] of [[-12, 4], [13, 28], [-23, 45], [25, 14], [-10, -3], [36, -4]]) if (!open(x, z)) FLORA.kamboja(kit(b, x, groundY(x, z), z), 0.9);
   const count = (n, fn, area = BOUNDS) => { for (let i = 0; i < n; i++) { const x = area.x0 + rand() * (area.x1 - area.x0), z = area.z0 + rand() * (area.z1 - area.z0); if (!open(x, z) && !PADDIES.some((p) => inRect(x, z, p, 0.3))) fn(kit(b, x, groundY(x, z), z, rand() * 6)); } };
   count(ruined ? 4200 : 2600, (k) => FLORA.rumput(k, rand));
   count(750, (k) => FLORA.semak(k, rand));
+  count(45, (k) => FLORA.tunggul(k, rand), { x0: -52, x1: 34, z0: -56, z1: -30 });
   count(260, (k) => FLORA.bunga(k, rand));
   count(170, (k) => FLORA.batu(k, rand));
   count(55, (k) => FLORA.pisang(k, 0.75), { x0: -52, x1: 34, z0: -46, z1: -20 });
@@ -211,12 +248,30 @@ function skyline(b, rand) {
   }
 }
 
+/** Stage 05C untuk rumah Ari (cangkangnya dari house.js): daun jendela, engsel pintu, genteng. */
+function familyFinish(b, house) {
+  const k = kit(b, 0, 0, 0), { w, d, h, door } = L.HOUSE;
+  for (const fx of L.HOUSE.frontWindows) for (const s of [-1, 1]) {
+    k.box('daunJendela', 0.7, 1.62, 0.07, fx + s * 1.45, 2, 0.21);
+    for (let y = -0.6; y <= 0.61; y += 0.2) k.box('kusen', 0.6, 0.05, 0.03, fx + s * 1.45, 2 + y, 0.255);
+    for (const y of [-0.5, 0.5]) k.box('engsel', 0.3, 0.07, 0.04, fx + s * 1.14, 2 + y, 0.29);
+  }
+  const hinges = new Builder(); // menempel di daun pintu agar ikut berputar
+  for (const y of [-0.9, 0, 0.9]) hinges.box(materials().engsel, 0.42, 0.08, 0.03, 0.24, y, 0.07);
+  hinges.box(materials().engsel, 0.09, 0.2, 0.09, door.w - 0.2, 0, 0.09);
+  house.doors.front.add(hinges.build());
+  const tiles = new Builder(); // menempel di atap agar ikut tersembunyi
+  for (let i = 0; i < 6; i++) for (const s of [-1, 1]) for (let z = -d - 0.55; z <= 0.6; z += 0.42) tiles.box(materials().gentengBrown, 0.6, 0.09, 0.22, s * (w / 2 + 0.8 - i * 1.15 - 0.3), h + 0.54 + i * 0.5, z);
+  house.roof.add(tiles.build());
+}
+
 export function createVillage(state = 'normal', { car: withCar = true } = {}) {
   const ruined = state === 'ruined', b = new Builder(), rand = rng(2002);
-  terrain(b); river(b, rng(5)); bridge(b);
+  terrain(b); river(b, rng(5)); bridge(b); drainage(b);
   const M = materials();
   const house = buildHouseShell(b, state, ruined ? { wall: M.plasterOld, tile: M.roofRot } : { wall: M.wood, post: M.woodDark, tile: M.roofBrown });
   if (!ruined) for (const x of L.HOUSE.frontWindows) b.box(M.window, 1.8, 1.6, 0.04, x, 2.0, -0.12);
+  if (!ruined) familyFinish(b, house);
   for (const o of BUILDINGS) buildBuilding(b, o, L.baseY(o), ruined);
   if (!ruined) furnishHouse(b); // interior rumah Ari
   addDetails(b, BUILDINGS, L.baseY, ruined, rng(505)); // Stage 05B

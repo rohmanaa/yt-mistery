@@ -2,7 +2,7 @@
 import { Builder } from '../../../core/AssetManager.js';
 import { createVoxelLamp } from '../../../components/environment/builders.js';
 import { createVillage } from '../environment/village.js';
-import { LOCATIONS, walkY } from '../environment/layout.js';
+import { LOCATIONS, DETAIL_SHOTS, walkY } from '../environment/layout.js';
 import { buildHouseShell, furnishHouse, addCurtain } from '../environment/house.js';
 
 const grade = { tint: [1, 1, 1], saturation: 1, contrast: 1.04 };
@@ -25,6 +25,8 @@ const villageShots = {
   jalan: { from: [1.2, 1.4, 46], look: [0, 1.0, 18], fov: 52 },
   'jalan desa': { from: [-11.6, 0.9, 27.4], look: [-24, -0.2, 27], fov: 58 },
   belakang: { from: [6.5, 2.4, -14.5], look: [1.6, 1.8, -10], fov: 52 },
+  // Stage 05C: pratinjau samping dan belakang rumah, serta interior warung
+  ...Object.fromEntries(DETAIL_SHOTS.map((s) => [s.id, { from: s.from, look: s.look, fov: s.fov }])),
   ...Object.fromEntries(LOCATIONS.map((l) => {
     const y = walkY(l.x, l.z);
     return [l.id, { from: [l.from[0], y + l.from[1], l.from[2]], look: [l.look[0], y + l.look[1], l.look[2]], fov: l.fov }];
