@@ -4,7 +4,8 @@ import { Builder, rng } from '../../../core/AssetManager.js';
 import { kit, beam, pagar, PROPS, FLORA } from './assets.js';
 import { buildBuilding } from './buildings.js';
 import { materials, setLamps } from './materials.js';
-import { buildHouseShell } from './house.js';
+import { buildHouseShell, furnishHouse } from './house.js';
+import { addDetails } from './details.js';
 import * as L from './layout.js';
 
 const { groundY, roadAt, riverX, BUILDINGS, BOUNDS, PLAZA, PADDIES, GARDENS, GATE_Z, MAIN_ROAD_Z, CAR, FALL_Z, BRIDGE, BASE } = L;
@@ -217,6 +218,8 @@ export function createVillage(state = 'normal', { car: withCar = true } = {}) {
   const house = buildHouseShell(b, state, ruined ? { wall: M.plasterOld, tile: M.roofRot } : { wall: M.wood, post: M.woodDark, tile: M.roofBrown });
   if (!ruined) for (const x of L.HOUSE.frontWindows) b.box(M.window, 1.8, 1.6, 0.04, x, 2.0, -0.12);
   for (const o of BUILDINGS) buildBuilding(b, o, L.baseY(o), ruined);
+  if (!ruined) furnishHouse(b); // interior rumah Ari
+  addDetails(b, BUILDINGS, L.baseY, ruined, rng(505)); // Stage 05B
   familyYard(b, ruined, rng(31)); yards(b, ruined, rng(41));
   square(b, ruined, rng(51)); fields(b, rng(61)); gateAndRoads(b, ruined, rng(71), withCar);
   utilities(b, ruined); extras(b, rng(81)); forest(b, ruined, rand); skyline(b, rng(91));
