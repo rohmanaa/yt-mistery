@@ -12,6 +12,7 @@ import { familyLayer, familyContacts } from './family.js';
 import { emotionLayer } from './emotions.js';
 import { runMood } from './runMood.js';
 import { runArm } from './runArm.js';
+import { Personality } from './personality.js';
 import { bodyLanguage } from './bodyLanguage.js';
 import { senseRun } from './senseRun.js';
 import { facialLayer } from './facialLayer.js';
@@ -70,6 +71,8 @@ export class AnimationController {
     this.action = mode;
     return this.play(MODES[mode]?.speed > 1.8 ? 'Running' : 'Walking', {}, { force: true });
   }
+  /** EP02 Stage 04: kepribadian dan akting; seed sama = hasil sama. */
+  usePersonality(seed = 1) { this.personality = new Personality(this, seed); return this; }
   jump() { this.loco.jump?.(); return this; }
 
   get heading() { return this.loco.heading; }
@@ -81,6 +84,7 @@ export class AnimationController {
     this.commands++;
     this.senseFlags = null; this.moodState = null; this.bodyState = null; this.senseRun = null;
     this.cancel();
+    this.personality?.reset();
     this.drop();
     releaseBook(this);
     clearProps(this);
@@ -281,6 +285,7 @@ export class AnimationController {
     if (this.pressing) pressLayer(this, pose, dt);
     senseRun(this, pose, dt);
     bodyLanguage(this, pose, dt);
+    this.personality?.layer(pose, dt);
     this.eyes?.update(dt);
     this.tremble.apply(pose, dt, k * amp);
     runArm(pose, this.style.runArm, loco.run);

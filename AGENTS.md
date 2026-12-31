@@ -25,3 +25,5 @@ Baca sebelum mengerjakan prompt apa pun.
 - 31-12: Stage 03 (locomotion natural EP02) DIKERJAKAN sesi chat ini: naturalGait.js, navigation.js, locomotion.html. Sesi lain jangan ambil bagian ini.
 - 31-12: Stage 03 lokomosi natural selesai V1 (docs/EP02_STAGE03_LOCOMOTION.md, locomotion.html). Belum: FPS perangkat nyata, pasang di adegan, hindari antarkarakter.
  - 31-12: YT MISTERY STUDIO v1 dashboard/registry/modules ditambahkan; EP01 dipertahankan sebagai mode produksi di index.html, EP02 tidak diubah.
+ - 31-12: YT MISTERY STUDIO v1 dashboard/registry/modules ditambahkan; EP01 dipertahankan di legacy.html, EP02 tidak diubah.
+- 31-12: Stage 04 akting per karakter V1: src/characters/shared/personality.js, acting.html, docs/EP02_STAGE04_ACTING.md. Belum dipasang di adegan.
