@@ -17,7 +17,9 @@ export function applyLook(engine, look) {
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
-    Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, far: 150 });
+    const e = look.shadowExtent ?? 45;
+    Object.assign(sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e, far: e > 45 ? 220 : 150 });
+    if (e > 45) sun.position.multiplyScalar(1.6);
     lights.add(sun);
   }
   return lights;

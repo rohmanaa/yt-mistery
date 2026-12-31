@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 const { SCENES } = await import('../../src/episodes/episode-02-village/scenes/index.js');
 const { Scene } = await import('../../src/core/Scene.js');
-const { HOUSE, NEIGHBOURS, WATCH_SPOTS } = await import('../../src/episodes/episode-02-village/environment/layout.js');
+const { HOUSE, BUILDINGS, aabb, WATCH_SPOTS } = await import('../../src/episodes/episode-02-village/environment/layout.js');
 
 const engine = { quality: 'high', applyLook: () => ({ traverse() {} }), scene: { add() {}, remove() {} } };
 
@@ -29,7 +29,7 @@ test('EP02: desa rusak dan normal memakai posisi pintu dan jendela yang sama', (
 test('EP02: warga pengintai tidak berdiri di dalam bangunan', () => {
   for (const [x, z] of WATCH_SPOTS) {
     assert.ok(z > 2.4, `${x},${z} di teras/rumah`);
-    for (const [nx, nz, w, d] of NEIGHBOURS) assert.ok(Math.abs(x - nx) > d / 2 || Math.abs(z - nz) > w / 2, `${x},${z}`);
+    for (const a of BUILDINGS.map(aabb)) assert.ok(x < a.x0 || x > a.x1 || z < a.z0 || z > a.z1, `${x},${z}`);
   }
   assert.ok(Math.abs(HOUSE.backWindow.x) + HOUSE.backWindow.w / 2 < HOUSE.w / 2);
 });

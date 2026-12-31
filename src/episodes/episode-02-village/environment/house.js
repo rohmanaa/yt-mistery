@@ -29,10 +29,11 @@ function leaf(w, h, material, hingeX, y, z, side) {
  * Cangkang rumah. state 'normal' | 'ruined'.
  * Mengembalikan { roof, doors: { front, hidden }, shutters } — semua sudah masuk ke b.group.
  */
-export function buildHouseShell(b, state = 'normal') {
-  const ruined = state === 'ruined', wall = ruined ? 'stoneDark' : 'wood', post = 'woodDark';
+export function buildHouseShell(b, state = 'normal', skin = {}) {
+  const ruined = state === 'ruined', wall = skin.wall ?? (ruined ? 'stoneDark' : 'wood'), post = skin.post ?? 'woodDark';
   const { w, d, h, door, backWindow: bw, hiddenDoor: hd } = H, x = w / 2;
   b.box('floorWood', w, H.floor, d, 0, H.floor / 2 - 0.3, -d / 2); // permukaan lantai tepat di y = 0
+  b.box('stoneDark', w + 0.4, 0.9, d + 0.4, 0, -0.76, -d / 2); // pondasi
   wallX(b, wall, 0, -x, x, h, [{ x: door.x, w: door.w, y0: 0, y1: door.h }, ...H.frontWindows.map((fx) => ({ x: fx, w: 1.8, y0: 1.2, y1: 2.8 }))]);
   wallX(b, wall, -d, -x, x, h, [{ x: bw.x, w: bw.w, y0: bw.y - bw.h / 2, y1: bw.y + bw.h / 2 }]);
   b.box(wall, 0.3, h, d, x, h / 2, -d / 2);
@@ -65,7 +66,7 @@ export function buildHouseShell(b, state = 'normal') {
   for (const px of [-3.8, -1.4, 1.4, 3.8]) b.box(post, 0.25, 3.1, 0.25, px, 1.55, 2.25);
 
   // atap pelana bertingkat; dipisah agar bisa disembunyikan untuk bidikan interior
-  const roofB = new Builder(), tile = ruined ? 'black' : 'woodDark';
+  const roofB = new Builder(), tile = skin.tile ?? (ruined ? 'black' : 'woodDark');
   for (let i = 0; i < 6; i++) {
     const half = x + 0.8 - i * 1.15, y = h + 0.25 + i * 0.5;
     for (const s of [-1, 1]) {

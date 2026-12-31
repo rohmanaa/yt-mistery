@@ -30,7 +30,8 @@ function load(id, name) {
   buttons($('#scenes'), Object.entries(SCENES).map(([k, v]) => [k, v.label]), load, id);
   shot(name && scene.world.shots[name] ? name : Object.keys(scene.world.shots)[0]);
 }
-load('desaSore');
+const query = new URLSearchParams(location.search);
+load(SCENES[query.get('scene')] ? query.get('scene') : 'desaSore', query.get('loc'));
 window.ep02 = { load, shot, engine, render: () => engine.render() };
 let last = performance.now();
 requestAnimationFrame(function tick(now) {

@@ -1,6 +1,6 @@
 [
   {"id":"rivermist-hotel","name":"Rivermist Hotel","episodes":["ep01"],"source":"src/episodes/episode-01-hotel","status":"Final scene system","preview":"index.html?mode=ep01-preview","thumbnail":"","props":["senter","ransel","buku","kunci","pintu"]},
-  {"id":"rivermist-village","name":"Desa Episode 2","episodes":["ep02"],"source":"src/episodes/episode-02-village/environment","status":"Blockout","preview":"ep02.html","thumbnail":"","props":["lampu","rumah","jalan"]},
+  {"id":"rivermist-village","name":"Desa Sukamukti","episodes":["ep02"],"source":"src/episodes/episode-02-village/environment","status":"Lingkungan detail V1","preview":"ep02.html","thumbnail":"","props":["warung","rumah","pos ronda","sumur","sawah","lampu","pagar","tiang listrik"]},
   {"id":"heritage-house","name":"Rumah Warisan","episodes":["ep02"],"source":"src/episodes/episode-02-village/environment/house.js","status":"Blockout","preview":"ep02.html","thumbnail":"","props":["meja","kursi","tirai"]},
   {"id":"train-station","name":"Train Station","episodes":["ep03"],"source":"","status":"Belum diproduksi","preview":"","thumbnail":"","props":[]}
 ]
