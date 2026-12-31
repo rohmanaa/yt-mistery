@@ -1,0 +1,70 @@
+{
+  "start": {
+    "id": "ari.pintu-depan",
+    "value": 0,
+    "target": 0,
+    "blocks": true,
+    "moving": false,
+    "angle": 0
+  },
+  "points": {
+    "exterior": [
+      0.612,
+      0,
+      0.74
+    ],
+    "interior": [
+      0.612,
+      0,
+      -0.45999999999999996
+    ]
+  },
+  "reach": {
+    "dariLuar": "ok",
+    "menghadapSalah": "arah",
+    "jarakKeGagang": "1.42"
+  },
+  "afterOpen": {
+    "id": "ari.pintu-depan",
+    "value": 1,
+    "target": 1,
+    "blocks": false,
+    "moving": false,
+    "angle": -1.45
+  },
+  "afterClose": {
+    "id": "ari.pintu-depan",
+    "value": 0,
+    "target": 0,
+    "blocks": true,
+    "moving": false,
+    "angle": 0
+  },
+  "events": [
+    {
+      "id": "ari.pintu-depan",
+      "type": "mulai-buka",
+      "value": 0,
+      "target": 1
+    },
+    {
+      "id": "ari.pintu-depan",
+      "type": "terbuka",
+      "value": 1,
+      "target": 1
+    },
+    {
+      "id": "ari.pintu-depan",
+      "type": "mulai-tutup",
+      "value": 1,
+      "target": 0
+    },
+    {
+      "id": "ari.pintu-depan",
+      "type": "tertutup",
+      "value": 0,
+      "target": 0
+    }
+  ],
+  "errors": []
+}

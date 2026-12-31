@@ -1,0 +1,26 @@
+// Pemeriksaan interaksi pintu depan di interaction.html sungguhan: node qc/ep02-stage05e/probe.mjs
+import fs from 'node:fs'; import path from 'node:path';
+import { open, ROOT } from '../ep02-acting/serve.mjs';
+const OUT = path.join(ROOT, 'qc/ep02-stage05e'); fs.mkdirSync(OUT, { recursive: true });
+const { p, errors, close } = await open('manual', 'interaction.html');
+const snap = async (file) => { const d = await p.evaluate(() => api.snap()); fs.writeFileSync(path.join(OUT, file), Buffer.from(d.split(',')[1], 'base64')); };
+const report = {};
+report.start = await p.evaluate(() => api.state());
+report.points = await p.evaluate(() => api.points());
+report.reach = await p.evaluate(() => api.reach());
+await p.evaluate(() => { api.shot('pintu-luar'); api.act('close'); api.advance(3); });
+await snap('01-pintu-tertutup.png');
+await p.evaluate(() => { api.act('open'); api.advance(3); });
+report.afterOpen = await p.evaluate(() => api.state());
+await snap('02-pintu-terbuka.png');
+await p.evaluate(() => api.shot('pintu-dalam'));
+await p.waitForTimeout(300);
+await snap('03-pintu-dari-dalam.png');
+await p.evaluate(() => { api.shot('pintu-luar'); api.act('close'); });
+await p.evaluate(() => { api.act('close'); api.advance(3); });
+report.afterClose = await p.evaluate(() => api.state());
+report.events = await p.evaluate(() => api.events());
+report.errors = errors;
+fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 2));
+console.log(JSON.stringify({ afterOpen: report.afterOpen, afterClose: report.afterClose, events: report.events.map(e => e.type), reach: report.reach, errors: report.errors.length }, null, 1));
+await close();
