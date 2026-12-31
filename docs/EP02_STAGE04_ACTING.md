@@ -11,4 +11,6 @@ Showcase: `acting.html`. Preview: `qc/ep02-acting/`.
 | Ayah | 0,45 | 0,8 | 0,6 | menghadang | stabil |
 | Ibu | 0,28 | 0,4 | 0,85 | merengkuh | memeriksa anak |
 
-Belum: dipasang di adegan EP02; gerak torso/pandang halus saat diam masih sederhana; tawa tanpa suara/mulut berdenyut; pose berpikir belum tepat menyentuh dagu; properti (senter, buku Lina) membatasi gestur; FPS perangkat nyata belum diukur.
+Perbaikan V1.1: mulut berdenyut saat tertawa, senyum lebih lebar, pose berpikir ke dagu, gestur menggantikan pose pegang, gerak kecil saat diam.
+
+Belum: dipasang di adegan EP02; tawa tanpa suara; senyum Ayah masih halus; buku Lina masih menutupi sebagian gestur; FPS perangkat nyata belum diukur.

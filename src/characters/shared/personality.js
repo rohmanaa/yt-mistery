@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { transitionExpression, setEyeDirection } from './FacialExpression.js';
 import './emotions.js';
+import { reachArm } from './states.js';
 import { rng } from '../../core/AssetManager.js';
 
 // react: detik sebelum sadar · pause: jeda pengenalan · power: intensitas · ease: detik transisi
@@ -40,7 +41,7 @@ export const BREATH = { normal: [0.28, 1], slow: [0.16, 1.3], deep: [0.2, 2.4], 
 // sendi: [x,y,z]; "Both" dicerminkan. x- lengan ke depan, x+ Spine membungkuk.
 export const BODY = {
   relaxed: { Spine: [-0.03, 0, 0.05], BothShoulder: -0.06, Head: [0, 0, 0.1] },
-  thinking: { Head: [0.1, 0, 0.14], RightUpperArm: [-0.9, 0, -0.25], RightForearm: [-1.9, 0, 0] },
+  thinking: { Head: [0.1, 0, 0.14] }, // lengan: IK ke dagu
   hesitating: { Spine: [-0.07, 0, 0.06], Head: [0.12, -0.15, 0.1], LeftUpperArm: [-0.5, 0, -0.2], LeftForearm: [-1.4, 0, 0] },
   nervous: { BothShoulder: 0.14, Spine: [0.07, 0, 0], BothUpperArm: [-0.45, 0, -0.15], BothForearm: [-1.35, 0, 0] },
   protective: { Spine: [0.08, 0, 0], Chest: [0, 0.15, 0], LeftUpperArm: [-0.4, 0, 1.2], LeftForearm: [-0.3, 0, 0] },
@@ -70,7 +71,7 @@ export class Personality {
   constructor(a, seed = 1) {
     this.a = a; this.name = a.ch.def.name; this.p = { ...PROFILES[this.name] };
     if (!PROFILES[this.name]) throw new Error('belum ada profil: ' + this.name);
-    this.seed = seed; this.family = {};
+    this.seed = seed; this.family = {}; this.chin = new THREE.Vector3(1.25, -0.42, 1.42);
     this.reset();
   }
   reset() {
@@ -84,6 +85,7 @@ export class Personality {
     const to = ch.fx.to;
     // badan diatur di sini, bukan oleh preset wajah (agar pinggul dan kaki tidak bergeser)
     to.lean = to.back = to.sh = to.raise = to.spread = to.chin = to.shake = 0;
+    if (/senyum|yakin|senang/.test(preset)) { to.mw *= 1.25; to.mh *= 1.35; }
     to.ly += p.asym * power; to.open *= p.eye; to.hx *= p.head; to.hy *= p.head; to.hz *= p.head;
   }
   pose(body, weight) {
@@ -153,6 +155,11 @@ export class Personality {
     const b = Math.sin(this.phase * Math.PI * 2) * depth;
     pose.add('Chest', b * 0.012);
     for (const s of ['Left', 'Right']) pose.move(s + 'Shoulder', 0, b * 0.016 * p.amp, 0);
+    if (!this.a.loco.busy) { // penyesuaian kecil: pindah tumpuan di torso, kepala sesekali
+      const w = p.amp * (this.mood === 'terrified' || this.mood === 'panic' ? 0.3 : 1), t = this.t + this.seed;
+      pose.add('Spine', 0, 0, Math.sin(t * 0.47 * p.rate) * 0.025 * w);
+      pose.add('Head', Math.max(0, Math.sin(t * 0.31 * p.rate)) ** 8 * 0.06 * w, 0, Math.sin(t * 0.23) * 0.02 * w);
+    }
     if (this.smile) {
       const m = this.smile, [, , onset, , , freq, nod] = m.s;
       m.t += dt;
@@ -160,6 +167,8 @@ export class Personality {
       const shake = freq ? Math.abs(Math.sin(m.t * freq * Math.PI * (0.85 + p.rate * 0.15))) : 0;
       pose.add('Head', nod * e * p.head, 0, 0).add('Chest', (nod * 0.4 + shake * m.amp * 0.5) * e);
       for (const s of ['Left', 'Right']) pose.move(s + 'Shoulder', 0, shake * m.amp * e, 0);
+      // mulut membuka-menutup mengikuti denyut tawa (hanya skala; dibangun ulang tiap frame oleh wajah)
+      if (freq >= 4 && !this.a.ch.speech) for (const mouth of Object.values(this.a.ch.face.mouths)) if (mouth.visible) mouth.scale.y *= 1 + shake * e * 0.7;
       if (m.t >= m.dur) this.smile = null;
     }
   }
@@ -171,9 +180,14 @@ export class Personality {
       const names = key.startsWith('Both') ? [['Left' + key.slice(4), 1], ['Right' + key.slice(4), -1]] : [[key, 1]];
       for (const [j, sign] of names) {
         if (key === 'BothShoulder') pose.move(j, 0, v * w, 0);
-        else if (armsFree || !UPPER_ARM.test(j)) pose.add(j, v[0] * w, v[1] * sign * w, v[2] * sign * w);
+        else if (!UPPER_ARM.test(j)) pose.add(j, v[0] * w, v[1] * sign * w, v[2] * sign * w);
+        else if (armsFree) {
+          const r = pose.r[j]; if (r) for (let i = 0; i < 3; i++) r[i] *= 1 - Math.min(1, w);
+          pose.add(j, v[0] * w, v[1] * sign * w, v[2] * sign * w);
+        }
       }
     }
+    if (name === 'thinking' && armsFree) reachArm(pose, 'Right', this.chin, Math.min(1, w / this.p.amp));
   }
   look(dt) {
     const a = this.a, p = this.p, o = a.ch.object;
