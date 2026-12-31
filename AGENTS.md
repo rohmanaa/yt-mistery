@@ -38,3 +38,4 @@ Baca sebelum mengerjakan prompt apa pun.
 - 31-12: EP02 Cinematic Lighting & Atmosphere (permintaan "Stage 05C lighting"; BUKAN 05C detail) DIKERJAKAN sesi chat ini: environment/lighting/, lighting.html, qc/ep02-lighting/. Sesi lain jangan ambil.
 - 31-12: EP02 Cinematic Lighting & Atmosphere V1 selesai (sesi lanjutan atas izin pemilik, sesi sebelumnya kena limit): environment/lighting/, lighting.html, docs/EP02_LIGHTING_ATMOSPHERE.md, 374/374 test lulus. Belum: banding dengan gambar referensi, pasang di adegan, FPS perangkat, penilaian pemilik.
 - 31-12: Stage 05D environment dressing EP02 DIKERJAKAN sesi chat ini: environment/dressing/. Sesi lain jangan ambil.
+- 31-12: Stage 05D environment dressing EP02 selesai V1 (diambil alih sesi chat lain atas permintaan pemilik): environment/dressing/, qc/ep02-stage05d/, docs/EP02_STAGE05D_DRESSING.md, 384/384 test lulus. Belum: FPS perangkat, LOD, penilaian pemilik.

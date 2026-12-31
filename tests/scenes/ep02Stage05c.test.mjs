@@ -10,14 +10,17 @@ const { SCENES } = await import('../../src/episodes/episode-02-village/scenes/in
 const village = createVillage('normal');
 const meshes = [];
 village.group.traverse((o) => o.isMesh && meshes.push(o));
-const triangles = meshes.reduce((n, m) => n + (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3, 0);
 
 test('05C: material per bagian terpisah dan terpakai di desa', () => {
   const M = materials(), used = new Set(meshes.map((m) => m.material));
   for (const name of ['gentengRed', 'gentengBrown', 'gentengDark', 'kusen', 'daunJendela', 'engsel', 'selokan', 'airSelokan', 'papanJembatan', 'balokJembatan']) assert.ok(used.has(M[name]), name);
 });
 
-test('05C: anggaran geometri desa (mesh dan segitiga)', () => {
+test('05C: anggaran geometri desa (mesh dan segitiga), tanpa dressing 05D', () => {
+  // anggaran dressing diuji terpisah di ep02Stage05d.test.mjs
+  const meshes = [];
+  createVillage('normal', { dressing: false }).group.traverse((o) => o.isMesh && meshes.push(o));
+  const triangles = meshes.reduce((n, m) => n + (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3, 0);
   assert.ok(meshes.length <= 80, `mesh ${meshes.length}`);
   assert.ok(triangles <= 360000, `segitiga ${triangles}`);
 });

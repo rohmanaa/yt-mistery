@@ -6,6 +6,7 @@ import { buildBuilding } from './buildings.js';
 import { materials, setLamps, adopt, weather } from './materials.js';
 import { buildHouseShell, furnishHouse } from './house.js';
 import { addDetails } from './details.js';
+import { dressVillage } from './dressing/index.js';
 import * as L from './layout.js';
 
 const { groundY, roadAt, riverX, BUILDINGS, BOUNDS, PLAZA, PADDIES, GARDENS, GATE_Z, MAIN_ROAD_Z, CAR, FALL_Z, BRIDGE, BASE } = L;
@@ -270,7 +271,7 @@ export const AGE = { 'rumah-ari': 0.25, warung: 0.4, 'rumah-01': 0.6, 'rumah-02'
 const zones = (ruined) => [{ id: 'rumah-ari', x0: -7, x1: 10, z0: -11, z1: 3, base: -0.3 }, ...BUILDINGS.map((o) => { const a = L.aabb(o); return { id: o.id, x0: a.x0 - 1.2, x1: a.x1 + 1.2, z0: a.z0 - 1.2, z1: a.z1 + 1.2, base: L.baseY(o) }; })]
   .map((z) => ({ ...z, age: Math.min(1, (AGE[z.id] ?? 0.3) + (ruined ? 0.4 : 0)) }));
 
-export function createVillage(state = 'normal', { car: withCar = true } = {}) {
+export function createVillage(state = 'normal', { car: withCar = true, dressing = true } = {}) {
   const ruined = state === 'ruined', b = new Builder(), rand = rng(2002);
   terrain(b); river(b, rng(5)); bridge(b); drainage(b);
   const M = materials();
@@ -283,6 +284,7 @@ export function createVillage(state = 'normal', { car: withCar = true } = {}) {
   familyYard(b, ruined, rng(31)); yards(b, ruined, rng(41));
   square(b, ruined, rng(51)); fields(b, rng(61)); gateAndRoads(b, ruined, rng(71), withCar);
   utilities(b, ruined); extras(b, rng(81)); forest(b, ruined, rand); skyline(b, rng(91));
+  const dressed = dressing && !ruined ? dressVillage(b) : null; // Stage 05D
 
   const lamps = [];
   if (!ruined) {
@@ -294,6 +296,7 @@ export function createVillage(state = 'normal', { car: withCar = true } = {}) {
   const moon = new THREE.Mesh(new THREE.BoxGeometry(7, 7, 0.5), materials().moon);
   moon.position.set(-55, 55, -140); b.add(moon);
   const group = weather(adopt(b.build()), zones(ruined));
+  if (dressed) { group.add(...dressed.instanced); group.userData.dressing = { ...dressed.report, existing: dressed.existing }; }
   /** k = 0 siang .. 1 malam. Hanya cahaya; tidak ada geometri yang berubah. */
   const setTime = (k, night = k > 0.8) => { setLamps(ruined ? 0 : k); for (const l of lamps) l.intensity = l.userData.full * k; moon.visible = night; };
   return { group, house, lamps, setTime };

@@ -1,0 +1,188 @@
+{
+  "renderer": "SwiftShader (bukan FPS perangkat)",
+  "errors": [],
+  "stats": {
+    "01-desa-keseluruhan": {
+      "sebelum": {
+        "calls": 214,
+        "triangles": 656103,
+        "geometries": 91,
+        "textures": 172
+      },
+      "sesudah": {
+        "calls": 240,
+        "triangles": 789531,
+        "geometries": 97,
+        "textures": 176
+      }
+    },
+    "02-pusat-desa": {
+      "sebelum": {
+        "calls": 187,
+        "triangles": 655563,
+        "geometries": 91,
+        "textures": 172
+      },
+      "sesudah": {
+        "calls": 201,
+        "triangles": 788967,
+        "geometries": 97,
+        "textures": 176
+      }
+    },
+    "03-warung-bu-sari": {
+      "sebelum": {
+        "calls": 148,
+        "triangles": 650295,
+        "geometries": 91,
+        "textures": 172
+      },
+      "sesudah": {
+        "calls": 150,
+        "triangles": 783675,
+        "geometries": 97,
+        "textures": 176
+      }
+    },
+    "04-rumah-ari": {
+      "sebelum": {
+        "calls": 160,
+        "triangles": 655287,
+        "geometries": 91,
+        "textures": 172
+      },
+      "sesudah": {
+        "calls": 162,
+        "triangles": 788667,
+        "geometries": 97,
+        "textures": 176
+      }
+    },
+    "05-jalan-permukiman": {
+      "sebelum": {
+        "calls": 128,
+        "triangles": 648435,
+        "geometries": 91,
+        "textures": 172
+      },
+      "sesudah": {
+        "calls": 129,
+        "triangles": 781179,
+        "geometries": 97,
+        "textures": 176
+      }
+    },
+    "06-pos-ronda": {
+      "sebelum": {
+        "calls": 173,
+        "triangles": 655443,
+        "geometries": 85,
+        "textures": 166
+      },
+      "sesudah": {
+        "calls": 199,
+        "triangles": 788871,
+        "geometries": 91,
+        "textures": 170
+      }
+    },
+    "07-sawah": {
+      "sebelum": {
+        "calls": 125,
+        "triangles": 650355,
+        "geometries": 79,
+        "textures": 161
+      },
+      "sesudah": {
+        "calls": 127,
+        "triangles": 783735,
+        "geometries": 81,
+        "textures": 161
+      }
+    },
+    "08-tepi-sungai": {
+      "sebelum": {
+        "calls": 122,
+        "triangles": 650103,
+        "geometries": 79,
+        "textures": 161
+      },
+      "sesudah": {
+        "calls": 125,
+        "triangles": 784083,
+        "geometries": 81,
+        "textures": 161
+      }
+    },
+    "09-jalur-hutan": {
+      "sebelum": {
+        "calls": 117,
+        "triangles": 648039,
+        "geometries": 79,
+        "textures": 161
+      },
+      "sesudah": {
+        "calls": 119,
+        "triangles": 781347,
+        "geometries": 81,
+        "textures": 161
+      }
+    },
+    "10-sinematik-jalan": {
+      "sebelum": {
+        "calls": 192,
+        "triangles": 655515,
+        "geometries": 88,
+        "textures": 169
+      },
+      "sesudah": {
+        "calls": 218,
+        "triangles": 788943,
+        "geometries": 94,
+        "textures": 173
+      }
+    },
+    "11-malam": {
+      "sebelum": {
+        "calls": 214,
+        "triangles": 656103,
+        "geometries": 91,
+        "textures": 172
+      },
+      "sesudah": {
+        "calls": 240,
+        "triangles": 789531,
+        "geometries": 97,
+        "textures": 176
+      }
+    },
+    "13-halaman-dekat": {
+      "sebelum": {
+        "calls": 133,
+        "triangles": 648927,
+        "geometries": 81,
+        "textures": 163
+      },
+      "sesudah": {
+        "calls": 134,
+        "triangles": 781671,
+        "geometries": 83,
+        "textures": 163
+      }
+    },
+    "14-warung-belakang": {
+      "sebelum": {
+        "calls": 168,
+        "triangles": 650475,
+        "geometries": 88,
+        "textures": 170
+      },
+      "sesudah": {
+        "calls": 182,
+        "triangles": 783879,
+        "geometries": 92,
+        "textures": 172
+      }
+    }
+  }
+}
