@@ -13,6 +13,7 @@ import { emotionLayer } from './emotions.js';
 import { runMood } from './runMood.js';
 import { runArm } from './runArm.js';
 import { Personality } from './personality.js';
+import { armGuard } from './collision.js';
 import { bodyLanguage } from './bodyLanguage.js';
 import { senseRun } from './senseRun.js';
 import { facialLayer } from './facialLayer.js';
@@ -311,6 +312,7 @@ export class AnimationController {
     this.joints.apply(pose);
     this.solveHand(dt);
     familyContacts(this);
+    if (this.personality) armGuard(this, dt);
     if (this.held && !this.task) { // benda tetap mendatar mengikuti arah badan, tidak ikut miring bersama pergelangan
       const hand = this.ch.rig.RightHand;
       hand.updateWorldMatrix(true, false);

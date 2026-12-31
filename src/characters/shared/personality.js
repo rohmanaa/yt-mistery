@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { transitionExpression, setEyeDirection } from './FacialExpression.js';
 import './emotions.js';
 import { reachArm } from './states.js';
+import { habitLayer, habitReset, habitScene } from './habits.js';
 import { rng } from '../../core/AssetManager.js';
 
 // react: detik sebelum sadar · pause: jeda pengenalan · power: intensitas · ease: detik transisi
@@ -34,8 +35,9 @@ export const SMILES = {
 // kekuatan 0..1, napas, lalu pola akting tiap tingkat
 export const FEAR = {
   // delay: jeda sebelum badan bergerak · scan: toleh kepala · sway: pindah tumpuan · step: mundur · stride: panjang langkah · shake: gemetar · own: porsi gaya pribadi
-  uneasy: { face: 'curiga', power: 0.4, breath: 'normal', delay: 0.5, scan: 0.22, scanHz: 0.25, sway: 0, step: 0, stride: 0.92, shake: 0, hand: 0, own: 0,
-    pose: { BothShoulder: 0.07, Head: [0, 0, 0.04] } },
+  // gelisah ringan: tidak diam (pandangan, tumpuan, tangan, napas diurus habits.js), bahu naik, kepala agak turun
+  uneasy: { face: 'khawatir', power: 0.55, breath: 'uneasy', delay: 0.5, scan: 0.12, scanHz: 0.22, sway: 0.035, step: 0, stride: 0.9, shake: 0, hand: 0.6, own: 0,
+    pose: { BothShoulder: 0.2, Spine: [0.07, 0, 0], Head: [0.11, 0, 0.09] } },
   concerned: { face: 'khawatir', power: 0.6, breath: 'slow', delay: 0.8, scan: 0.05, scanHz: 0.2, sway: 0, step: 0, stride: 0.85, shake: 0, hand: 0, own: 0,
     pose: { Spine: [0.09, 0, 0], Head: [0.02, 0, 0.24], RightUpperArm: [-1.0, 0, -0.35], RightForearm: [-1.95, 0, 0] } },
   nervous: { face: 'khawatir', power: 0.9, breath: 'rapid', delay: 0.25, scan: 0.35, scanHz: 0.8, sway: 0.08, step: 0, stride: 0.8, shake: 0, hand: 1, own: 0,
@@ -61,7 +63,7 @@ function mergePose(base, own, k) {
   return out;
 }
 // [putaran/detik, kedalaman]
-export const BREATH = { normal: [0.28, 1], slow: [0.16, 1.3], deep: [0.2, 2.4], rapid: [0.85, 1.4], exhausted: [0.55, 2.8], hold: [0, 0] };
+export const BREATH = { uneasy: [0.44, 1.7], normal: [0.28, 1], slow: [0.16, 1.3], deep: [0.2, 2.4], rapid: [0.85, 1.4], exhausted: [0.55, 2.8], hold: [0, 0] };
 
 // sendi: [x,y,z]; "Both" dicerminkan. x- lengan ke depan, x+ Spine membungkuk.
 export const BODY = {
@@ -86,6 +88,7 @@ export const BODY = {
 export const SCENES = {
   strangeSound: ['suspicious', null, 'object', 'hold'], notice: ['curious', null, 'object', 'normal'], becomeNervous: ['nervous', null, 'search', 'rapid'],
   lookBehind: ['worried', null, 'behind', 'hold'], surprise: ['shocked', null, 'object', 'hold'], fear: ['scared', null, 'object', 'rapid'],
+  unexpected: ['surprised', 'hesitating', 'object', 'hold'],
   protect: ['worried', 'protective', 'object', 'deep'], relief: ['smile', 'relaxed', 'down', 'deep'], happyReaction: ['happy', null, 'object', 'normal'],
 };
 // arah pandang relatif badan: [sudut toleh, mata y]
@@ -102,7 +105,8 @@ export class Personality {
   reset() {
     this.rand = rng((this.seed * 7919 + this.name.length * 104729 + this.name.charCodeAt(0)) % 2147483646 + 1);
     this.t = 0; this.queue = []; this.body = null; this.shown = null; this.w = 0; this.goal = 0;
-    this.smile = null; this.arms = 1; this.level = null; this.torso = 0; this.pitch = 0; this.since = 0; this.a.loco.strideScale = this.stride0; this.breath = 'normal'; this.phase = this.rand(); this.gazeMode = null; this.point = null; this.glance = 0; this.next = 0.5; this.stage = 'idle';
+    this.smile = null; this.arms = 1; this.level = null; this.torso = 0; this.pitch = 0; this.since = 0; this.a.loco.strideScale = this.stride0; this.breath = 'normal';
+    this.scene = null; habitReset(this); this.phase = this.rand(); this.gazeMode = null; this.point = null; this.glance = 0; this.next = 0.5; this.stage = 'idle';
   }
   face(preset, power, ease = this.p.ease, hold = Infinity) {
     const ch = this.a.ch, p = this.p;
@@ -120,7 +124,7 @@ export class Personality {
   /** Emosi langsung (tanpa tahap). */
   feel(name, { body, power = 1 } = {}) {
     const m = MOODS[name]; if (!m) return false;
-    this.queue = []; this.smile = null; this.mood = name;
+    this.queue = []; this.smile = null; this.scene = null; this.mood = name;
     this.face(m[0], m[1] * this.p.power * power);
     const b = body ?? m[2];
     this.pose(b === 'fear' ? this.p.fear : b, Math.min(1, power));
@@ -129,7 +133,7 @@ export class Personality {
   grin(kind) {
     const s = SMILES[kind]; if (!s) return false;
     const p = this.p, k = 0.5 + p.power * 0.5;
-    this.queue = []; this.pose(null);
+    this.queue = []; this.pose(null); this.mood = null; this.scene = null;
     this.smile = { s, t: 0, dur: s[3] * (p.hold / 2.5), amp: s[4] * p.amp };
     this.face(s[0], s[1] * k, s[2] * (0.5 + p.ease), this.smile.dur);
     this.a.ch.fx.to.mw *= p.grin; this.a.ch.fx.to.mh *= p.grin;
@@ -140,7 +144,7 @@ export class Personality {
   fear(level, { flee = null } = {}) {
     const f = FEAR[level]; if (!f) return false;
     const p = this.p, a = this.a;
-    this.queue = []; this.smile = null; this.mood = level; this.level = null; this.pose(null);
+    this.queue = []; this.smile = null; this.scene = null; this.mood = level; this.level = null; this.pose(null);
     this.breath = f.breath;
     this.face(f.face, f.power * p.fearFace);
     if (p.check && this.family[p.check] && f.own > 0) this.gaze(this.family[p.check]); else if (f.scan > 0.2) this.gaze('search');
@@ -160,7 +164,7 @@ export class Personality {
   /** Pulih ke normal; makin tinggi tingkat takut makin lama. */
   calmDown() {
     const slow = this.level ? 1 + Object.values(FEAR).indexOf(this.level) * 0.25 : 1;
-    this.queue = []; this.level = null; this.mood = null; this.smile = null; this.breath = 'normal';
+    this.queue = []; this.level = null; this.mood = null; this.smile = null; this.scene = null; this.breath = 'normal';
     this.face('netral', 1, this.p.calm * slow); this.pose(null); this.gaze(null); this.a.loco.strideScale = this.stride0;
   }
   /** pandangan: 'left'|'right'|'up'|'down'|'behind'|'avoid'|'search'|Vector3|Object3D|null */
@@ -173,7 +177,7 @@ export class Personality {
   react(scene, point = null) {
     const s = SCENES[scene]; if (!s) return false;
     const [mood, body, look, breath] = s, p = this.p, m = MOODS[mood], jitter = 0.9 + this.rand() * 0.2;
-    this.queue = []; this.smile = null;
+    this.queue = []; this.smile = null; this.scene = scene;
     let at = this.t + p.react * jitter;
     const step = (stage, delay, run) => { this.queue.push({ at, stage, run }); at += delay; };
     this.stage = 'stimulus';
@@ -182,13 +186,14 @@ export class Personality {
     step('emotion', p.ease * 0.5, () => { this.mood = mood; this.breath = breath; this.face(m[0], m[1] * p.power); });
     step('body', 0.6, () => {
       const b = body ?? m[2], a = this.a; this.pose(b === 'fear' ? p.fear : b, 1);
+      if (habitScene(this, scene, point)) return;
       if (p.back && (scene === 'surprise' || scene === 'fear') && !a.loco.busy) { // respons gerak lewat locomotion Stage 03
         const o = a.ch.object.position, h = a.heading;
         a.move('backWalk', { x: o.x - Math.sin(h) * p.back, z: o.z - Math.cos(h) * p.back });
       }
     });
     step('follow', p.hold, () => { if (p.check && this.family[p.check]) this.gaze(this.family[p.check]); });
-    step('recovery', p.calm, () => { this.face('netral', 1, p.calm); this.pose(null); this.breath = 'normal'; this.gaze(null); });
+    step('recovery', p.calm, () => { this.scene = null; this.mood = null; this.face('netral', 1, p.calm); this.pose(null); this.breath = 'normal'; this.gaze(null); });
     step('idle', 0, () => {});
     return true;
   }
@@ -245,6 +250,7 @@ export class Personality {
       if (freq >= 4 && !this.a.ch.speech) for (const mouth of Object.values(this.a.ch.face.mouths)) if (mouth.visible) mouth.scale.y *= 1 + shake * e * 0.7;
       if (m.t >= m.dur) this.smile = null;
     }
+    habitLayer(this, pose, dt);
   }
   apply(pose, name, w) {
     if (w < 0.005) return;

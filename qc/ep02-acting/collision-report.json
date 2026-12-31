@@ -1,0 +1,316 @@
+{
+ "combos": [
+  {
+   "n": "father",
+   "id": "strangeSound",
+   "hits": 0
+  },
+  {
+   "n": "father",
+   "id": "surprise",
+   "hits": 0
+  },
+  {
+   "n": "father",
+   "id": "unexpected",
+   "hits": 0
+  },
+  {
+   "n": "father",
+   "id": "thinking",
+   "hits": 0
+  },
+  {
+   "n": "father",
+   "id": "nervous",
+   "hits": 0
+  },
+  {
+   "n": "father",
+   "id": "fear4",
+   "hits": 0
+  },
+  {
+   "n": "father",
+   "id": "fear7",
+   "hits": 2
+  },
+  {
+   "n": "father",
+   "id": "happy",
+   "hits": 0
+  },
+  {
+   "n": "father",
+   "id": "smile",
+   "hits": 0
+  },
+  {
+   "n": "father",
+   "id": "laughing",
+   "hits": 0
+  },
+  {
+   "n": "father",
+   "id": "protect",
+   "hits": 3
+  },
+  {
+   "n": "father",
+   "id": "relief",
+   "hits": 0
+  },
+  {
+   "n": "mother",
+   "id": "strangeSound",
+   "hits": 0
+  },
+  {
+   "n": "mother",
+   "id": "surprise",
+   "hits": 0
+  },
+  {
+   "n": "mother",
+   "id": "unexpected",
+   "hits": 0
+  },
+  {
+   "n": "mother",
+   "id": "thinking",
+   "hits": 0
+  },
+  {
+   "n": "mother",
+   "id": "nervous",
+   "hits": 0
+  },
+  {
+   "n": "mother",
+   "id": "fear4",
+   "hits": 0
+  },
+  {
+   "n": "mother",
+   "id": "fear7",
+   "hits": 0
+  },
+  {
+   "n": "mother",
+   "id": "happy",
+   "hits": 0
+  },
+  {
+   "n": "mother",
+   "id": "smile",
+   "hits": 0
+  },
+  {
+   "n": "mother",
+   "id": "laughing",
+   "hits": 0
+  },
+  {
+   "n": "mother",
+   "id": "protect",
+   "hits": 0
+  },
+  {
+   "n": "mother",
+   "id": "relief",
+   "hits": 0
+  },
+  {
+   "n": "ari",
+   "id": "strangeSound",
+   "hits": 0
+  },
+  {
+   "n": "ari",
+   "id": "surprise",
+   "hits": 0
+  },
+  {
+   "n": "ari",
+   "id": "unexpected",
+   "hits": 0
+  },
+  {
+   "n": "ari",
+   "id": "thinking",
+   "hits": 0
+  },
+  {
+   "n": "ari",
+   "id": "nervous",
+   "hits": 0
+  },
+  {
+   "n": "ari",
+   "id": "fear4",
+   "hits": 0
+  },
+  {
+   "n": "ari",
+   "id": "fear7",
+   "hits": 1
+  },
+  {
+   "n": "ari",
+   "id": "happy",
+   "hits": 0
+  },
+  {
+   "n": "ari",
+   "id": "smile",
+   "hits": 0
+  },
+  {
+   "n": "ari",
+   "id": "laughing",
+   "hits": 0
+  },
+  {
+   "n": "ari",
+   "id": "protect",
+   "hits": 0
+  },
+  {
+   "n": "ari",
+   "id": "relief",
+   "hits": 0
+  },
+  {
+   "n": "lina",
+   "id": "strangeSound",
+   "hits": 0
+  },
+  {
+   "n": "lina",
+   "id": "surprise",
+   "hits": 0
+  },
+  {
+   "n": "lina",
+   "id": "unexpected",
+   "hits": 0
+  },
+  {
+   "n": "lina",
+   "id": "thinking",
+   "hits": 0
+  },
+  {
+   "n": "lina",
+   "id": "nervous",
+   "hits": 0
+  },
+  {
+   "n": "lina",
+   "id": "fear4",
+   "hits": 0
+  },
+  {
+   "n": "lina",
+   "id": "fear7",
+   "hits": 0
+  },
+  {
+   "n": "lina",
+   "id": "happy",
+   "hits": 0
+  },
+  {
+   "n": "lina",
+   "id": "smile",
+   "hits": 0
+  },
+  {
+   "n": "lina",
+   "id": "laughing",
+   "hits": 0
+  },
+  {
+   "n": "lina",
+   "id": "protect",
+   "hits": 0
+  },
+  {
+   "n": "lina",
+   "id": "relief",
+   "hits": 0
+  }
+ ],
+ "found": [
+  {
+   "character": "father",
+   "anim": "fear7",
+   "type": "LeftFoot~RightFoot",
+   "excess": 0.2445415134784569,
+   "frames": 7,
+   "frame": 44,
+   "t": 1.47,
+   "severity": "sedang"
+  },
+  {
+   "character": "father",
+   "anim": "protect",
+   "type": "LeftFoot~RightFoot",
+   "excess": 0.09154478077808906,
+   "frames": 3,
+   "frame": 122,
+   "t": 4.07,
+   "severity": "ringan"
+  },
+  {
+   "character": "ari",
+   "anim": "fear7",
+   "type": "LeftFoot~RightFoot",
+   "excess": 0.09136764728465593,
+   "frames": 4,
+   "frame": 40,
+   "t": 1.33,
+   "severity": "ringan"
+  },
+  {
+   "character": "lina",
+   "anim": "jalan-panic",
+   "type": "RightUpperArm~Head",
+   "excess": 0.08387233034180186,
+   "frames": 2,
+   "frame": 53,
+   "t": 1.77,
+   "severity": "ringan"
+  },
+  {
+   "character": "father",
+   "anim": "fear7",
+   "type": "LeftUpperLeg~RightUpperLeg",
+   "excess": 0.05560334840569103,
+   "frames": 1,
+   "frame": 71,
+   "t": 2.37,
+   "severity": "ringan"
+  },
+  {
+   "character": "father",
+   "anim": "protect",
+   "type": "LeftLowerLeg~RightLowerLeg",
+   "excess": 0.035832497948343006,
+   "frames": 2,
+   "frame": 118,
+   "t": 3.93,
+   "severity": "ringan"
+  },
+  {
+   "character": "father",
+   "anim": "protect",
+   "type": "LeftLowerLeg~RightUpperLeg",
+   "excess": 0.031155782271896526,
+   "frames": 3,
+   "frame": 116,
+   "t": 3.87,
+   "severity": "ringan"
+  }
+ ]
+}

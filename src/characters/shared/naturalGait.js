@@ -109,7 +109,9 @@ export class NaturalLocomotion extends Locomotion {
     }
     // belok: kecepatan sudut dengan percepatan sudut terbatas (momentum), melambat di tikungan tajam
     const diff = wrap(this.heading - o.rotation.y), v0 = Math.abs(this.v);
-    const near = remaining < 1 ? 1.8 : 1, maxOmega = (7 - Math.min(v0, 4.4)) * P.turn * near;
+    const near = remaining < 1 ? 1.8 : 1;
+    // hampir diam: putar tidak lebih cepat daripada kaki bisa berpindah, agar betis tidak bersilangan
+    const maxOmega = Math.min((7 - Math.min(v0, 4.4)) * P.turn * near, 1.7 + v0 * 1.8);
     const wantOmega = clamp(diff * 6 * P.turn, -maxOmega, maxOmega);
     this.omega += clamp(wantOmega - this.omega, -30 * P.turn * dt, 30 * P.turn * dt);
     let turn = this.omega * dt;
@@ -165,8 +167,18 @@ export class NaturalLocomotion extends Locomotion {
     this.feet.forEach((f) => { f.pos ??= this.rest(f.side); });
     if (this.air && this.jumpStep(dt)) return this;
     const settling = !this.walking && this.speed < 0.4 && this.feet.some((f) => f.step > 0 && f.y > 0.04); // turunkan kaki dulu sebelum melangkah lagi
-    if (this.speed > 0.12 && !settling) this.walkFeet(step); else this.standFeet(dt);
+    // putaran tajam di tempat: berpindah satu kaki per satu kaki, bukan gait jalan (yang menyilangkan betis)
+    const pivot = Math.abs(diff) > 0.7 && this.speed < 1;
+    this.widen = damp(this.widen ?? 0, pivot || this.panicW > 0.3 ? 1 : 0, 8, dt);
+    if (this.speed > 0.12 && !settling && !pivot) this.walkFeet(step); else this.standFeet(dt);
     return this;
+  }
+
+  /** Saat berputar tajam atau panik pijakan sedikit dilebarkan supaya sepatu tidak saling menimpa. */
+  rest(side, ahead = 0, out) {
+    const p = super.rest(side, ahead, out), y = this.object.rotation.y, x = side * STANCE_X * 0.45 * (this.widen ?? 0) * this.S;
+    p.x += Math.cos(y) * x; p.z -= Math.sin(y) * x;
+    return p;
   }
 
   /** Lompat: ancang-ancang -> melayang (kaki ditekuk) -> mendarat dan menyerap. true = kaki diurus di sini. */

@@ -27,3 +27,4 @@ Baca sebelum mengerjakan prompt apa pun.
  - 31-12: YT MISTERY STUDIO v1 dashboard/registry/modules ditambahkan; EP01 dipertahankan sebagai mode produksi di index.html, EP02 tidak diubah.
 - 31-12: Stage 04 akting per karakter V1: src/characters/shared/personality.js, acting.html, docs/EP02_STAGE04_ACTING.md. Belum dipasang di adegan.
 - 31-12: Studio: viewer 3D karakter (modules/characters/detail.html), Film Preview/Export memeriksa file asli, tests/core/studio.test.mjs. Viewer 3D environment selesai (modules/environments/detail.html). Belum: progres export, audio/asset detail.
+- 31-12: Stage 04B selesai V1: isian wajah (lighting.js), uneasy + kebiasaan (habits.js), uji/penjaga tabrakan (collision.js), 12 skenario + video (docs/EP02_STAGE04B_ACTING.md). Belum: penilaian pemilik, pasang di adegan, FPS perangkat.
