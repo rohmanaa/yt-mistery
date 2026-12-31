@@ -1,0 +1,62 @@
+{
+  "renderer": "SwiftShader",
+  "stats": {
+    "01-siang": {
+      "calls": 184,
+      "triangles": 655047
+    },
+    "02-sore": {
+      "calls": 182,
+      "triangles": 655395
+    },
+    "03-senja": {
+      "calls": 182,
+      "triangles": 655395
+    },
+    "04-malam": {
+      "calls": 186,
+      "triangles": 656007
+    },
+    "05-hujan": {
+      "calls": 198,
+      "triangles": 655203
+    },
+    "06-petir": {
+      "calls": 185,
+      "triangles": 655047
+    },
+    "07-warung-siang": {
+      "calls": 144,
+      "triangles": 650283
+    },
+    "08-warung-malam": {
+      "calls": 132,
+      "triangles": 649527
+    },
+    "09-rumah-ari-siang": {
+      "calls": 158,
+      "triangles": 655263
+    },
+    "10-rumah-ari-malam": {
+      "calls": 159,
+      "triangles": 655335
+    },
+    "11-pusat-desa-dekat-malam": {
+      "calls": 186,
+      "triangles": 655959
+    },
+    "12-jalan-hujan": {
+      "calls": 194,
+      "triangles": 655983
+    },
+    "13-hutan-kabut": {
+      "calls": 97,
+      "triangles": 640563
+    },
+    "14-desa-petir-kilat": {
+      "calls": 217,
+      "triangles": 656631
+    }
+  },
+  "errors": []
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Desa Sukamukti — cahaya dan atmosfer EP02</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles/core.css">
+<link rel="stylesheet" href="styles/ui.css">
+<style>.slider{display:flex;gap:10px;align-items:center;margin-top:6px}.slider span{width:9.5em}.slider input{flex:1;accent-color:var(--amber)}</style>
+</head>
+<body>
+<div id="app">
+  <h1>Desa yang Tidak Pernah Ada</h1>
+  <div class="sub">EPISODE 02 · CAHAYA DAN ATMOSFER</div>
+  <div id="stage"><div id="status"></div></div>
+  <div class="row"><h2>Preset</h2><div class="btns" id="presets"></div></div>
+  <div class="row"><h2>Kamera</h2><div class="btns" id="shots"></div></div>
+  <div class="row"><h2>Waktu</h2><div class="btns" id="times"></div></div>
+  <div class="row"><h2>Cuaca</h2><div class="btns" id="weathers"></div></div>
+  <div class="row"><h2>Kontrol</h2><div id="sliders"></div>
+    <div class="btns" id="toggles" style="margin-top:8px"></div>
+    <div class="btns" style="margin-top:8px"><select id="quality" aria-label="Kualitas bayangan"><option value="low">Bayangan rendah</option><option value="medium" selected>Bayangan sedang</option><option value="high">Bayangan tinggi</option></select><button id="strike">Sambar petir</button><button id="reset">Kembalikan awal</button></div>
+  </div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="src/episodes/episode-02-village/lighting-viewer.js"></script>
+</body>
+</html>
