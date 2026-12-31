@@ -35,3 +35,4 @@ Baca sebelum mengerjakan prompt apa pun.
 - 31-12: Stage 05B bagian 1: environment/details.js + interior rumah Ari. Lihat docs/EP02_STAGE05B_DETAIL.md untuk yang belum.
 - 31-12: Stage 05C: pratinjau samping/belakang/interior, jendela-engsel-genteng, variasi pohon, selokan, detail jembatan, material terpisah, ukur render (docs/EP02_STAGE05C_DETAIL.md). Belum: FPS perangkat nyata, LOD, uji tembus geometri, penilaian pemilik.
 - 31-12: Stage 05B material PBR EP02 selesai V1 (environment/textures.js, materials.js; docs/EP02_STAGE05B_PBR.md; qc/ep02-stage05b-pbr/). 359/359 test lulus. Belum: cinematic lighting, FPS perangkat, LOD, penilaian pemilik.
+- 31-12: EP02 Cinematic Lighting & Atmosphere (permintaan "Stage 05C lighting"; BUKAN 05C detail) DIKERJAKAN sesi chat ini: environment/lighting/, lighting.html, qc/ep02-lighting/. Sesi lain jangan ambil.
