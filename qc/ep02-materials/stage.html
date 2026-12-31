@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>QC Material EP02</title><link rel="icon" href="data:,">
+<style>body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+// Panggung cahaya horor (nilai sama dengan qc/ep02-characters) untuk membandingkan sebelum dan sesudah.
+import * as THREE from 'three';
+import * as CHARS from '../../src/characters/index.js';
+import { createCharacter } from '../../src/characters/CharacterFactory.js';
+import { dress, setRim, rimFor } from '../../src/characters/shared/surfaces.js';
+
+const W = 1280, H = 720;
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+R.setSize(W, H); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.append(R.domElement);
+
+/** after = detail permukaan + lampu tepi. ids = gambar penanda bagian untuk pengukuran. */
+window.shot = ({ after, ids, yaw = 0, dist = 9, y = 1.1, x = 0 }) => {
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, W / H, 0.1, 100);
+  scene.background = new THREE.Color(0x050608);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0x6d6a64, roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  scene.add(new THREE.HemisphereLight(0x6478a0, 0x08080a, 0.28));
+  const sun = new THREE.DirectionalLight(0x8aa0c8, 0.35); sun.position.set(-3, 5, 2); sun.castShadow = true; scene.add(sun);
+  const p = new THREE.PointLight(0xffc98a, 6, 14, 1.6); p.position.set(1.2, 0.5, 2.2); scene.add(p);
+  setRim({ intensity: after ? 1.4 : 0, from: rimFor(yaw) });
+  ['father', 'mother', 'ari', 'lina'].forEach((who, i) => {
+    const a = createCharacter(CHARS[who]);
+    a.ch.object.position.set((i - 1.5) * 1.35, 0, 0);
+    for (let f = 0; f < 15; f++) a.update(1 / 30);
+    a.ch.object.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; if (o.isSpotLight) o.visible = false; });
+    if (after || ids) dress(a.ch);
+    scene.add(a.ch.object);
+  });
+  if (ids) {
+    R.toneMapping = THREE.NoToneMapping;
+    const tag = { hair: 0xff0000, pants: 0x00ff00 };
+    scene.background = new THREE.Color(0x0000ff);
+    scene.traverse((o) => { if (o.isMesh) o.material = new THREE.MeshBasicMaterial({ color: tag[o.material.userData.surface] ?? (o === floor ? 0x000000 : 0xffffff) }); });
+  } else R.toneMapping = THREE.ACESFilmicToneMapping;
+  cam.position.set(x + Math.sin(yaw) * dist, y + 0.5, Math.cos(yaw) * dist); cam.lookAt(x, y, 0);
+  R.render(scene, cam);
+  return R.domElement.toDataURL('image/png');
+};
+window.ready = true;
+</script>

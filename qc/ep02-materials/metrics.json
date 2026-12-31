@@ -1,0 +1,35 @@
+{
+ "kontras_tepi_0_255": {
+  "depan": {
+   "sebelum": {
+    "rambut": 0.6,
+    "celana": 4.5
+   },
+   "sesudah": {
+    "rambut": 6.8,
+    "celana": 10.7
+   }
+  },
+  "serong": {
+   "sebelum": {
+    "rambut": 1.1,
+    "celana": 4.4
+   },
+   "sesudah": {
+    "rambut": 2.1,
+    "celana": 7.1
+   }
+  },
+  "dekat": {
+   "sebelum": {
+    "rambut": 1.2,
+    "celana": 5.5
+   },
+   "sesudah": {
+    "rambut": 7.4,
+    "celana": 12.9
+   }
+  }
+ },
+ "galat": []
+}
