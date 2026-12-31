@@ -37,3 +37,4 @@ Baca sebelum mengerjakan prompt apa pun.
 - 31-12: Stage 05B material PBR EP02 selesai V1 (environment/textures.js, materials.js; docs/EP02_STAGE05B_PBR.md; qc/ep02-stage05b-pbr/). 359/359 test lulus. Belum: cinematic lighting, FPS perangkat, LOD, penilaian pemilik.
 - 31-12: EP02 Cinematic Lighting & Atmosphere (permintaan "Stage 05C lighting"; BUKAN 05C detail) DIKERJAKAN sesi chat ini: environment/lighting/, lighting.html, qc/ep02-lighting/. Sesi lain jangan ambil.
 - 31-12: EP02 Cinematic Lighting & Atmosphere V1 selesai (sesi lanjutan atas izin pemilik, sesi sebelumnya kena limit): environment/lighting/, lighting.html, docs/EP02_LIGHTING_ATMOSPHERE.md, 374/374 test lulus. Belum: banding dengan gambar referensi, pasang di adegan, FPS perangkat, penilaian pemilik.
+- 31-12: Stage 05D environment dressing EP02 DIKERJAKAN sesi chat ini: environment/dressing/. Sesi lain jangan ambil.
