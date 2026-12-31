@@ -18,4 +18,4 @@ Baca sebelum mengerjakan prompt apa pun.
 - 31-12: V3 bagian 1: emosi seluruh badan (src/characters/shared/emotions.js). Jangan dibuat ulang; tambah di file itu.
 - 31-12: V3 bagian 2: postur duduk/jongkok/berlutut/berbaring (src/characters/shared/posture.js; actor.posture = 'duduk'). BELUM: jari, jatuh/dorong, tidur, interaksi benda, pose keluarga, material, navigasi, GPU.
 - 31-12: V3: tambah emosi tunduk & dominan (referensi pemilik). Catatan: buku Lina menghalangi gestur dada; condong badan masih lebih halus dari referensi.
-- 31-12: Pose keluarga (Stage 02A §5) DIKERJAKAN sesi chat ini: src/characters/shared/family.js. Sesi lain jangan ambil bagian ini.
+- 31-12: Pose keluarga selesai (src/characters/shared/family.js: lindungi, rangkul, tuntun, moveTogether; QC qc/ep02-characters/family.jpg). BELUM: gandeng tangan, animasi antisipasi, video; tangan ibu tertutup rambut Lina pada tuntun.

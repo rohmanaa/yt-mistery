@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>QC pose keluarga EP02</title><link rel="icon" href="data:,">
+<style>body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import * as C from '../../src/characters/index.js';
+import { createCharacter } from '../../src/characters/CharacterFactory.js';
+import { FORMATIONS } from '../../src/characters/shared/family.js';
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(640, 480); document.body.append(R.domElement);
+const cam = new THREE.PerspectiveCamera(30, 640 / 480, 0.1, 200);
+window.shot = (kind, who, yaw) => {
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8d929b);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x777066, 1.5));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(3, 6, 5); scene.add(sun, new THREE.GridHelper(40, 40, 0x555555, 0x777777));
+  const all = who.map((n) => createCharacter(C[n]));
+  all.forEach((a) => { scene.add(a.ch.object); for (const p of Object.values(a.ch.props)) p?.traverse?.((o) => { if (o.isSpotLight) o.visible = false; }); });
+  const step = (s) => { for (let i = 0; i < s * 30; i++) all.forEach((a) => a.update(1 / 30)); };
+  step(0.5); FORMATIONS[kind](...all); step(2);
+  const box = new THREE.Box3(); all.forEach((a) => box.expandByObject(a.ch.object));
+  const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()), d = Math.max(size.y * 2.3, size.x * 1.7);
+  cam.position.set(c.x + Math.sin(yaw) * d, c.y + d * 0.12, c.z + Math.cos(yaw) * d); cam.lookAt(c); R.render(scene, cam);
+  return R.domElement.toDataURL('image/png');
+};
+</script>

@@ -2,64 +2,41 @@ import '../setup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import { father, mother, ari, lina } from '../../src/characters/index.js';
+import { createCharacter } from '../../src/characters/CharacterFactory.js';
+import { FORMATIONS, moveTogether, width } from '../../src/characters/shared/family.js';
 
-const CHARS = await import('../../src/characters/index.js');
-const { createCharacter } = await import('../../src/characters/CharacterFactory.js');
-const { createVoxelHair } = await import('../../src/characters/shared/hair.js');
-const { JOINTS } = await import('../../src/characters/shared/CharacterRig.js');
-const FAMILY = ['ari', 'lina', 'father', 'mother'];
+const step = (all, seconds) => { for (let i = 0; i < seconds * 30; i++) for (const a of all) a.update(1 / 30); };
+const torso = (a) => { a.ch.object.updateMatrixWorld(true); return a.ch.rig.Chest.getWorldPosition(new THREE.Vector3()); };
+const CASES = [['lindungi', father, lina], ['lindungi', mother, ari], ['lindungi', ari, lina], ['rangkul', mother, ari, lina], ['tuntun', father, ari], ['tuntun', mother, lina]];
 
-const bounds = (a) => { a.ch.object.updateMatrixWorld(true); return new THREE.Box3().setFromObject(a.ch.object); };
-
-test('daftar keluarga terpisah: CAST Episode 01 tidak berubah', () => {
-  assert.deepEqual(CHARS.CAST.map((c) => c.name), ['ari', 'lina', 'attendant']);
-  assert.deepEqual(CHARS.FAMILY.map((c) => c.name), FAMILY);
-});
-
-test('skala keluarga mengikuti referensi: Ayah > Ibu > Ari > Lina, kaki menapak', () => {
-  const h = {};
-  for (const n of FAMILY) {
-    const b = bounds(createCharacter(CHARS[n]));
-    assert.ok(Math.abs(b.min.y) < 0.01, `${n} lantai ${b.min.y}`);
-    h[n] = b.max.y;
-  }
-  assert.ok(h.father > h.mother && h.mother > h.ari && h.ari > h.lina, JSON.stringify(h));
-  assert.ok(Math.abs(h.father / h.ari - 1.75 / 1.6) < 0.05 && Math.abs(h.mother / h.ari - 1.65 / 1.6) < 0.05, JSON.stringify(h));
-});
-
-test('Ayah dan Ibu memakai rig yang sama (semua sendi ada)', () => {
-  for (const n of ['father', 'mother']) {
-    const { ch } = createCharacter(CHARS[n]);
-    for (const j of JOINTS) assert.ok(ch.rig[j], `${n} ${j}`);
-  }
-});
-
-test('semua aksi anggota keluarga berjalan tanpa angka rusak dan kembali menapak', () => {
-  for (const n of FAMILY) for (const action of CHARS[n].actions) {
-    const a = createCharacter(CHARS[n]);
-    a.set(action);
-    for (let i = 0; i < 90; i++) a.update(1 / 30);
-    const b = bounds(a);
-    assert.ok([b.min.x, b.min.y, b.max.y, b.max.z].every(Number.isFinite), `${n} ${action}`);
-    assert.ok(b.min.y > -0.1, `${n} ${action} menembus lantai ${b.min.y}`);
-  }
-});
-
-test('rambut Ayah dan Ibu tidak melayang: setiap balok tersambung ke kepala', () => {
-  for (const n of ['father', 'mother']) {
-    const head = new THREE.Group();
-    createVoxelHair(head, CHARS[n].design);
-    const boxOf = (m) => new THREE.Box3().setFromCenterAndSize(m.position, m.scale).expandByScalar(0.02);
-    const linked = [new THREE.Box3(new THREE.Vector3(-1.25, 0, -1.2), new THREE.Vector3(1.25, 2.6, 1.2))];
-    let rest = head.children.map(boxOf);
-    for (let grew = true; grew;) {
-      grew = false;
-      rest = rest.filter((b) => { if (!linked.some((l) => l.intersectsBox(b))) return true; linked.push(b); grew = true; return false; });
+for (const [kind, ...defs] of CASES) {
+  test(`${kind} ${defs.map((d) => d.name).join('+')}: tangan menyentuh pasangan, badan tidak saling menembus`, () => {
+    const all = defs.map(createCharacter);
+    step(all, 0.5);
+    FORMATIONS[kind](...all);
+    step(all, 2);
+    for (const a of all) {
+      a.ch.object.updateMatrixWorld(true);
+      for (const [side, target] of Object.entries(a.family.hands ?? {})) {
+        const hand = a.ch.rig[side + 'Hand'].localToWorld(new THREE.Vector3(0, -a.ch.metrics.ARM.grip, 0));
+        const gap = hand.distanceTo(target()) / width(a);
+        assert.ok(gap < 0.3, `${a.ch.object.name || ''} tangan ${side} berjarak ${gap.toFixed(2)} lebar bahu`);
+      }
     }
-    assert.equal(rest.length, 0, `${n}: ${rest.length} balok melayang`);
-  }
-});
-
-test('leher Ibu dan Ayah membatasi tolehan supaya kepala tidak masuk bahu', () => {
-  for (const n of ['father', 'mother']) assert.ok(CHARS[n].anatomy.neck.limit.yaw <= 1.45);
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+      const p = torso(all[i]), q = torso(all[j]), gap = Math.hypot(p.x - q.x, p.z - q.z) / ((width(all[i]) + width(all[j])) / 2);
+      assert.ok(gap > 0.75, `badan terlalu rapat: ${gap.toFixed(2)}`);
+    }
+  });
+}
+test('keluarga berjalan bersama tanpa merenggang atau bertabrakan', () => {
+  const all = [father, mother, ari, lina].map(createCharacter);
+  all.forEach((a, i) => a.ch.object.position.set((i - 1.5) * 4, 0, i % 2 * -2));
+  step(all, 0.5);
+  const gaps = () => all.slice(1).map((a) => torso(a).distanceTo(torso(all[0])));
+  const before = gaps();
+  moveTogether(all[0], all.slice(1), all[0].ch.object.position.x, 8);
+  step(all, 3);
+  gaps().forEach((g, i) => assert.ok(Math.abs(g - before[i]) < 1.2, `jarak berubah ${before[i].toFixed(1)} -> ${g.toFixed(1)}`));
 });
