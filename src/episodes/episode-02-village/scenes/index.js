@@ -2,6 +2,7 @@
 import { Builder } from '../../../core/AssetManager.js';
 import { createVoxelLamp } from '../../../components/environment/builders.js';
 import { createVillage } from '../environment/village.js';
+import { adopt, weather, setReflections } from '../environment/materials.js';
 import { LOCATIONS, DETAIL_SHOTS, walkY } from '../environment/layout.js';
 import { buildHouseShell, furnishHouse, addCurtain } from '../environment/house.js';
 
@@ -52,6 +53,8 @@ function buildInterior() {
   const curtain = addCurtain(group);
   const ceil = new Builder().box('woodDark', 12, 0.2, 10, 0, 4.4, -5).build();
   group.add(ceil);
+  weather(adopt(group), [{ x0: -7, x1: 7, z0: -11, z1: 3, base: 0, age: 0.25 }]);
+  setReflections(0.7);
   return {
     group, house, curtain, ceiling: ceil, look: LOOK.inside, update: () => {},
     shots: {

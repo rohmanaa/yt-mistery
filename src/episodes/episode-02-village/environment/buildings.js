@@ -4,6 +4,7 @@ import { kit, PROPS } from './assets.js';
 
 const ROOF = ['roofRed', 'roofBrown', 'roofDark'];
 const WALL = ['wood', 'plaster', 'woodPale'];
+const OLD = ['rumah-01', 'rumah-04']; // rumah tua: papan kayunya sudah kusam
 
 /** Atap genteng bertingkat. 'gable' = pelana, 'hip' = limasan. */
 export function roof(k, w, d, y, mat, { type = 'gable', steps = 6, rise = 0.32, hole = null, gableWall = 'woodDark' } = {}) {
@@ -47,7 +48,7 @@ function windowAt(k, x, y, z, ruined, rand, face = 1) {
     for (const h of [-0.32, 0.32]) { k.box('engsel', 0.2, 0.05, 0.03, x + s * 0.68, y + h, f(0.145)); k.box('engsel', 0.06, 0.14, 0.06, x + s * 0.64, y + h, f(0.14)); }
   }
 }
-function doorAt(k, x, z, mat = 'woodDark') {
+function doorAt(k, x, z, mat = 'woodDoor') {
   k.box(mat, 1.15, 2.2, 0.1, x, 1.45, z);
   for (const i of [-0.28, 0.28]) k.box('kusen', 0.05, 2.1, 0.03, x + i, 1.45, z + 0.065); // alur papan
   k.box('engsel', 0.07, 0.16, 0.05, x + 0.35, 1.4, z + 0.085); k.box('engsel', 0.18, 0.05, 0.05, x + 0.29, 1.43, z + 0.12); // gagang
@@ -58,15 +59,15 @@ function doorAt(k, x, z, mat = 'woodDark') {
 }
 /** Dinding berongga bergaya rumah kayu di atas pondasi batu. */
 function shell(k, w, d, h, wall) {
-  k.box('stone', w + 0.3, 1.6, d + 0.3, 0, -0.45, 0); // pondasi: puncak di 0.35
+  k.box('stoneBase', w + 0.3, 1.6, d + 0.3, 0, -0.45, 0); // pondasi: puncak di 0.35
   k.box(wall, w, h, d, 0, 0.35 + h / 2, 0);
   for (const x of [-w / 2, 0, w / 2]) for (const z of [-d / 2, d / 2]) if (x || z < 0) k.box('woodDark', 0.24, h + 0.1, 0.24, x, 0.35 + h / 2, z);
   for (const z of [-d / 2, d / 2]) k.box('woodDark', w + 0.2, 0.2, 0.22, 0, 0.35 + h, z);
   for (const x of [-w / 2, w / 2]) k.box('woodDark', 0.22, 0.2, d + 0.2, x, 0.35 + h, 0);
 }
 function terrace(k, w, d, h, depth = 1.6) {
-  k.box('woodDark', w, 0.2, depth, 0, 0.25, d / 2 + depth / 2);
-  k.box('stone', w, 1.2, depth - 0.2, 0, -0.45, d / 2 + depth / 2);
+  k.box('woodFloor', w, 0.2, depth, 0, 0.25, d / 2 + depth / 2);
+  k.box('stoneBase', w, 1.2, depth - 0.2, 0, -0.45, d / 2 + depth / 2);
   for (const x of [-w / 2 + 0.15, -w / 6, w / 6, w / 2 - 0.15]) k.box('woodDark', 0.18, h, 0.18, x, 0.35 + h / 2, d / 2 + depth - 0.15);
   for (const s of [-1, 1]) k.box('wood', w / 3 - 0.3, 0.09, 0.08, s * w / 3, 1.05, d / 2 + depth - 0.12);
 }
@@ -74,7 +75,7 @@ function terrace(k, w, d, h, depth = 1.6) {
 function house(k, o, ruined, rand) {
   const { w, d, tone } = o, h = w >= 9 ? 3.1 : 2.8, inner = d - 1.6;
   const kb = { box: (m, sx, sy, sz, x, y, z, t) => k.box(m, sx, sy, sz, x, y, z - 0.8, t) }; // badan mundur, teras di depan
-  shell(kb, w, inner, h, ruined ? 'plasterOld' : WALL[tone]);
+  shell(kb, w, inner, h, ruined ? 'plasterOld' : OLD.includes(o.id) && tone !== 1 ? 'woodAged' : WALL[tone]);
   terrace(kb, w, inner, h);
   doorAt(kb, tone === 1 ? w * 0.18 : 0, inner / 2 + 0.03);
   for (const x of tone === 1 ? [-w * 0.27] : [-w * 0.31, w * 0.31]) windowAt(kb, x, 1.9, inner / 2 + 0.04, ruined, rand);
@@ -89,9 +90,9 @@ function house(k, o, ruined, rand) {
 
 function warung(k, o, ruined, rand) {
   const { w, d } = o;
-  k.box('stone', w + 0.4, 1.4, d + 2.6, 0, -0.55, 1.1); k.box('woodDark', w + 0.2, 0.12, d + 2.4, 0, 0.14, 1.1);
-  k.box('wood', w, 3, 0.25, 0, 1.6, -d / 2);
-  for (const s of [-1, 1]) { k.box('wood', 0.25, 3, d - 1.4, s * w / 2, 1.6, -0.7); for (const z of [-d / 2, d / 2]) k.box('woodDark', 0.28, 3.1, 0.28, s * w / 2, 1.65, z); }
+  k.box('stoneBase', w + 0.4, 1.4, d + 2.6, 0, -0.55, 1.1); k.box('woodFloor', w + 0.2, 0.12, d + 2.4, 0, 0.14, 1.1);
+  k.box('woodWorn', w, 3, 0.25, 0, 1.6, -d / 2);
+  for (const s of [-1, 1]) { k.box('woodWorn', 0.25, 3, d - 1.4, s * w / 2, 1.6, -0.7); for (const z of [-d / 2, d / 2]) k.box('woodDark', 0.28, 3.1, 0.28, s * w / 2, 1.65, z); }
   k.box('woodDark', w + 0.3, 0.3, 0.3, 0, 3.15, d / 2);
   roof(k, w, d, 3.25, ruined ? 'roofRot' : 'roofBrown', { steps: 6, rise: 0.3, hole: ruined ? (i, s) => i === 2 && s > 0 : null });
   // kanopi merah-putih
@@ -125,7 +126,7 @@ function ronda(k, o, ruined) {
 
 function well(k, o, ruined) {
   k.box('cobble', 4, 1, 4, 0, -0.42, 0);
-  for (const [x, z, w, d] of [[0, 0.8, 1.9, 0.35], [0, -0.8, 1.9, 0.35], [0.8, 0, 0.35, 1.25], [-0.8, 0, 0.35, 1.25]]) { k.box('stone', w, 0.95, d, x, 0.55, z); k.box('rock', w + 0.12, 0.14, d + 0.12, x, 1.08, z); }
+  for (const [x, z, w, d] of [[0, 0.8, 1.9, 0.35], [0, -0.8, 1.9, 0.35], [0.8, 0, 0.35, 1.25], [-0.8, 0, 0.35, 1.25]]) { k.box('stone', w, 0.95, d, x, 0.55, z); k.box('concrete', w + 0.12, 0.14, d + 0.12, x, 1.08, z); }
   k.box('water', 1.25, 0.06, 1.25, 0, 0.5, 0);
   for (const x of [-1.15, 1.15]) k.box('woodDark', 0.22, 2.6, 0.22, x, 1.4, 0);
   k.box('wood', 2.5, 0.18, 0.18, 0, 2.15, 0); k.box('woodDark', 0.1, 0.5, 0.1, 1.38, 2.0, 0); k.box('woodDark', 0.35, 0.1, 0.1, 1.5, 1.78, 0); // engkol
@@ -137,7 +138,7 @@ function well(k, o, ruined) {
 
 function balai(k, o, ruined, rand) {
   const { w, d } = o;
-  k.box('stone', w + 0.4, 1.7, d + 0.4, 0, -0.35, 0); k.box('woodPale', w, 0.14, d, 0, 0.55, 0);
+  k.box('stone', w + 0.4, 1.7, d + 0.4, 0, -0.35, 0); k.box('woodFloor', w, 0.14, d, 0, 0.55, 0);
   for (let i = 0; i < 3; i++) k.box('stone', 3.6, 0.18, 0.4, 0, 0.45 - i * 0.18, d / 2 + 0.35 + i * 0.35);
   k.box(ruined ? 'plasterOld' : 'plaster', w, 3, 0.25, 0, 2.1, -d / 2);
   for (const x of [-w / 2 + 0.2, -w / 4, w / 4, w / 2 - 0.2]) for (const z of [-d / 2 + 0.2, d / 2 - 0.2]) k.box('wood', 0.3, 3.2, 0.3, x, 2.2, z);
@@ -165,7 +166,7 @@ function mushola(k, o, ruined, rand) {
 function barn(k, o, ruined) {
   const { w, d } = o;
   for (const x of [-w / 2 + 0.3, 0, w / 2 - 0.3]) for (const z of [-d / 2 + 0.3, d / 2 - 0.3]) { k.box('stone', 0.6, 0.9, 0.6, x, 0, z); k.box('woodDark', 0.3, 0.8, 0.3, x, 0.7, z); }
-  k.box('wood', w, 0.2, d, 0, 1.1, 0); k.box(ruined ? 'woodRot' : 'woodPale', w - 0.4, 2.2, d - 0.4, 0, 2.3, 0);
+  k.box('wood', w, 0.2, d, 0, 1.1, 0); k.box(ruined ? 'woodRot' : 'woodAged', w - 0.4, 2.2, d - 0.4, 0, 2.3, 0);
   for (let x = -w / 2 + 0.4; x < w / 2; x += 0.75) k.box('wood', 0.1, 2.2, 0.06, x, 2.3, d / 2 - 0.17);
   k.box('black', 1.3, 1.6, 0.06, 0, 2.0, d / 2 - 0.15); k.box('wood', 0.65, 1.6, 0.1, -0.98, 2.0, d / 2 - 0.1);
   for (const x of [-0.4, 0.4]) k.box('woodDark', 0.08, 1.8, 0.1, x, 0.6, d / 2 + 0.5); for (let y = 0.2; y < 1.3; y += 0.3) k.box('woodDark', 0.8, 0.07, 0.1, 0, y, d / 2 + 0.5);
@@ -177,19 +178,19 @@ function barn(k, o, ruined) {
 /** Rumah tua tanpa simbol keagamaan: tangga batu, kayu lapuk, kain pudar, lentera minyak. */
 function punden(k, o, ruined, rand) {
   const { w, d } = o;
-  k.box('stone', w, 2, d, 0, -0.1, -0.2); k.box('rock', w - 1, 0.3, d - 1, 0, 1.05, -0.4);
-  for (let i = 0; i < 4; i++) k.box(i % 2 ? 'stone' : 'rock', 2.6, 0.22, 0.45, 0, 0.8 - i * 0.22, d / 2 + i * 0.42);
+  k.box('stoneMoss', w, 2, d, 0, -0.1, -0.2); k.box('rock', w - 1, 0.3, d - 1, 0, 1.05, -0.4);
+  for (let i = 0; i < 4; i++) k.box(i % 2 ? 'stoneMoss' : 'rock', 2.6, 0.22, 0.45, 0, 0.8 - i * 0.22, d / 2 + i * 0.42);
   k.box('woodRot', 5, 2.6, 3.6, 0, 2.5, -1); k.box('black', 1.3, 2, 0.08, 0, 2.2, 0.82);
   for (const x of [-2.8, -1, 1, 2.8]) k.box('woodDark', 0.3, 2.8, 0.3, x, 2.6, 1.9);
   roof(k, 6, 5, 3.95, 'roofRot', { steps: 6, rise: 0.36, hole: (i, s) => i === 4 && s > 0 });
-  for (const x of [-2.2, 2.2]) { k.box('red', 0.4, 1.3, 0.06, x, 3.2, 2.05); k.box('rock', 0.55, 0.9, 0.55, x * 0.8, 1.6, 2.4); k.box('lamp', 0.2, 0.26, 0.2, x * 0.8, 2.18, 2.4); }
+  for (const x of [-2.2, 2.2]) { k.box('fabricFaded', 0.4, 1.3, 0.06, x, 3.2, 2.05); k.box('rock', 0.55, 0.9, 0.55, x * 0.8, 1.6, 2.4); k.box('lamp', 0.2, 0.26, 0.2, x * 0.8, 2.18, 2.4); }
   for (let i = 0; i < 26; i++) k.box('leafDark', 0.3, 0.3 + rand() * 0.9, 0.16, (rand() - 0.5) * w, 0.9 + rand() * 0.3, -d / 2 - 0.2 + (rand() < 0.5 ? 0 : d));
   PROPS.tong({ box: (m, sx, sy, sz, x, y, z) => k.box(m, sx, sy, sz, x - 3.2, y + 1.15, z + 1.5) });
 }
 
 function abandoned(k, o, ruined, rand) {
   const { w, d } = o;
-  k.box('rock', w + 0.3, 1.4, d + 0.3, 0, -0.45, 0);
+  k.box('stoneMoss', w + 0.3, 1.4, d + 0.3, 0, -0.45, 0);
   for (const [x, z, sx, sz, h] of [[0, -d / 2, w, 0.25, 3], [-w / 2, 0, 0.25, d, 2.7], [w / 2, -1, 0.25, d - 2, 1.8], [-w / 4 - 0.6, d / 2, w / 2 - 1.2, 0.25, 2.8], [w / 4 + 0.6, d / 2, w / 2 - 1.2, 0.25, 2.2]]) k.box('plasterOld', sx, h, sz, x, 0.25 + h / 2, z);
   k.box('black', w - 0.6, 0.1, d - 0.6, 0, 0.3, 0); k.box('black', 2.4, 2.4, 0.1, 0, 1.5, -d / 2 + 0.2);
   for (const x of [-w / 2, -1.25, 1.25, w / 2]) k.box('woodRot', 0.26, 3.1, 0.26, x, 1.7, d / 2);

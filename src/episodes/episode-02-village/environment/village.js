@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Builder, rng } from '../../../core/AssetManager.js';
 import { kit, beam, pagar, PROPS, FLORA } from './assets.js';
 import { buildBuilding } from './buildings.js';
-import { materials, setLamps } from './materials.js';
+import { materials, setLamps, adopt, weather } from './materials.js';
 import { buildHouseShell, furnishHouse } from './house.js';
 import { addDetails } from './details.js';
 import * as L from './layout.js';
@@ -30,7 +30,7 @@ function terrain(b) {
         else if (inPlaza(cx, cz)) m = 'cobble';
         else if (road) m = road.type === 'stone' ? 'cobble' : 'dirt';
         else if (cz < FALL_Z && cx > 33 && cx < 56) m = 'cliff';
-        else if (rx < 4.5) m = 'rock';
+        else if (rx < 4.5) m = 'mud';
         else if (PADDIES.some((p) => inRect(cx, cz, p))) { m = 'soil'; }
         else if (GARDENS.some((p) => inRect(cx, cz, p))) m = 'soil';
         else m = (Math.floor(x / 5) * 7 + Math.floor(z / 4) * 13) % 5 === 0 ? 'grassDark' : 'grass';
@@ -47,14 +47,14 @@ function river(b, rand) {
     const c = z + 0.5, y = L.waterY(c);
     if (Math.abs(c - MAIN_ROAD_Z) < 3) continue;
     b.box(M.water, 6.6, 0.12, 1.02, riverX(c), y, c);
-    for (const s of [-1, 1]) if (rand() < 0.55) FLORA.batu(kit(b, riverX(c) + s * (2.9 + rand()), y - 0.15, c), rand, 1.1);
+    for (const s of [-1, 1]) if (rand() < 0.55) FLORA.batu(kit(b, riverX(c) + s * (2.9 + rand()), y - 0.15, c), rand, 1.1, 'riverRock');
     if (rand() < 0.2) b.box(M.foam, 0.8, 0.06, 0.25, riverX(c) + (rand() - 0.5) * 4, y + 0.08, c);
   }
   // air terjun: lembar air berlapis dari tebing hulu
   const x = riverX(FALL_Z), top = 1.0, low = BASE - 1.7;
   for (let i = 0; i < 16; i++) { const dx = -2.8 + i * 0.37; b.box(i % 3 ? M.water : M.foam, 0.36, top - low, 0.3 + (i % 2) * 0.18, x + dx, (top + low) / 2, FALL_Z + 0.15); }
   for (let i = 0; i < 40; i++) b.box(M.foam, 0.25 + rand() * 0.5, 0.2 + rand() * 0.4, 0.3 + rand() * 0.4, x + (rand() - 0.5) * 6, low + 0.1, FALL_Z + 0.4 + rand() * 1.4);
-  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) FLORA.batu(kit(b, x + s * (3.6 + rand()), low + i, FALL_Z + 0.3), rand, 2);
+  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) FLORA.batu(kit(b, x + s * (3.6 + rand()), low + i, FALL_Z + 0.3), rand, 2, 'riverRock');
 }
 
 function bridge(b) {
@@ -99,7 +99,7 @@ function fields(b, rand) {
   for (const [x0, z0, x1, z1] of PADDIES) {
     const y = BASE - 1, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     b.box(M.paddyWater, x1 - x0, 0.05, z1 - z0, cx, y + 0.04, cz);
-    for (const [w, d, x, z] of [[x1 - x0 + 0.5, 0.45, cx, z0], [x1 - x0 + 0.5, 0.45, cx, z1], [0.45, z1 - z0, x0, cz], [0.45, z1 - z0, x1, cz]]) b.box(M.dirt, w, 0.34, d, x, y + 0.1, z);
+    for (const [w, d, x, z] of [[x1 - x0 + 0.5, 0.45, cx, z0], [x1 - x0 + 0.5, 0.45, cx, z1], [0.45, z1 - z0, x0, cz], [0.45, z1 - z0, x1, cz]]) b.box(M.mud, w, 0.34, d, x, y + 0.1, z);
     for (let x = x0 + 0.8; x < x1 - 0.4; x += 0.55) for (let z = z0 + 0.7; z < z1 - 0.4; z += 0.45) FLORA.padi(kit(b, x + (rand() - 0.5) * 0.15, y, z), rand);
   }
   const k = kit(b, 26, BASE - 1, 39); // orang-orangan sawah
@@ -176,7 +176,7 @@ function gateAndRoads(b, ruined, rand, withCar) {
   k.sign(['SELAMAT JALAN'], 5.2, 0.9, 0, 4.55, -0.1).rotation.y = Math.PI;
   if (ruined) sign.rotation.z = -0.12;
   for (let x = BOUNDS.x0; x < BOUNDS.x1; x += 3) if (Math.abs(x - riverX(MAIN_ROAD_Z)) > 4) kit(b, x, groundY(x, MAIN_ROAD_Z), MAIN_ROAD_Z).box('white', 1.4, 0.04, 0.16, 0, 0.02, 0);
-  kit(b, riverX(MAIN_ROAD_Z), BASE, MAIN_ROAD_Z).box('rock', 10, 0.5, 6, 0, -0.25, 0);
+  kit(b, riverX(MAIN_ROAD_Z), BASE, MAIN_ROAD_Z).box('concrete', 10, 0.5, 6, 0, -0.25, 0);
   if (!withCar) return;
   const c = kit(b, CAR.x, groundY(CAR.x, CAR.z), CAR.z);
   c.box('red', 2.2, 0.8, 4.2, 0, 0.85, 0); c.box('glass', 2.0, 0.75, 2.2, 0, 1.62, -0.3); c.box('red', 2.15, 0.14, 2.3, 0, 2.06, -0.3);
@@ -265,6 +265,11 @@ function familyFinish(b, house) {
   house.roof.add(tiles.build());
 }
 
+/** Usia material per bangunan: 0 = terawat, 1 = terbengkalai. Hanya memengaruhi warna. */
+export const AGE = { 'rumah-ari': 0.25, warung: 0.4, 'rumah-01': 0.6, 'rumah-02': 0.25, 'rumah-03': 0.15, 'rumah-04': 0.8, 'rumah-05': 0.45, 'rumah-06': 0.2, 'rumah-07': 0.35, 'pos-ronda': 0.5, sumur: 0.6, 'balai-desa': 0.35, mushola: 0.12, lumbung: 0.7, punden: 0.9, 'rumah-terbengkalai': 1, 'bukit-pandang': 0.55 };
+const zones = (ruined) => [{ id: 'rumah-ari', x0: -7, x1: 10, z0: -11, z1: 3, base: -0.3 }, ...BUILDINGS.map((o) => { const a = L.aabb(o); return { id: o.id, x0: a.x0 - 1.2, x1: a.x1 + 1.2, z0: a.z0 - 1.2, z1: a.z1 + 1.2, base: L.baseY(o) }; })]
+  .map((z) => ({ ...z, age: Math.min(1, (AGE[z.id] ?? 0.3) + (ruined ? 0.4 : 0)) }));
+
 export function createVillage(state = 'normal', { car: withCar = true } = {}) {
   const ruined = state === 'ruined', b = new Builder(), rand = rng(2002);
   terrain(b); river(b, rng(5)); bridge(b); drainage(b);
@@ -288,7 +293,7 @@ export function createVillage(state = 'normal', { car: withCar = true } = {}) {
   }
   const moon = new THREE.Mesh(new THREE.BoxGeometry(7, 7, 0.5), materials().moon);
   moon.position.set(-55, 55, -140); b.add(moon);
-  const group = b.build();
+  const group = weather(adopt(b.build()), zones(ruined));
   /** k = 0 siang .. 1 malam. Hanya cahaya; tidak ada geometri yang berubah. */
   const setTime = (k, night = k > 0.8) => { setLamps(ruined ? 0 : k); for (const l of lamps) l.intensity = l.userData.full * k; moon.visible = night; };
   return { group, house, lamps, setTime };
