@@ -40,11 +40,12 @@ function load(who) {
 }
 const prop = new THREE.Vector3(3.5, 1, 4), mover = new THREE.Object3D(); let clock = 0;
 const door = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2, 0.1), new THREE.MeshStandardMaterial({ color: 0x4a2a18 })); door.position.set(3.5, 1, 4);
-const ball = new THREE.Mesh(new THREE.SphereGeometry(0.15), new THREE.MeshStandardMaterial({ color: 0xd6a94a })); mover.add(ball); scene.add(door, mover);
+const ball = new THREE.Mesh(new THREE.SphereGeometry(0.15), new THREE.MeshStandardMaterial({ color: 0xd6a94a })); mover.add(ball); scene.add(door, mover); door.visible = mover.visible = false;
 const each2 = (fn) => each((a) => fn(a.personality, a));
 let action2 = 'netral';
 function play(key = 'feel:neutral') {
   action2 = key; const [kind, id] = key.split(':');
+  door.visible = id === 'pintu'; mover.visible = id === 'benda bergerak';
   const by = Object.fromEntries(cast.map((a) => [a.ch.def.name, a.ch.object]));
   each2((s, a) => {
     s.reset(); a.look(null); a.set('idle'); s.family = { ari: by.ari, children: by.lina ?? by.ari };
@@ -76,6 +77,12 @@ for (const [key, list] of Object.entries(GROUPS)) {
   sel.append(new Option(label, ''), ...Object.keys(list).map((k) => new Option(k, k)));
   sel.onchange = () => sel.value && play(kind + ':' + sel.value); bar.append(sel);
 }
+const light = document.createElement('select');
+const LIGHTS = { netral: [0xffffff, 0xffffff, 1.6, 0x9aa3b0], hangat: [0xffc98a, 0xffe0c0, 1.2, 0x6a5648], dingin: [0x9fc0ff, 0xc0d4ff, 1.2, 0x44546e], horor: [0xb04a4a, 0x38405a, 0.6, 0x0c0e16] };
+light.append(...Object.keys(LIGHTS).map((k) => new Option('cahaya ' + k, k)));
+window.setLight = light.onchange = (e) => { const [key, fill, level, bg] = LIGHTS[typeof e === 'string' ? e : light.value]; sun.color.set(key); sun.intensity = level; const hemi = scene.children.find((o) => o.isHemisphereLight); hemi.color.set(fill); hemi.intensity = level; scene.background.set(bg); };
+const calm = document.createElement('button'); calm.textContent = 'Tenang'; calm.onclick = () => each((a) => a.personality.calmDown());
+bar.append(light, calm);
 const again = document.createElement('button'); again.textContent = 'Ulangi'; again.onclick = () => play(action2); bar.append(again);
 $('who').onchange = () => { load($('who').value); play(action2); };
 $('cam').onchange = () => setView($('cam').value);

@@ -14,8 +14,8 @@ with sync_playwright() as p:
     pg.goto('http://127.0.0.1:8765/acting.html?manual&w=960&h=420'); pg.wait_for_function('window.api')
     def step(n): pg.evaluate(f'for(let i=0;i<{n};i++)api.frame(1/30)')
     def save(path): pathlib.Path(path).write_bytes(base64.b64decode(pg.evaluate('api.shot()').split(',')[1]))
-    for key in ['feel:smile', 'grin:laughing', 'fear:scared', 'feel:thinking', 'feel:angry']:
-        pg.evaluate(f'api.play("{key}")'); step(30); save(out / (key.replace(':', '-') + '.png'))
+    for key in ['feel:smile', 'grin:laughing', 'grin:warm', 'fear:scared', 'feel:thinking', 'feel:angry', 'scene:strangeSound', 'scene:surprise', 'scene:notice', 'scene:protect', 'scene:relief', 'feel:happy', 'feel:nervous'] + ['fear:' + k for k in ['uneasy', 'concerned', 'nervous', 'afraid', 'terrified', 'panic']]:
+        pg.evaluate(f'api.play("{key}")'); step(75); save(out / (key.replace(':', '-') + '.png'))
     for who in ['ari', 'lina', 'father', 'mother']:
         pg.evaluate(f'api.load("{who}"); api.play("fear:scared")'); step(45); save(out / f'{who}.png')
     tmp = pathlib.Path(tempfile.mkdtemp()); pg.evaluate('api.load("all")'); n = 0

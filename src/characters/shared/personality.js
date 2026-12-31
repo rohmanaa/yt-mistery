@@ -10,10 +10,10 @@ import { rng } from '../../core/AssetManager.js';
 // hold: lama emosi · calm: detik pulih · asym: alis tak simetris · eye: bukaan mata · head: respons kepala
 // shift: jeda lirikan · range: lebar lirikan · amp: amplitudo tubuh · rate: tempo napas
 export const PROFILES = {
-  ari: { react: 0.15, pause: 0.25, power: 0.95, ease: 0.28, hold: 2.2, calm: 1.2, asym: 0.07, eye: 1.0, head: 1.15, shift: 1.1, range: 0.9, amp: 1.0, rate: 1.05, curiosity: 0.85, confidence: 0.8, caution: 0.3, check: null, fear: 'brace', back: 0.3, fidget: 0.5 },
-  lina: { react: 0.22, pause: 0.5, power: 1.0, ease: 0.36, hold: 3.0, calm: 2.4, asym: 0.02, eye: 1.12, head: 1.0, shift: 1.8, range: 0.7, amp: 0.9, rate: 1.2, curiosity: 0.9, confidence: 0.35, caution: 0.7, check: 'ari', fear: 'shrink', back: 0.6, fidget: 1.0 },
-  father: { react: 0.45, pause: 0.8, power: 0.6, ease: 0.65, hold: 2.6, calm: 1.6, asym: 0.0, eye: 0.93, head: 0.6, shift: 3.4, range: 0.4, amp: 0.6, rate: 0.75, curiosity: 0.45, confidence: 0.85, caution: 0.75, check: null, fear: 'guard', back: 0, fidget: 0.15 },
-  mother: { react: 0.28, pause: 0.4, power: 0.85, ease: 0.45, hold: 2.8, calm: 2.0, asym: 0.015, eye: 1.04, head: 0.85, shift: 1.6, range: 0.6, amp: 0.8, rate: 0.95, curiosity: 0.55, confidence: 0.6, caution: 0.85, check: 'children', fear: 'gather', back: 0, fidget: 0.6 },
+  ari: { react: 0.15, pause: 0.25, power: 0.95, ease: 0.28, hold: 2.2, calm: 1.2, asym: 0.07, eye: 1.0, head: 1.15, shift: 1.1, range: 0.9, amp: 1.0, rate: 1.05, curiosity: 0.85, confidence: 0.8, caution: 0.3, check: null, fear: 'brace', back: 0.3, fidget: 0.5, fearFace: 0.85, grin: 1.0 },
+  lina: { react: 0.22, pause: 0.5, power: 1.0, ease: 0.36, hold: 3.0, calm: 2.4, asym: 0.02, eye: 1.12, head: 1.0, shift: 1.8, range: 0.7, amp: 0.9, rate: 1.2, curiosity: 0.9, confidence: 0.35, caution: 0.7, check: 'ari', fear: 'shrink', back: 0.6, fidget: 1.0, fearFace: 1.1, grin: 1.0 },
+  father: { react: 0.45, pause: 0.8, power: 0.6, ease: 0.65, hold: 2.6, calm: 1.6, asym: 0.0, eye: 0.93, head: 0.6, shift: 3.4, range: 0.4, amp: 0.6, rate: 0.75, curiosity: 0.45, confidence: 0.85, caution: 0.75, check: null, fear: 'guard', back: 0, fidget: 0.15, fearFace: 0.65, grin: 1.4 },
+  mother: { react: 0.28, pause: 0.4, power: 0.85, ease: 0.45, hold: 2.8, calm: 2.0, asym: 0.015, eye: 1.04, head: 0.85, shift: 1.6, range: 0.6, amp: 0.8, rate: 0.95, curiosity: 0.55, confidence: 0.6, caution: 0.85, check: 'children', fear: 'gather', back: 0, fidget: 0.6, fearFace: 0.95, grin: 1.1 },
 };
 
 // nama: [preset wajah, skala intensitas, pose badan]
@@ -28,13 +28,38 @@ export const MOODS = {
 export const SMILES = {
   subtle: ['senyum tipis', 0.5, 0.8, 2, 0, 0, 0], gentle: ['senyum sopan', 0.7, 0.6, 2.5, 0, 0, 0.05], confident: ['yakin', 0.9, 0.3, 2, 0, 0, -0.08],
   nervous: ['senyum sopan', 0.6, 0.2, 1.4, 0.02, 3, 0.1], forced: ['e senyum', 0.45, 0.1, 1.2, 0, 0, 0], happy: ['senang', 0.85, 0.3, 2.5, 0.02, 2, -0.04],
+  warm: ['senang', 0.75, 0.7, 3, 0, 0, 0.07], proud: ['e senyum', 0.9, 0.4, 2.8, 0, 0, -0.14], reassuring: ['senyum sopan', 1, 0.5, 3, 0.012, 1.2, 0.13],
   laughing: ['senang', 1, 0.2, 2.4, 0.11, 4.5, -0.16], suppressed: ['senang', 0.5, 0.4, 1.8, 0.07, 6, 0.2], awkward: ['senyum sopan', 1, 0.15, 1.6, 0.05, 3.5, 0.08],
 };
-// kekuatan 0..1, napas
+// kekuatan 0..1, napas, lalu pola akting tiap tingkat
 export const FEAR = {
-  uneasy: ['curiga', 0.4, 'normal'], concerned: ['khawatir', 0.6, 'normal'], nervous: ['khawatir', 0.9, 'rapid'], afraid: ['takut', 0.6, 'rapid'],
-  scared: ['takut', 0.85, 'rapid'], terrified: ['panik', 0.85, 'hold'], panic: ['panik', 1, 'rapid'],
+  // delay: jeda sebelum badan bergerak · scan: toleh kepala · sway: pindah tumpuan · step: mundur · stride: panjang langkah · shake: gemetar · own: porsi gaya pribadi
+  uneasy: { face: 'curiga', power: 0.4, breath: 'normal', delay: 0.5, scan: 0.22, scanHz: 0.25, sway: 0, step: 0, stride: 0.92, shake: 0, hand: 0, own: 0,
+    pose: { BothShoulder: 0.07, Head: [0, 0, 0.04] } },
+  concerned: { face: 'khawatir', power: 0.6, breath: 'slow', delay: 0.8, scan: 0.05, scanHz: 0.2, sway: 0, step: 0, stride: 0.85, shake: 0, hand: 0, own: 0,
+    pose: { Spine: [0.09, 0, 0], Head: [0.02, 0, 0.24], RightUpperArm: [-1.0, 0, -0.35], RightForearm: [-1.95, 0, 0] } },
+  nervous: { face: 'khawatir', power: 0.9, breath: 'rapid', delay: 0.25, scan: 0.35, scanHz: 0.8, sway: 0.08, step: 0, stride: 0.8, shake: 0, hand: 1, own: 0,
+    pose: { BothShoulder: 0.14, Spine: [0.12, 0, 0], BothUpperArm: [-0.45, 0, -0.22], BothForearm: [-1.4, 0, 0] } },
+  afraid: { face: 'takut', power: 0.6, breath: 'slow', delay: 0.6, scan: 0.1, scanHz: 0.4, sway: 0, step: 0.2, stride: 0.72, shake: 0, hand: 0.3, own: 0.35,
+    pose: { BothShoulder: 0.28, Spine: [-0.03, 0, 0], Head: [0.08, 0, -0.08], BothUpperArm: [0.05, 0, 0.12], BothForearm: [-0.45, 0, 0] } },
+  scared: { face: 'takut', power: 0.85, breath: 'rapid', delay: 0.15, scan: 0, scanHz: 0, sway: 0, step: 0.5, stride: 0.7, shake: 0, hand: 0.3, own: 0.6,
+    pose: { Spine: [-0.18, 0, 0.05], Head: [0.14, 0, 0], BothShoulder: 0.2, BothUpperArm: [-1.15, 0, 0.25], BothForearm: [-1.0, 0, 0] } },
+  terrified: { face: 'panik', power: 0.85, breath: 'hold', delay: 0.1, scan: 0, scanHz: 0, sway: 0.02, step: 0.25, stride: 0.5, shake: 1, hand: 0, own: 0.7,
+    pose: { Spine: [0.2, 0, -0.08], Head: [0.05, 0, 0.16], BothShoulder: 0.34, BothUpperArm: [-1.35, 0, -0.3], BothForearm: [-1.95, 0, 0] } },
+  panic: { face: 'panik', power: 1, breath: 'rapid', delay: 0, scan: 0.6, scanHz: 2.2, sway: 0.11, step: 0.8, stride: 1.1, shake: 0.4, hand: 0, own: 0.5,
+    pose: { Spine: [-0.14, 0.12, 0], Head: [-0.14, 0, 0], BothShoulder: 0.22, BothUpperArm: [-0.8, 0, 1.15], BothForearm: [-0.8, 0, 0] } },
 };
+/** Pose tingkat takut digabung dengan gaya pribadi (brace/shrink/guard/gather). */
+function mergePose(base, own, k) {
+  if (!k) return base;
+  const out = {};
+  for (const key of new Set([...Object.keys(base), ...Object.keys(own)])) {
+    const a = base[key], b = own[key];
+    if (key === 'BothShoulder') out[key] = (a ?? 0) * (1 - k) + (b ?? a ?? 0) * k;
+    else out[key] = [0, 1, 2].map((i) => (a?.[i] ?? 0) * (1 - k) + (b?.[i] ?? a?.[i] ?? 0) * k);
+  }
+  return out;
+}
 // [putaran/detik, kedalaman]
 export const BREATH = { normal: [0.28, 1], slow: [0.16, 1.3], deep: [0.2, 2.4], rapid: [0.85, 1.4], exhausted: [0.55, 2.8], hold: [0, 0] };
 
@@ -71,13 +96,13 @@ export class Personality {
   constructor(a, seed = 1) {
     this.a = a; this.name = a.ch.def.name; this.p = { ...PROFILES[this.name] };
     if (!PROFILES[this.name]) throw new Error('belum ada profil: ' + this.name);
-    this.seed = seed; this.family = {}; this.chin = new THREE.Vector3(1.25, -0.42, 1.42);
+    this.seed = seed; this.family = {}; this.stride0 = a.loco.strideScale; this.chin = new THREE.Vector3(1.25, -0.42, 1.42);
     this.reset();
   }
   reset() {
     this.rand = rng((this.seed * 7919 + this.name.length * 104729 + this.name.charCodeAt(0)) % 2147483646 + 1);
     this.t = 0; this.queue = []; this.body = null; this.shown = null; this.w = 0; this.goal = 0;
-    this.smile = null; this.arms = 1; this.breath = 'normal'; this.phase = this.rand(); this.gazeMode = null; this.point = null; this.glance = 0; this.next = 0.5; this.stage = 'idle';
+    this.smile = null; this.arms = 1; this.level = null; this.torso = 0; this.pitch = 0; this.since = 0; this.a.loco.strideScale = this.stride0; this.breath = 'normal'; this.phase = this.rand(); this.gazeMode = null; this.point = null; this.glance = 0; this.next = 0.5; this.stage = 'idle';
   }
   face(preset, power, ease = this.p.ease, hold = Infinity) {
     const ch = this.a.ch, p = this.p;
@@ -107,18 +132,40 @@ export class Personality {
     this.queue = []; this.pose(null);
     this.smile = { s, t: 0, dur: s[3] * (p.hold / 2.5), amp: s[4] * p.amp };
     this.face(s[0], s[1] * k, s[2] * (0.5 + p.ease), this.smile.dur);
+    this.a.ch.fx.to.mw *= p.grin; this.a.ch.fx.to.mh *= p.grin;
+    if (p.grin > 1.2) this.pose('relaxed', 0.7);
     return true;
   }
-  fear(level) {
+  /** flee: titik ancaman; pada panic karakter lari menjauh lewat lokomosi Stage 03. */
+  fear(level, { flee = null } = {}) {
     const f = FEAR[level]; if (!f) return false;
-    this.queue = []; this.smile = null; this.breath = f[2]; this.mood = level;
-    // Ari menahan diri, Ayah paling tertutup
-    this.face(f[0], f[1] * this.p.power * (1.1 - this.p.confidence * 0.2));
-    this.pose(this.p.fear, f[1]);
+    const p = this.p, a = this.a;
+    this.queue = []; this.smile = null; this.mood = level; this.level = null; this.pose(null);
+    this.breath = f.breath;
+    this.face(f.face, f.power * p.fearFace);
+    if (p.check && this.family[p.check] && f.own > 0) this.gaze(this.family[p.check]); else if (f.scan > 0.2) this.gaze('search');
+    let at = this.t + p.react * 0.5 + f.delay * (p.caution + 0.4);
+    this.queue.push({ at, stage: 'body', run: () => {
+      this.level = f;
+      this.pose(mergePose(f.pose, BODY[p.fear], f.own), 1);
+      a.loco.strideScale = this.stride0 * f.stride;
+      const o = a.ch.object.position, step = f.step * p.back * 1.6;
+      if (flee && level === 'panic') {
+        const h = Math.atan2(o.x - flee.x, o.z - flee.z);
+        a.move('panic', { x: o.x + Math.sin(h) * 6, z: o.z + Math.cos(h) * 6 });
+      } else if (step > 0.05 && !a.loco.busy) a.move('backWalk', { x: o.x - Math.sin(a.heading) * step, z: o.z - Math.cos(a.heading) * step });
+    } });
     return true;
+  }
+  /** Pulih ke normal; makin tinggi tingkat takut makin lama. */
+  calmDown() {
+    const slow = this.level ? 1 + Object.values(FEAR).indexOf(this.level) * 0.25 : 1;
+    this.queue = []; this.level = null; this.mood = null; this.smile = null; this.breath = 'normal';
+    this.face('netral', 1, this.p.calm * slow); this.pose(null); this.gaze(null); this.a.loco.strideScale = this.stride0;
   }
   /** pandangan: 'left'|'right'|'up'|'down'|'behind'|'avoid'|'search'|Vector3|Object3D|null */
   gaze(target) {
+    if (target !== this.gazeMode) this.since = 0;
     this.gazeMode = target;
     if (!target) { this.a.look(null); setEyeDirection(this.a.ch, null); }
   }
@@ -150,13 +197,28 @@ export class Personality {
     this.t += dt;
     while (this.queue.length && this.t >= this.queue[0].at) { const q = this.queue.shift(); this.stage = q.stage; q.run(); }
     this.look(dt);
+    // 3. bahu dan torso menyusul, lebih lambat; hanya bila sudutnya besar
+    const yaw = this.gazeMode && this.since > 0.3 + p.ease * 0.4 ? this.yaw : 0;
+    const want = Math.sign(yaw) * Math.min(0.55, Math.max(0, Math.abs(yaw) - 0.45) * 0.6);
+    this.torso += (want - this.torso) * Math.min(1, dt * 1.6 / p.ease * 0.6);
+    this.pitch += ((this.pitchGoal ?? 0) - this.pitch) * Math.min(1, dt * 5);
+    pose.add('Spine', 0, this.torso * 0.6).add('Chest', 0, this.torso * 0.4).add('Head', this.pitch);
+    const L = this.level;
+    const kin = L && L.own > 0 && p.check && this.family[p.check];
+    if (kin) { const g = this.t % (p.shift * 1.8) < p.shift * 0.55 ? kin : null; if (g !== this.gazeMode) this.gaze(g); }
+    if (L) { // pola per tingkat: toleh waspada, pindah tumpuan, gemetar
+      const t = this.t;
+      pose.add('Head', 0, Math.sin(t * L.scanHz * Math.PI * 2) * L.scan * p.head, 0);
+      pose.add('Spine', 0, 0, Math.sin(t * 2.6 * p.rate) * L.sway);
+      pose.add('Chest', Math.sin(t * 29) * 0.012 * L.shake, 0, Math.sin(t * 23) * 0.014 * L.shake);
+    }
     // bobot pose dilandaikan; pose lama memudar saat pose baru masuk
     const k = Math.min(1, dt / Math.max(0.05, p.ease * 0.5));
     this.w += (this.goal - this.w) * k; if (this.sw) this.sw -= this.sw * k;
     this.arms += ((!this.a.loco.busy && !this.a.held && !this.a.book ? 1 : 0) - this.arms) * Math.min(1, 6 * dt);
-    // gerak tangan kecil hanya saat gugup/takut
-    if (this.a.ch.rig.LeftHand && ['nervous', 'worried', 'uneasy', 'concerned', 'afraid', 'scared'].includes(this.mood)) {
-      const f = Math.sin(this.t * 7 * p.rate) * Math.max(0, Math.sin(this.t * 1.1)) * 0.18 * p.fidget;
+    const hand = this.level?.hand ?? (['nervous', 'worried'].includes(this.mood) ? 1 : 0);
+    if (hand) {
+      const f = Math.sin(this.t * 7 * p.rate) * Math.max(0, Math.sin(this.t * 1.1)) * 0.2 * p.fidget * hand;
       pose.add('LeftHand', f, 0, 0).add('RightHand', -f * 0.6, 0, 0);
     }
     if (this.shown) this.apply(pose, this.shown, this.sw);
@@ -188,7 +250,7 @@ export class Personality {
     if (w < 0.005) return;
     // saat bergerak atau memegang benda, lengan tidak diambil alih (bobot dilandaikan)
     const aw = w * this.arms;
-    for (const [key, v] of Object.entries(BODY[name] ?? {})) {
+    for (const [key, v] of Object.entries((typeof name === 'string' ? BODY[name] : name) ?? {})) {
       const names = key.startsWith('Both') ? [['Left' + key.slice(4), 1], ['Right' + key.slice(4), -1]] : [[key, 1]];
       for (const [j, sign] of names) {
         if (key === 'BothShoulder') pose.move(j, 0, v * w, 0);
@@ -199,6 +261,11 @@ export class Personality {
         }
       }
     }
+    const book = this.a.ch.props.book;
+    if (book && !this.a.book && this.arms > 0.01) { // buku dibawa rendah di sisi badan selama berakting
+      const k = Math.min(1, aw / this.p.amp);
+      for (const [j, to] of [['LeftUpperArm', [0.05, 0, 0.22]], ['LeftForearm', [-0.3, 0, 0]]]) { const r = pose.r[j] ?? [0, 0, 0]; pose.r[j] = r.map((v, i) => v + (to[i] - v) * k); }
+    }
     if (name === 'thinking' && this.arms > 0.01) reachArm(pose, 'Right', this.chin, Math.min(1, aw / this.p.amp));
   }
   look(dt) {
@@ -206,17 +273,27 @@ export class Personality {
     let g = this.gazeMode;
     this.next -= dt;
     if (this.next <= 0) { this.next = p.shift * (0.7 + this.rand() * 0.6); this.glance = (this.rand() - 0.5) * 2 * p.range; }
-    if (g === 'search') return setEyeDirection(a.ch, [this.glance, 0]);
-    if (!g) { if (!a.loco.busy) setEyeDirection(a.ch, this.mood === 'thinking' ? [p.range, 0.6] : [this.glance * 0.6, 0]); return; }
+    if (g === 'search') { this.yaw = 0; this.pitchGoal = 0; return setEyeDirection(a.ch, [this.glance, 0]); }
+    if (!g) { this.turned = false; this.yaw = 0; this.pitchGoal = 0; if (!a.loco.busy) setEyeDirection(a.ch, this.mood === 'thinking' ? [p.range, 0.6] : [this.glance * 0.6, 0]); return; }
+    this.since += dt;
     const point = (this.point ??= new THREE.Vector3());
-    if (GAZE[g]) {
-      const [yaw, y] = GAZE[g], h = o.rotation.y + yaw;
-      point.set(o.position.x + Math.sin(h) * 3, o.position.y + 1, o.position.z + Math.cos(h) * 3);
-      setEyeDirection(a.ch, [Math.max(-1, Math.min(1, yaw)), y]);
-    } else {
+    let yaw, pitch = 0;
+    if (GAZE[g]) { yaw = GAZE[g][0]; pitch = -GAZE[g][1] * 0.26; }
+    else {
       if (g.isObject3D) g.getWorldPosition(point); else point.copy(g);
-      setEyeDirection(a.ch, null);
+      const dx = point.x - o.position.x, dz = point.z - o.position.z;
+      yaw = Math.atan2(dx, dz) - o.rotation.y; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
     }
+    this.yaw = yaw; this.pitchGoal = pitch;
+    // 1. mata lebih dulu
+    if (this.since < 0.14 + p.ease * 0.2) return setEyeDirection(a.ch, [Math.max(-1, Math.min(1, yaw * 1.6)), GAZE[g]?.[1] ?? 0]);
+    setEyeDirection(a.ch, GAZE[g] && !yaw ? [0, GAZE[g][1]] : null);
+    // 4. pinggul (badan berputar) hanya untuk sudut besar
+    if (Math.abs(yaw) > 2 && this.since > 0.5 + p.react && !a.loco.busy && g !== 'behind' && !Object.values(this.family).includes(g)) a.heading = o.rotation.y + yaw * 0.6;
+    if (g === 'behind' && this.since > 0.5 + p.react && !this.turned && !a.loco.busy) { a.heading = o.rotation.y + 1.3; this.turned = true; }
+    // 2. kepala/leher mengikuti sisa sudut setelah torso
+    const h = o.rotation.y + yaw - this.torso;
+    point.set(o.position.x + Math.sin(h) * 3, o.position.y + 1, o.position.z + Math.cos(h) * 3);
     a.look(point);
   }
 }

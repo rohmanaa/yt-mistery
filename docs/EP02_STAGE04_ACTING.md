@@ -16,3 +16,11 @@ Perbaikan V1.1: mulut berdenyut saat tertawa, senyum lebih lebar, pose berpikir 
 V1.2: Lina dan Ari mundur selangkah saat kaget/takut, gerak tangan kecil saat gugup, lengan berbaur halus saat bergerak, showcase bisa menatap karakter/pintu/benda bergerak.
 
 Belum: dipasang di adegan EP02; tawa tanpa suara; senyum Ayah masih halus; buku Lina masih menutupi sebagian gestur; FPS perangkat nyata belum diukur.
+
+## Stage 04A
+- Tatapan bertahap: mata, kepala/leher, torso; badan berputar hanya untuk sudut besar.
+- Tujuh tingkat takut punya pose, toleh, tumpuan, gemetar, jeda, mundur, panjang langkah, dan napas sendiri; digabung dengan gaya tiap karakter. `fear('panic', {flee})` lari menjauh.
+- Buku Lina dibawa rendah di sisi badan selama berakting; senyum baru warm/proud/reassuring; senyum Ayah diperlebar.
+- acting.html: pilihan cahaya, tombol Tenang.
+- Uji netralitas kaki kini memakai emosi tanpa efek gait (takut memang mengubah langkah); ditambah uji kaki tidak menembus lantai.
+- Terbuka: ekspresi sulit dibaca pada cahaya horor; uneasy hampir mirip netral; tabrakan sendi belum diuji otomatis; penilaian natural perlu mata pemilik; belum dipasang di adegan.
