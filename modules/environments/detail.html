@@ -1,0 +1,62 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Environment Viewer</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../../shared/studio.css">
+<style>#stage{width:100%;touch-action:none}#stage canvas{display:block;width:100%;height:auto}.tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tools>*{font:inherit;padding:8px}@media(max-width:800px){.detail-grid{grid-template-columns:1fr}}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head>
+<body><div id="app" class="studio-shell"></div><script type="module">
+import {DataLoader} from '../../shared/data-loader.js';
+import {nav} from '../../shared/studio-nav.js';
+const app = document.querySelector('#app'), $ = (i) => document.getElementById(i);
+app.innerHTML = nav('environments', '../../') + `<main class="main"><div class="topbar"><h1 id="name">Environment</h1><a class="btn" href="index.html">Environment Library</a></div><div class="detail-grid"><section><div id="stage">Memuat lokasi…</div><div class="tools" id="tools"></div></section><aside class="panel" id="info"></aside></div></main>`;
+try {
+  const list = await new DataLoader('../..').loadRegistry('environment');
+  const id = new URLSearchParams(location.search).get('id') ?? list[0].id, env = list.find((x) => x.id === id);
+  if (!env) throw new Error('ID environment tidak terdaftar: ' + id);
+  $('name').textContent = env.name;
+  // sumber adegan asli tiap environment; hanya dibaca, tidak diubah
+  const SOURCES = {
+    'rivermist-hotel': ['../../src/episodes/episode-01-hotel/scenes/index.js'],
+    'rivermist-village': ['../../src/episodes/episode-02-village/scenes/index.js', ['desaSore', 'desaMalam', 'desaRusak']],
+    'heritage-house': ['../../src/episodes/episode-02-village/scenes/index.js', ['rumah']],
+  };
+  if (!SOURCES[id]) throw new Error('Lokasi ini belum diproduksi.');
+  const [THREE, {OrbitControls}, {Engine}, {Scene}, {SCENES}] = await Promise.all([
+    import('three'), import('three/addons/controls/OrbitControls.js'), import('../../src/core/Engine.js'), import('../../src/core/Scene.js'), import(SOURCES[id][0])]);
+  const keys = SOURCES[id][1] ?? Object.keys(SCENES);
+  $('stage').textContent = '';
+  const engine = new Engine($('stage')); engine.bokeh.enabled = false;
+  const orbit = new OrbitControls(engine.camera, engine.renderer.domElement);
+  const fill = new THREE.HemisphereLight(0xffffff, 0x777777, 2.5);
+  let scene, fog, bright = false, wire = false;
+  const materials = () => { const set = new Set(); scene.world.group.traverse((o) => [o.material].flat().forEach((m) => m && set.add(m))); return set; };
+  const apply = () => {
+    bright ? engine.scene.add(fill) : engine.scene.remove(fill);
+    engine.scene.fog = bright ? null : fog;
+    materials().forEach((m) => { if ('wireframe' in m) m.wireframe = wire; });
+  };
+  const frame = (from, look, fov = 45) => { engine.camera.position.set(...from); engine.camera.fov = fov; engine.camera.updateProjectionMatrix(); orbit.target.set(...look); orbit.update(); };
+  const select = (label) => { const s = document.createElement('select'); s.setAttribute('aria-label', label); $('tools').append(s); return s; };
+  const places = select('Adegan'), shots = select('Kamera');
+  places.append(...keys.map((k) => new Option(SCENES[k].label, k)));
+  const load = (key) => {
+    if (scene) { wire && materials().forEach((m) => { m.wireframe = false; }); scene.exit(); scene.dispose(); }
+    scene = new Scene(key, SCENES[key]).init(engine); scene.enter(); fog = engine.scene.fog ?? engine.fog;
+    const box = new THREE.Box3().setFromObject(scene.world.group), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+    const all = scene.world.shots ?? {};
+    const overview = () => { const d = Math.min(120, Math.max(size.x, size.z) * 0.9 + 8); frame([mid.x + d * 0.5, mid.y + d * 0.6, mid.z + d], [mid.x, 1, mid.z]); };
+    shots.replaceChildren(new Option('Tampak keseluruhan', ''), ...Object.keys(all).map((k) => new Option(k, k)));
+    shots.onchange = () => { const s = all[shots.value]; s ? frame(s.from, s.look, s.fov) : overview(); };
+    const first = Object.keys(all)[0]; if (first) shots.value = first; shots.onchange();
+    let meshes = 0; scene.world.group.traverse((o) => { if (o.isMesh) meshes++; });
+    $('info').innerHTML = `<h2>${SCENES[key].label}</h2><p>ID: ${env.id}</p><p>Status: ${env.status}</p><p>Episode: ${env.episodes.join(', ')}</p><p>Ukuran (lebar × tinggi × dalam): ${size.toArray().map((n) => n.toFixed(1)).join(' × ')}</p><p>Mesh: ${meshes}, material: ${materials().size}</p><p>Props terdaftar: ${env.props.join(', ')}</p><p>Sumber: ${env.source}</p>`;
+    apply();
+  };
+  places.onchange = () => load(places.value);
+  for (const [label, toggle] of [['Cahaya terang', () => bright = !bright], ['Wireframe', () => wire = !wire]]) {
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; b.setAttribute('aria-pressed', false);
+    b.onclick = () => { b.setAttribute('aria-pressed', toggle()); b.classList.toggle('primary'); apply(); }; $('tools').append(b);
+  }
+  load(keys[0]);
+  let last = performance.now();
+  engine.renderer.setAnimationLoop((now) => { scene.update(Math.min(0.05, (now - last) / 1000), now / 1000); last = now; orbit.update(); engine.render(); });
+  window.studioReady = true;
+} catch (e) { $('stage').textContent = 'Gagal memuat environment: ' + e.message; }
+</script></body></html>
