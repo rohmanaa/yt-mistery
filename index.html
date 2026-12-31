@@ -53,7 +53,8 @@
         ]);
         const inProduction = episodes.filter(e => /produksi|blockout/i.test(e.status));
         const completed = episodes.filter(e => /selesai/i.test(e.status));
-        const ready = episodes.filter(e => e.exportStatus === 'Tersedia');
+        const found = await Promise.all(episodes.map(e => !!e.media && loader.exists(e.media)));
+        const ready = episodes.filter((e, i) => found[i]);
         document.querySelector('#stats').innerHTML = [
           ['Episodes', episodes.length], ['Characters', characters.length],
           ['Environments', environments.length], ['Assets', assets.length]
@@ -66,13 +67,13 @@
           return `<div class="episode-row">${thumb}<div><h3>EP${String(ep.episodeNumber).padStart(2,'0')} — ${ep.title}</h3><p>${ep.status} · ${ep.finalization}</p><span class="status ${statusClass}">${ep.exportStatus}</span></div><div class="row-actions">${ep.openUrl ? `<a class="btn" href="${ep.openUrl}">Open</a>` : ''}${ep.media ? `<a class="btn" href="${ep.media}" target="_blank">Preview</a>` : ''}<a class="btn" href="modules/export/index.html?id=${ep.id}">Export</a></div></div>`;
         }).join('');
 
-        const media = ep01 && ep01.media ? `<video id="film" controls preload="metadata" poster="${ep01.thumbnail}"><source src="${ep01.media}" type="video/mp4"></video>` : `<div class="empty-media">Film belum siap<br><small>Output final tidak ditemukan</small></div>`;
+        const media = ep01?.media && await loader.exists(ep01.media) ? `<video id="film" controls preload="metadata" poster="${ep01.thumbnail}"><source src="${ep01.media}" type="video/mp4"></video>` : `<div class="empty-media">Film belum siap<br><small>Output final tidak ditemukan</small></div>`;
         document.querySelector('#dashboard').innerHTML = `
           <section class="panel"><h2>Film Preview</h2><div class="film-stage">${media}</div><div class="film-meta">
             <div class="meta-item">Episode<strong>${ep01 ? ep01.title : 'Tidak tersedia'}</strong></div>
             <div class="meta-item">Resolusi<strong>${ep01?.resolution || '—'}</strong></div>
             <div class="meta-item">Frame rate<strong>${ep01 ? ep01.fps+' fps' : '—'}</strong></div>
-            <div class="meta-item">File<strong>${ep01 ? ep01.exportStatus : 'Belum tersedia'}</strong></div>
+            <div class="meta-item">File<strong>${ready.includes(ep01) ? 'Ditemukan' : 'Tidak ditemukan'}</strong></div>
           </div></section>
           <aside class="panel"><h2>Recent Episodes</h2><div class="episode-list">${rows}</div></aside>
           <section class="panel"><h2>Production Status</h2><div class="activity">

@@ -1,7 +1,59 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Character Detail</title><link rel="stylesheet" href="../../shared/studio.css"></head>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Character Detail</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../../shared/studio.css">
+<style>#view{aspect-ratio:4/3;width:100%;touch-action:none}#view canvas{display:block;width:100%;height:100%}.tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tools>*{font:inherit;padding:8px}@media(max-width:800px){.detail-grid{grid-template-columns:1fr}}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head>
 <body><div id="app" class="studio-shell"></div><script type="module">
-import{DataLoader}from '../../shared/data-loader.js';import{nav}from '../../shared/studio-nav.js';
-const id=new URLSearchParams(location.search).get('id'),app=document.querySelector('#app');app.innerHTML=nav('characters','../../')+'<main class="main"><div id="detail"></div></main>';
-const loader=new DataLoader('../..');
-try{const cs=await loader.loadRegistry('character'),c=cs.find(x=>x.id===id)||cs[0];detail.innerHTML=`<div class="topbar"><div><div class="eyebrow">Character Detail</div><h1>${c.name}</h1></div><a class="btn" href="index.html">Character Library</a></div><div class="detail-grid"><section><div class="detail-frame">${c.thumbnail?`<img src="../../${c.thumbnail}" style="max-width:100%;max-height:100%;object-fit:contain" alt="${c.name}">`:'Model 3D dimuat saat viewer tersedia'}</div><div class="panel" style="margin-top:10px"><h2>Available Preview</h2><div class="badges"><span class="badge available">Idle</span><span class="badge available">Walk</span><span class="badge available">Run</span><span class="badge available">Surprise</span><span class="badge available">Thinking</span><span class="badge planned">Falling — planned</span><span class="badge planned">Sleeping — planned</span></div></div></section><aside class="panel"><h2>Information</h2><p><b>Character ID:</b> ${c.id}</p><p><b>Episodes:</b> ${c.episodes.join(', ')}</p><p><b>Model:</b> ${c.status}</p><p><b>Rig:</b> ${c.rig}</p><p><b>Preview:</b> ${c.preview}</p><div class="card-actions"><a class="btn primary" href="../../${c.preview}">Open source preview</a></div></aside></div>`}catch(e){detail.innerHTML=`<div class="panel">Gagal memuat karakter: ${e.message}</div>`}
+import {DataLoader} from '../../shared/data-loader.js';
+import {nav} from '../../shared/studio-nav.js';
+const app = document.querySelector('#app'), $ = (i) => document.getElementById(i);
+app.innerHTML = nav('characters', '../../') + `<main class="main"><div class="topbar"><h1 id="name">Karakter</h1><a class="btn" href="index.html">Character Library</a></div><div class="detail-grid"><section><div id="view" class="panel" style="padding:0">Memuat model…</div><div class="tools" id="tools"></div></section><aside class="panel" id="info"></aside></div></main>`;
+try {
+  const list = await new DataLoader('../..').loadRegistry('character');
+  const id = new URLSearchParams(location.search).get('id') ?? list[0].id, c = list.find((x) => x.id === id);
+  if (!c) throw new Error('ID karakter tidak terdaftar: ' + id);
+  $('name').textContent = c.name;
+  const [THREE, {OrbitControls}, C, {createCharacter}, {MODES}, {POSTURES}, {MOODS, PROFILES}, {EMOTION_NAMES}] = await Promise.all([
+    import('three'), import('three/addons/controls/OrbitControls.js'), import('../../src/characters/index.js'), import('../../src/characters/CharacterFactory.js'),
+    import('../../src/characters/shared/naturalGait.js'), import('../../src/characters/shared/posture.js'), import('../../src/characters/shared/personality.js'), import('../../src/characters/shared/emotions.js')]);
+  if (!C[id]) throw new Error('Model belum tersedia untuk ' + c.name);
+  const a = createCharacter(C[id]).useNatural(), acting = !!PROFILES[id];
+  if (acting) a.usePersonality(7);
+  const R = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); R.setPixelRatio(Math.min(2, devicePixelRatio));
+  $('view').textContent = ''; $('view').append(R.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a2130);
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(4, 8, 5);
+  scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x555560, 1.6), new THREE.GridHelper(20, 20, 0x3a4356, 0x2a3242), a.ch.object);
+  a.ch.object.traverse((o) => { if (o.isSpotLight) o.visible = false; });
+  const cam = new THREE.PerspectiveCamera(32, 4 / 3, 0.1, 100), orbit = new OrbitControls(cam, R.domElement);
+  const look = (yaw) => { const p = a.ch.object.position; orbit.target.set(p.x, 1, p.z); cam.position.set(p.x + Math.sin(yaw) * 6, 1.6, p.z + Math.cos(yaw) * 6); orbit.update(); };
+  look(0);
+  const reset = () => { a.reset(); a.posture = null; a.emotion = null; a.set('idle'); };
+  const group = (label, names, run) => {
+    const s = document.createElement('select'); s.setAttribute('aria-label', label);
+    s.append(new Option(label, ''), ...names.map((n) => new Option(n, n)));
+    s.onchange = () => { if (!s.value) return; reset(); run(s.value); document.querySelectorAll('.tools select').forEach((o) => { if (o !== s) o.value = ''; }); };
+    $('tools').append(s);
+  };
+  const gestures = {Wave: () => a.emotion = 'e halo', Point: () => a.set('menunjuk'), Reach: () => a.set('ambil benda'), Gesture: () => a.set('gestur')};
+  const anims = Object.keys(MODES), poses = Object.keys(POSTURES), faces = acting ? Object.keys(MOODS) : EMOTION_NAMES;
+  group('Animasi', anims, (n) => n === 'jump' ? a.jump() : n !== 'idle' && a.move(n));
+  group('Pose', poses, (n) => a.posture = n);
+  group('Ekspresi', faces, (n) => acting ? a.personality.feel(n) : a.emotion = n);
+  group('Gesture', Object.keys(gestures), (n) => gestures[n]());
+  for (const [label, yaw] of [['Depan', 0], ['Samping', Math.PI / 2], ['Belakang', Math.PI], ['Reset', null]]) {
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = label;
+    b.onclick = () => { if (yaw === null) { reset(); document.querySelectorAll('.tools select').forEach((o) => o.value = ''); } look(yaw ?? 0); }; $('tools').append(b);
+  }
+  let meshes = 0; a.ch.object.traverse((o) => { if (o.isMesh) meshes++; });
+  $('info').innerHTML = `<h2>Informasi</h2><p>ID: ${c.id}</p><p>Episode: ${c.episodes.join(', ')}</p><p>Sumber model: ${c.model}</p><p>Rig: ${Object.keys(a.ch.rig).length} sendi, ${meshes} mesh</p><p>Tersedia: ${anims.length} animasi, ${poses.length} pose, ${faces.length} ekspresi</p><p>Profil akting: ${acting ? 'ada' : 'belum ada'}</p><p>Gesture belum tersedia: Cross Arms, Cover Mouth, Wipe Tears.</p>`;
+  let last = performance.now();
+  R.setAnimationLoop((now) => {
+    const w = $('view').clientWidth, h = $('view').clientHeight, px = Math.round(w * R.getPixelRatio());
+    if (R.domElement.width !== px) { R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    const before = a.ch.object.position.clone();
+    a.update(Math.min(0.05, (now - last) / 1000)); last = now;
+    const d = a.ch.object.position.clone().sub(before); cam.position.add(d); orbit.target.add(d); // kamera ikut bergerak
+    orbit.update(); R.render(scene, cam);
+  });
+  window.studioReady = true;
+} catch (e) { $('view').textContent = 'Gagal memuat karakter: ' + e.message; }
 </script></body></html>
