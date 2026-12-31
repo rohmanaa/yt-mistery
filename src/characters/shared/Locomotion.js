@@ -210,7 +210,7 @@ export class Locomotion {
         // batas laju tidak boleh mendorong pergelangan di bawah tinggi lantai
         const height = (knee) => this.hipY + hip.y + q1.set(0, -this.M.LEG.thigh - this.M.LEG.shin * Math.cos(knee), -this.M.LEG.shin * Math.sin(knee))
           .applyEuler(e1.set(s.hip, 0, s.roll, 'ZXY')).applyQuaternion(q).y;
-        for (let i = 0; i < 6 && height(s.knee) < Math.min(low, this.M.ANKLE) - 0.01; i++) s.knee = (s.knee + exact) / 2;
+        for (let i = 0; i < 6 && height(s.knee) < (this.keepLift ? low : Math.min(low, this.M.ANKLE)) - 0.01; i++) s.knee = (s.knee + exact) / 2;
       }
       f.knee = s.knee;
       const yaw = clamp(wrap(f.yaw - this.object.rotation.y), -0.8, 0.8) - rot[1];

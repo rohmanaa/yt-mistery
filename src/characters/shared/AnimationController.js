@@ -4,6 +4,7 @@ import { reachArm } from './states.js';
 import * as THREE from 'three';
 import { JointController, Pose } from './JointController.js';
 import { Locomotion } from './Locomotion.js';
+import { NaturalLocomotion, MODES } from './naturalGait.js';
 import { Tremble } from './TrembleSystem.js';
 import { SecondaryMotion } from './SecondaryMotion.js';
 import { postureLayer } from './posture.js';
@@ -55,6 +56,22 @@ export class AnimationController {
     ch.acting = { face: acting.face ?? 0.06, mask: this.style.body?.mask, blink: this.style.body?.blink };
     this.reset();
   }
+  /** EP02: ganti ke lokomosi natural (10 mode, profil per karakter, navigasi opsional). */
+  useNatural(nav = null) {
+    const old = this.loco, loco = new NaturalLocomotion(this.ch.object, this.ch.metrics, this.ch.name);
+    loco.strideScale = old.strideScale; loco.sole = old.sole; loco.nav = nav;
+    this.loco = loco;
+    return this;
+  }
+  /** Bergerak dengan mode tertentu; target opsional {x,z}. Hanya setelah useNatural(). */
+  move(mode, target = null) {
+    this.commands++; this.cancel(); this.lookTarget = null;
+    if (!this.loco.go(mode, target)) return false;
+    this.action = mode;
+    return this.play(MODES[mode]?.speed > 1.8 ? 'Running' : 'Walking', {}, { force: true });
+  }
+  jump() { this.loco.jump?.(); return this; }
+
   get heading() { return this.loco.heading; }
   set heading(v) { this.loco.heading = v; }
   get path() { return this.loco.target; }
