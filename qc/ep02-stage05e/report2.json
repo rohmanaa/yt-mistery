@@ -1,0 +1,77 @@
+{
+  "routeClosed": false,
+  "routeDoorOpen": true,
+  "windows": [
+    {
+      "id": "ari.jendela-belakang-kiri",
+      "value": 1,
+      "target": 1,
+      "blocks": false,
+      "moving": false,
+      "angle": 1.45
+    },
+    {
+      "id": "ari.jendela-belakang-kanan",
+      "value": 1,
+      "target": 1,
+      "blocks": false,
+      "moving": false,
+      "angle": -1.45
+    }
+  ],
+  "curtains": [
+    {
+      "id": "ari.tirai-kiri",
+      "value": 1,
+      "target": 1,
+      "moving": false
+    },
+    {
+      "id": "ari.tirai-kanan",
+      "value": 1,
+      "target": 1,
+      "moving": false
+    }
+  ],
+  "light": {
+    "on": true
+  },
+  "afterReset": {
+    "windows": [
+      {
+        "id": "ari.jendela-belakang-kiri",
+        "value": 0,
+        "target": 0,
+        "blocks": true,
+        "moving": false,
+        "angle": 0
+      },
+      {
+        "id": "ari.jendela-belakang-kanan",
+        "value": 0,
+        "target": 0,
+        "blocks": true,
+        "moving": false,
+        "angle": 0
+      }
+    ],
+    "curtains": [
+      {
+        "id": "ari.tirai-kiri",
+        "value": 0,
+        "target": 0,
+        "moving": false
+      },
+      {
+        "id": "ari.tirai-kanan",
+        "value": 0,
+        "target": 0,
+        "moving": false
+      }
+    ],
+    "light": {
+      "on": false
+    }
+  },
+  "errors": 0
+}

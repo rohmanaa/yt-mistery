@@ -9,6 +9,9 @@ import { HOUSE } from '../layout.js';
  * Mengembalikan { door, interior, exterior } dan mendaftarkan 'ari.pintu-depan' ke registry.
  * Titik interior di dalam rumah (z < 0), titik exterior di jalan (z > 0), karena pintu menghadap +z.
  */
+/** Grup akar rumah (induk pintu depan). buildHouseShell tidak mengembalikan grup sendiri. */
+export function houseRoot(house) { return house.doors.front.parent; }
+
 /** Jarak langkah berdiri dari gagang (m), di sisi luar dan dalam pintu. */
 export const STAND_DIST = 0.6;
 

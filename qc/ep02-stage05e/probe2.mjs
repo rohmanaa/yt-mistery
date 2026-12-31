@@ -1,0 +1,22 @@
+// Pemeriksaan interaksi Stage 05E fase 2 di interaction.html sungguhan: node qc/ep02-stage05e/probe2.mjs
+import fs from 'node:fs'; import path from 'node:path';
+import { open, ROOT } from '../ep02-acting/serve.mjs';
+const OUT = path.join(ROOT, 'qc/ep02-stage05e'); fs.mkdirSync(OUT, { recursive: true });
+const { p, errors, close } = await open('manual', 'interaction.html');
+const snap = async (file) => { const d = await p.evaluate(() => api.snap()); fs.writeFileSync(path.join(OUT, file), Buffer.from(d.split(',')[1], 'base64')); };
+const r = {};
+r.routeClosed = await p.evaluate(() => api.route());
+await p.evaluate(() => { api.act('open'); api.advance(3); });
+r.routeDoorOpen = await p.evaluate(() => api.route());
+await p.evaluate(() => { api.actWindows(true); api.actCurtains(true); api.actLight(true); api.advance(3); });
+r.windows = await p.evaluate(() => api.windows());
+r.curtains = await p.evaluate(() => api.curtains());
+r.light = await p.evaluate(() => api.light());
+await p.evaluate(() => api.shot('jendela-dalam'));
+await snap('04-dalam-jendela-tirai-lampu.png');
+await p.evaluate(() => { api.actLight(false); api.advance(1); api.actCurtains(false); api.actWindows(false); api.advance(3); });
+r.afterReset = { windows: await p.evaluate(() => api.windows()), curtains: await p.evaluate(() => api.curtains()), light: await p.evaluate(() => api.light()) };
+r.errors = errors.length;
+fs.writeFileSync(path.join(OUT, 'report2.json'), JSON.stringify(r, null, 2));
+console.log(JSON.stringify(r, null, 1));
+await close();
