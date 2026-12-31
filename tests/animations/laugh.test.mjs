@@ -55,3 +55,17 @@ test('kepala tertawa tetap berhingga dan tidak meledak', () => {
     }
   }
 });
+
+for (const who of WHO) test(`${who}: dada ikut berdenyut saat tertawa, tidak saat senyum biasa`, () => {
+  const sample = (kind) => {
+    const a = createCharacter(CAST[who]).usePersonality(7);
+    if (kind) a.personality.grin(kind); else a.personality.feel('neutral');
+    settle(a, 0.6);
+    const xs = [];
+    for (let i = 0; i < 40; i++) { a.update(1 / 30); xs.push(a.ch.rig.Chest.rotation.x); }
+    return Math.max(...xs) - Math.min(...xs);
+  };
+  const laugh = sample('laughing');
+  const calm = sample(null);
+  assert.ok(laugh > calm + 0.01, `rentang dada tawa ${laugh.toFixed(3)} vs netral ${calm.toFixed(3)}`);
+});

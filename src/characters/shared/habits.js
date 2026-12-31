@@ -74,6 +74,8 @@ export function habitLayer(s, pose, dt) {
     // denyut: kepala turun lalu naik kembali sekitar 2,6 kali per detik (tiap karakter tetap pada postur sendiri)
     const nod = Math.pow(0.5 - 0.5 * Math.cos(t * 2.6 * Math.PI * 2), 2);
     pose.add('Head', 0.09 * laughing * nod);
+    // tubuh ikut berdenyut: dada condong saat kepala turun; Ayah lebih tertahan
+    pose.add('Chest', (n === 'father' ? 0.015 : 0.035) * laughing * nod);
   }
   const joy = ease(h, 'joy', mood === 'happy' || (!!s.smile && s.smile.s[5] < 4), dt);
   if (joy > 0.01) {

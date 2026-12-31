@@ -28,9 +28,15 @@ Tidak ditemukan referensi yang menetapkan frekuensi pasti kepala saat tertawa. A
 - Bidikan Lina dan Ibu (`qc/ep02-stage04c/laugh-*.jpg`): mulut lebar dengan gigi atas, mata memejam, pipi memerah.
 - Pemeriksaan ritme: test memastikan kepala berbalik arah minimal 4 kali dalam 1,3 detik saat tertawa, dan rentangnya lebih besar daripada senyum biasa.
 
+## Tambahan: gerak tubuh
+
+Dada ikut berdenyut bersama kepala: condong 0,035 rad untuk Ari, Lina, dan Ibu; 0,015 rad untuk Ayah. Diuji: rentang gerak dada saat tertawa lebih besar daripada senyum biasa (4 karakter).
+
+Video tawa tiga detik per karakter: `qc/ep02-stage04c/video/laugh-{ari,lina,father,mother}.mp4`.
+
 ## Belum
 
-- **Squash mulut sebelum terbuka** dan antisipasi wajah belum dibuat.
-- **Gerak tubuh tertawa** (bahu, dada, hop) hanya ada pada kebiasaan yang sudah ada di `habits.js`. Belum ditambah.
+- **Squash mulut sebelum terbuka** dan antisipasi wajah belum dibuat. Lapisan wajah belum menerima sinyal tawa; butuh penambahan di `FacialDynamics`.
+- **Bahu dan hop** belum ditambah; gerak tubuh tertawa baru dada dan kepala.
 - **Kecepatan dan amplitudo denyut** belum divalidasi dengan referensi video nyata. Hanya dari referensi tulisan di atas.
 - Mata memejam penuh pada tawa dipakai untuk semua karakter. Kalau Anda ingin Ayah tertawa lebih tertahan, itu bisa disesuaikan lewat `PERSONALITY`.
