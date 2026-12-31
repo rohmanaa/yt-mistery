@@ -20,3 +20,4 @@ Baca sebelum mengerjakan prompt apa pun.
 - 31-12: V3: tambah emosi tunduk & dominan (referensi pemilik). Catatan: buku Lina menghalangi gestur dada; condong badan masih lebih halus dari referensi.
 - 31-12: Pose keluarga selesai (src/characters/shared/family.js: lindungi, rangkul, tuntun, moveTogether; QC qc/ep02-characters/family.jpg). BELUM: gandeng tangan, animasi antisipasi, video; tangan ibu tertutup rambut Lina pada tuntun.
 - 31-12: Interaksi benda EP02 (Stage 02A §6) DIKERJAKAN sesi chat ini: src/characters/shared/propUse.js. Sesi lain jangan ambil bagian ini.
+- 31-12: Material & keterbacaan gelap EP02 (Stage 02A §7-8) DIKERJAKAN sesi chat ini: src/characters/shared/surfaces.js, hanya dipakai EP02. Sesi lain jangan ambil bagian ini.
