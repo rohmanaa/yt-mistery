@@ -16,6 +16,12 @@
 <select id="light" aria-label="Cahaya"></select>
 <label><input type="checkbox" id="fill" checked>Isian wajah</label>
 <label><input type="checkbox" id="faces" checked>Sisipan wajah</label>
+<select id="vemo" aria-label="VFX emosi"><option value="">VFX emosi…</option><option value="anger">Marah</option><option value="surprise">Kaget</option><option value="fear">Takut</option><option value="happiness">Senang</option></select>
+<select id="vlvl" aria-label="VFX intensitas"><option value="1">Tingkat 1</option><option value="2">Tingkat 2</option><option value="3">Tingkat 3</option><option value="4">Tingkat 4</option><option value="5">Tingkat 5</option><option value="6">Tingkat 6</option><option value="7" selected>Tingkat 7</option></select>
+<select id="vmode" aria-label="Mode VFX"><option value="expressive">Ekspresif</option><option value="horror">Cinematic Horror</option></select>
+<label><input type="checkbox" id="vfxon" checked>VFX</label>
+<label><input type="checkbox" id="vdbg">Titik lampiran</label>
+<button id="vreset">Reset VFX</button>
 </div>
 <div id="info">Seret untuk memutar kamera, gulir/cubit untuk zoom.</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -26,6 +32,7 @@ import { createCharacter } from './src/characters/CharacterFactory.js';
 import { MOODS, SMILES, FEAR } from './src/characters/shared/personality.js';
 import { SCENARIOS, NAMES, THREAT, bond, director } from './src/characters/shared/scenarios.js';
 import { RIGS, applyRig, faceFill } from './src/characters/shared/lighting.js';
+import { CharacterVfx } from './src/characters/shared/CharacterVfx.js';
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search), W = +(Q.get('w') ?? 1280), H = +(Q.get('h') ?? 720);
 const R = new THREE.WebGLRenderer({ antialias: true }); R.setSize(W, H, false); R.shadowMap.enabled = true;
@@ -43,7 +50,7 @@ const LABEL = { ari: 'Ari', lina: 'Lina', father: 'Ayah', mother: 'Ibu' };
 let cast = [], step = null, clock = 0, action = ['feel', 'neutral'], paused = false, orbit = { yaw: 0, zoom: 1 }, pair = false;
 
 function load(who = $('who').value) {
-  for (const a of cast) scene.remove(a.ch.object);
+  for (const a of cast) { scene.remove(a.ch.object); a.vfx?.dispose(); }
   const names = pair ? NAMES.flatMap((n) => [n, n]) : who === 'all' ? NAMES : [who];
   cast = names.map((n) => createCharacter(C[n]).useNatural().usePersonality(7));
   for (const a of cast) {
@@ -52,6 +59,7 @@ function load(who = $('who').value) {
     scene.add(a.ch.object);
   }
   arrange();
+  applyVfx();
 }
 const gap = () => (pair ? 1.45 : 1.7);
 function arrange() {
@@ -83,6 +91,19 @@ function run(kind = action[0], id = action[1]) {
     }
   });
 }
+// VFX emosi: komponen dibuat sekali per karakter; kontrol toolbar hanya mengatur keadaannya.
+function applyVfx() {
+  const emo = $('vemo').value;
+  for (const a of cast) {
+    a.vfx ??= new CharacterVfx(a.ch);
+    a.vfx.setMode($('vmode').value);
+    a.vfx.setEnabled($('vfxon').checked);
+    a.vfx.setDebug($('vdbg').checked);
+    a.vfx.show(emo ? [{ emotion: emo, level: +$('vlvl').value }] : []);
+  }
+}
+for (const id of ['vemo', 'vlvl', 'vmode', 'vfxon', 'vdbg']) $(id).addEventListener('change', applyVfx);
+$('vreset').addEventListener('click', () => { for (const a of cast) a.vfx?.reset(); $('vemo').value = ''; applyVfx(); });
 const CAM = { front: 0, full: 0.6, side: Math.PI / 2, back: Math.PI, face: 0, feet: 1.2, top: 0 };
 const v = new THREE.Vector3();
 // sisipan wajah punya jalur sendiri di bawah, tidak menutupi badan
@@ -91,7 +112,7 @@ const wantInset = () => $('faces').checked && $('cam').value !== 'face' && !pair
 const insetSize = () => (wantInset() && cast.length > 1 ? Math.round(Math.min(H * 0.26, W / 4 - 12)) : 0);
 function frame(dt) {
   step?.(clock); clock += dt;
-  for (const a of cast) a.update(dt);
+  for (const a of cast) { a.update(dt); a.vfx?.update(dt); }
   render();
 }
 function render() {
