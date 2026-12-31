@@ -191,7 +191,8 @@ function title() {
   const [kind, id] = action;
   if (kind === 'scene') return SCENARIOS[id].label;
   if (kind === 'nvu') return 'Netral (kiri) vs Uneasy (kanan) per karakter';
-  return { feel: 'Emosi', grin: 'Senyum', fear: 'Takut', gaze: 'Pandangan', walk: 'Lokomosi' }[kind] + ': ' + id.replace('|', ' · ');
+  const grinLabel = id === 'laughing' ? 'Tertawa' : 'Senyum';
+  return { feel: 'Emosi', grin: grinLabel, fear: 'Takut', gaze: 'Pandangan', walk: 'Lokomosi' }[kind] + ': ' + id.replace('|', ' · ');
 }
 let caption = null;
 function labels(viewH) {

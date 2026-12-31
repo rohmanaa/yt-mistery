@@ -14,7 +14,7 @@ export const BROWS = { // y: naik/turun, tilt: + ujung dalam naik, x: merapat, t
 // nama bentuk, skala lebar, skala tinggi
 export const MOUTH = {
   neutral: ['datar', 1, 1], smallSmile: ['senyum', 0.85, 0.8], wideSmile: ['senyum', 1.4, 1.6], asymmetric: ['seringai', 1.15, 1],
-  slightlyOpen: ['sedikit', 1, 1], fullyOpen: ['terbuka', 1.1, 1.1], worried: ['cemas', 1, 1], frown: ['cemberut', 1.15, 1.25], tight: ['rapat', 1, 1], scream: ['lebar', 1.1, 1.3],
+  slightlyOpen: ['sedikit', 1, 1], fullyOpen: ['terbuka', 1.1, 1.1], laugh: ['lebar', 1, 1], worried: ['cemas', 1, 1], frown: ['cemberut', 1.15, 1.25], tight: ['rapat', 1, 1], scream: ['lebar', 1.1, 1.3],
 };
 export const EYE_DIRECTIONS = { center: [0, 0], left: [1, 0], right: [-1, 0], up: [0, 1], down: [0, -1] };
 
@@ -31,6 +31,8 @@ export const EMOTIONS = {
   berpikir: E('thinking', 'furrowed', 'innerRaised', 'tight', { lid: 0.22, gaze: [0.8, -0.7], head: [0.2, -0.08, 0.12], lean: 0.05, chin: 1 }),
   yakin: E('confident', 'neutral', 'raised', 'asymmetric', { lid: 0.2, head: [-0.14, 0, 0.05], lean: -0.07, sh: 0.1, arms: [0, 0.2] }),
   serius: E('serious', 'furrowed', 'furrowed', 'tight', { lid: 0.28, head: [0.12, 0, 0], lean: 0.08 }),
+  // tawa: mulut terbuka dengan deretan gigi (bentuk 'terbuka'), mata memejam, kepala sedikit mundur
+  tawa: E('laughing', 'raised', 'raised', 'laugh', { shut: 'happy', lid: 1, head: [0.06, 0, 0.1], sh: 0.1 }),
   senang: E('happy', 'raised', 'raised', 'wideSmile', { shut: 'happy', lid: 1, head: [-0.06, 0, 0.14], sh: 0.1, arms: [0.3, 0.2] }),
   khawatir: E('worried', 'innerRaised', 'innerRaised', 'worried', { lid: 0.1, gaze: [-0.4, -0.5], head: [0.18, 0, -0.14], sh: 0.22, arms: [0.55, -0.12] }),
   curiga: E('suspicious', 'furrowed', 'asymmetric', 'asymmetric', { lid: 0.52, gaze: [-0.9, 0], head: [0.06, 0.16, 0.18], lean: 0.1 }),

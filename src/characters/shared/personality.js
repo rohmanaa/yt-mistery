@@ -20,7 +20,7 @@ export const PROFILES = {
 // nama: [preset wajah, skala intensitas, pose badan]
 export const MOODS = {
   neutral: ['netral', 1, null], happy: ['senang', 0.8, 'relaxed'], smile: ['senyum tipis', 0.8, null], bigSmile: ['e senyum', 1, 'relaxed'],
-  laughing: ['senang', 1, 'relaxed'], sad: ['e sedih', 0.9, 'sad'], crying: ['e menangis', 1, 'sad'], nervous: ['khawatir', 0.8, 'nervous'],
+  laughing: ['tawa', 1, 'relaxed'], sad: ['e sedih', 0.9, 'sad'], crying: ['e menangis', 1, 'sad'], nervous: ['khawatir', 0.8, 'nervous'],
   scared: ['takut', 0.85, 'fear'], terrified: ['panik', 1, 'fear'], shocked: ['kaget', 1, 'shocked'], angry: ['tegas', 0.9, 'angry'],
   furious: ['e murka', 1, 'angry'], thinking: ['berpikir', 1, 'thinking'], curious: ['penasaran', 1, 'curious'], suspicious: ['curiga', 1, 'defensive'],
   sleepy: ['lelah', 0.7, 'exhausted'], shy: ['e malu', 1, 'hesitating'], surprised: ['e kaget', 0.7, 'shocked'], worried: ['khawatir', 1, 'nervous'],
@@ -30,7 +30,7 @@ export const SMILES = {
   subtle: ['senyum tipis', 0.5, 0.8, 2, 0, 0, 0], gentle: ['senyum sopan', 0.7, 0.6, 2.5, 0, 0, 0.05], confident: ['yakin', 0.9, 0.3, 2, 0, 0, -0.08],
   nervous: ['senyum sopan', 0.6, 0.2, 1.4, 0.02, 3, 0.1], forced: ['e senyum', 0.45, 0.1, 1.2, 0, 0, 0], happy: ['senang', 0.85, 0.3, 2.5, 0.02, 2, -0.04],
   warm: ['senang', 0.75, 0.7, 3, 0, 0, 0.07], proud: ['e senyum', 0.9, 0.4, 2.8, 0, 0, -0.14], reassuring: ['senyum sopan', 1, 0.5, 3, 0.012, 1.2, 0.13],
-  laughing: ['senang', 1, 0.2, 2.4, 0.11, 4.5, -0.16], suppressed: ['senang', 0.5, 0.4, 1.8, 0.07, 6, 0.2], awkward: ['senyum sopan', 1, 0.15, 1.6, 0.05, 3.5, 0.08],
+  laughing: ['tawa', 1, 0.2, 2.4, 0.11, 4.5, -0.16], suppressed: ['senang', 0.5, 0.4, 1.8, 0.07, 6, 0.2], awkward: ['senyum sopan', 1, 0.15, 1.6, 0.05, 3.5, 0.08],
 };
 // kekuatan 0..1, napas, lalu pola akting tiap tingkat
 export const FEAR = {
@@ -114,10 +114,12 @@ export class Personality {
     const to = ch.fx.to;
     // badan diatur di sini, bukan oleh preset wajah (agar pinggul dan kaki tidak bergeser)
     to.lean = to.back = to.sh = to.raise = to.spread = to.chin = to.shake = 0;
-    const laughing = preset === 'senang' && this.smile?.s[5] >= 4;
+    const laughing = preset === 'tawa' || (preset === 'senang' && this.smile?.s[5] >= 4);
     if (preset === 'yakin') { to.mw *= 1.25; to.mh *= 1.35; }
     to.ly += p.asym * power; to.open *= p.eye;
-    if (/senyum|senang/.test(preset)) {
+    if (preset === 'tawa') { // mulut terbuka cukup lebar untuk gigi; mata memejam penuh
+      to.mw *= 1.1; to.mh *= 1.15; to.lid = 1; ch.fx.shut = 'happy'; to.open = p.eye;
+    } else if (/senyum|senang/.test(preset)) {
       // Mata setengah tertutup, lirikan, dan alis timpang terbaca sebagai seringai licik.
       // Senyum: mata terbuka, lurus, alis seimbang. Hanya tawa yang memejam, dan memejam penuh.
       to.mw *= 1.1; to.ly = to.ry = 0.09; to.lt = to.rt = 0; to.gx = to.gy = 0;
