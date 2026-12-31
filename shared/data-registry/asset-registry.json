@@ -1,0 +1,7 @@
+[
+  {"id":"ep01-video","name":"EP01 Final Video","category":"Render Outputs","path":"output/EP01_HOTEL_YANG_TAK_PERNAH_BERAKHIR_FINAL.mp4","format":"MP4","episodes":["ep01"],"version":"FINAL","preview":"output/EP01_HOTEL_YANG_TAK_PERNAH_BERAKHIR_FINAL.mp4","available":true},
+  {"id":"ep01-sub-id","name":"Subtitle Indonesia","category":"Render Outputs","path":"output/EP01_ID.srt","format":"SRT","episodes":["ep01"],"version":"FINAL","preview":"","available":true},
+  {"id":"ep01-sub-en","name":"English Subtitle","category":"Render Outputs","path":"output/EP01_EN.srt","format":"SRT","episodes":["ep01"],"version":"FINAL","preview":"","available":true},
+  {"id":"ep01-manifest","name":"EP01 Render Manifest","category":"Render Outputs","path":"output/EP01_render_manifest.json","format":"JSON","episodes":["ep01"],"version":"QC passed","preview":"","available":true},
+  {"id":"ep01-character-sheet-a","name":"Character Sheet A","category":"Textures","path":"references/character-sheet-A.png","format":"PNG","episodes":["ep01","ep02"],"version":"Reference","preview":"references/character-sheet-A.png","available":true}
+]

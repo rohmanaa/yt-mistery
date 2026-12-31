@@ -1,0 +1,7 @@
+[
+  {"id":"ari","name":"Ari","episodes":["ep01","ep02","ep03"],"model":"src/characters/ari","rig":"Tersedia","animations":"Implementasi bersama tersedia","preview":"legacy.html","status":"Tersedia","thumbnail":"references/character-sheet-A.png"},
+  {"id":"lina","name":"Lina","episodes":["ep01","ep02","ep03"],"model":"src/characters/lina","rig":"Tersedia","animations":"Implementasi bersama tersedia","preview":"legacy.html","status":"Tersedia","thumbnail":"references/character-sheet-A.png"},
+  {"id":"attendant","name":"Petugas Hotel","episodes":["ep01"],"model":"src/characters/attendant","rig":"Tersedia","animations":"Implementasi bersama tersedia","preview":"legacy.html","status":"Tersedia","thumbnail":"references/character-sheet-A.png"},
+  {"id":"father","name":"Ayah","episodes":["ep02"],"model":"src/characters/father","rig":"Tersedia","animations":"Pose keluarga tersedia","preview":"ep02.html","status":"Blockout","thumbnail":""},
+  {"id":"mother","name":"Ibu","episodes":["ep02"],"model":"src/characters/mother","rig":"Tersedia","animations":"Pose keluarga tersedia","preview":"ep02.html","status":"Blockout","thumbnail":""}
+]

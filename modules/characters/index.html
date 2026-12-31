@@ -1,0 +1,9 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Character Studio</title><link rel="stylesheet" href="../../shared/studio.css"></head>
+<body><div id="app" class="studio-shell"></div><script type="module">
+import {DataLoader} from '../../shared/data-loader.js';import{nav}from '../../shared/studio-nav.js';
+const app=document.querySelector('#app');app.innerHTML=nav('characters','../../')+'<main class="main"><div class="topbar"><div><div class="eyebrow">Character Studio</div><h1>Character Library</h1></div><a class="btn" href="../../index.html">Dashboard</a></div><div class="toolbar"><input id="search" placeholder="Cari karakter..."><select id="episode"><option value="">Semua episode</option><option>ep01</option><option>ep02</option><option>ep03</option></select></div><div id="grid" class="grid"></div></main>';
+const loader=new DataLoader('../..');let characters=[];
+async function render(){const q=search.value.toLowerCase(),ep=episode.value;grid.innerHTML=characters.filter(c=>(c.name.toLowerCase().includes(q)||c.id.includes(q))&&(!ep||c.episodes.includes(ep))).map(c=>`<article class="card"><div class="card-media">${c.thumbnail?`<img src="../../${c.thumbnail}" alt="${c.name}">`:'No preview model'}</div><div class="card-body"><h3>${c.name}</h3><p>ID: ${c.id}</p><p>Episode: ${c.episodes.join(', ')}</p><p>Rig: ${c.rig}</p><p>Status: ${c.status}</p><div class="card-actions"><a class="btn" href="detail.html?id=${c.id}">Open detail</a><a class="btn" href="../../${c.preview}">Preview</a></div></div></article>`).join('')||'<div class="panel">Tidak ada karakter.</div>'}
+try{characters=await loader.loadRegistry('character');render()}catch(e){grid.innerHTML=`<div class="panel">Registry gagal dimuat: ${e.message}</div>`}
+search.oninput=render;episode.onchange=render;
+</script></body></html>

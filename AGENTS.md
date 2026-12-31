@@ -24,3 +24,4 @@ Baca sebelum mengerjakan prompt apa pun.
 - 31-12: Material/gelap EP02 selesai SEBAGIAN (surfaces.js: dress, setRim, rimFor; docs/EP02_MATERIALS_QC.md). Belum dipasang di adegan; kontras Ayah masih rendah; GPU belum.
 - 31-12: Stage 03 (locomotion natural EP02) DIKERJAKAN sesi chat ini: naturalGait.js, navigation.js, locomotion.html. Sesi lain jangan ambil bagian ini.
 - 31-12: Stage 03 lokomosi natural selesai V1 (docs/EP02_STAGE03_LOCOMOTION.md, locomotion.html). Belum: FPS perangkat nyata, pasang di adegan, hindari antarkarakter.
+ - 31-12: YT MISTERY STUDIO v1 dashboard/registry/modules ditambahkan; EP01 dipertahankan di legacy.html, EP02 tidak diubah.

@@ -1,0 +1,5 @@
+[
+  {"id":"ep01-master","name":"EP01 Master Audio","category":"Master","path":"output/EP01_master_audio.wav","durationSeconds":638.5,"format":"WAV","episodes":["ep01"],"preview":"output/EP01_master_audio.wav"},
+  {"id":"ep02-audio","name":"Manifest Audio EP02","category":"Manifest","path":"src/episodes/episode-02-village/audio/manifest.js","durationSeconds":null,"format":"JavaScript","episodes":["ep02"],"preview":""},
+  {"id":"ep03-audio","name":"Manifest Audio EP03","category":"Manifest","path":"src/episodes/episode-03-train/audio/manifest.js","durationSeconds":null,"format":"JavaScript","episodes":["ep03"],"preview":""}
+]
