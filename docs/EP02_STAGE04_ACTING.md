@@ -13,4 +13,6 @@ Showcase: `acting.html`. Preview: `qc/ep02-acting/`.
 
 Perbaikan V1.1: mulut berdenyut saat tertawa, senyum lebih lebar, pose berpikir ke dagu, gestur menggantikan pose pegang, gerak kecil saat diam.
 
+V1.2: Lina dan Ari mundur selangkah saat kaget/takut, gerak tangan kecil saat gugup, lengan berbaur halus saat bergerak, showcase bisa menatap karakter/pintu/benda bergerak.
+
 Belum: dipasang di adegan EP02; tawa tanpa suara; senyum Ayah masih halus; buku Lina masih menutupi sebagian gestur; FPS perangkat nyata belum diukur.

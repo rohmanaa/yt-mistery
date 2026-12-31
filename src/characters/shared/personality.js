@@ -10,10 +10,10 @@ import { rng } from '../../core/AssetManager.js';
 // hold: lama emosi · calm: detik pulih · asym: alis tak simetris · eye: bukaan mata · head: respons kepala
 // shift: jeda lirikan · range: lebar lirikan · amp: amplitudo tubuh · rate: tempo napas
 export const PROFILES = {
-  ari: { react: 0.15, pause: 0.25, power: 0.95, ease: 0.28, hold: 2.2, calm: 1.2, asym: 0.07, eye: 1.0, head: 1.15, shift: 1.1, range: 0.9, amp: 1.0, rate: 1.05, curiosity: 0.85, confidence: 0.8, caution: 0.3, check: null, fear: 'brace' },
-  lina: { react: 0.22, pause: 0.5, power: 1.0, ease: 0.36, hold: 3.0, calm: 2.4, asym: 0.02, eye: 1.12, head: 1.0, shift: 1.8, range: 0.7, amp: 0.9, rate: 1.2, curiosity: 0.9, confidence: 0.35, caution: 0.7, check: 'ari', fear: 'shrink' },
-  father: { react: 0.45, pause: 0.8, power: 0.6, ease: 0.65, hold: 2.6, calm: 1.6, asym: 0.0, eye: 0.93, head: 0.6, shift: 3.4, range: 0.4, amp: 0.6, rate: 0.75, curiosity: 0.45, confidence: 0.85, caution: 0.75, check: null, fear: 'guard' },
-  mother: { react: 0.28, pause: 0.4, power: 0.85, ease: 0.45, hold: 2.8, calm: 2.0, asym: 0.015, eye: 1.04, head: 0.85, shift: 1.6, range: 0.6, amp: 0.8, rate: 0.95, curiosity: 0.55, confidence: 0.6, caution: 0.85, check: 'children', fear: 'gather' },
+  ari: { react: 0.15, pause: 0.25, power: 0.95, ease: 0.28, hold: 2.2, calm: 1.2, asym: 0.07, eye: 1.0, head: 1.15, shift: 1.1, range: 0.9, amp: 1.0, rate: 1.05, curiosity: 0.85, confidence: 0.8, caution: 0.3, check: null, fear: 'brace', back: 0.3, fidget: 0.5 },
+  lina: { react: 0.22, pause: 0.5, power: 1.0, ease: 0.36, hold: 3.0, calm: 2.4, asym: 0.02, eye: 1.12, head: 1.0, shift: 1.8, range: 0.7, amp: 0.9, rate: 1.2, curiosity: 0.9, confidence: 0.35, caution: 0.7, check: 'ari', fear: 'shrink', back: 0.6, fidget: 1.0 },
+  father: { react: 0.45, pause: 0.8, power: 0.6, ease: 0.65, hold: 2.6, calm: 1.6, asym: 0.0, eye: 0.93, head: 0.6, shift: 3.4, range: 0.4, amp: 0.6, rate: 0.75, curiosity: 0.45, confidence: 0.85, caution: 0.75, check: null, fear: 'guard', back: 0, fidget: 0.15 },
+  mother: { react: 0.28, pause: 0.4, power: 0.85, ease: 0.45, hold: 2.8, calm: 2.0, asym: 0.015, eye: 1.04, head: 0.85, shift: 1.6, range: 0.6, amp: 0.8, rate: 0.95, curiosity: 0.55, confidence: 0.6, caution: 0.85, check: 'children', fear: 'gather', back: 0, fidget: 0.6 },
 };
 
 // nama: [preset wajah, skala intensitas, pose badan]
@@ -77,7 +77,7 @@ export class Personality {
   reset() {
     this.rand = rng((this.seed * 7919 + this.name.length * 104729 + this.name.charCodeAt(0)) % 2147483646 + 1);
     this.t = 0; this.queue = []; this.body = null; this.shown = null; this.w = 0; this.goal = 0;
-    this.smile = null; this.breath = 'normal'; this.phase = this.rand(); this.gazeMode = null; this.point = null; this.glance = 0; this.next = 0.5; this.stage = 'idle';
+    this.smile = null; this.arms = 1; this.breath = 'normal'; this.phase = this.rand(); this.gazeMode = null; this.point = null; this.glance = 0; this.next = 0.5; this.stage = 'idle';
   }
   face(preset, power, ease = this.p.ease, hold = Infinity) {
     const ch = this.a.ch, p = this.p;
@@ -133,7 +133,13 @@ export class Personality {
     step('attention', p.ease * 0.6, () => this.gaze(look === 'object' && point ? point : look === 'object' ? 'left' : look));
     step('recognition', p.pause * jitter, () => { this.breath = 'hold'; });
     step('emotion', p.ease * 0.5, () => { this.mood = mood; this.breath = breath; this.face(m[0], m[1] * p.power); });
-    step('body', 0.6, () => { const b = body ?? m[2]; this.pose(b === 'fear' ? p.fear : b, 1); });
+    step('body', 0.6, () => {
+      const b = body ?? m[2], a = this.a; this.pose(b === 'fear' ? p.fear : b, 1);
+      if (p.back && (scene === 'surprise' || scene === 'fear') && !a.loco.busy) { // respons gerak lewat locomotion Stage 03
+        const o = a.ch.object.position, h = a.heading;
+        a.move('backWalk', { x: o.x - Math.sin(h) * p.back, z: o.z - Math.cos(h) * p.back });
+      }
+    });
     step('follow', p.hold, () => { if (p.check && this.family[p.check]) this.gaze(this.family[p.check]); });
     step('recovery', p.calm, () => { this.face('netral', 1, p.calm); this.pose(null); this.breath = 'normal'; this.gaze(null); });
     step('idle', 0, () => {});
@@ -147,6 +153,12 @@ export class Personality {
     // bobot pose dilandaikan; pose lama memudar saat pose baru masuk
     const k = Math.min(1, dt / Math.max(0.05, p.ease * 0.5));
     this.w += (this.goal - this.w) * k; if (this.sw) this.sw -= this.sw * k;
+    this.arms += ((!this.a.loco.busy && !this.a.held && !this.a.book ? 1 : 0) - this.arms) * Math.min(1, 6 * dt);
+    // gerak tangan kecil hanya saat gugup/takut
+    if (this.a.ch.rig.LeftHand && ['nervous', 'worried', 'uneasy', 'concerned', 'afraid', 'scared'].includes(this.mood)) {
+      const f = Math.sin(this.t * 7 * p.rate) * Math.max(0, Math.sin(this.t * 1.1)) * 0.18 * p.fidget;
+      pose.add('LeftHand', f, 0, 0).add('RightHand', -f * 0.6, 0, 0);
+    }
     if (this.shown) this.apply(pose, this.shown, this.sw);
     if (this.body) this.apply(pose, this.body, this.w);
     // napas
@@ -174,20 +186,20 @@ export class Personality {
   }
   apply(pose, name, w) {
     if (w < 0.005) return;
-    // saat bergerak atau memegang benda, lengan tidak diambil alih
-    const armsFree = !this.a.loco.busy && !this.a.held && !this.a.book;
+    // saat bergerak atau memegang benda, lengan tidak diambil alih (bobot dilandaikan)
+    const aw = w * this.arms;
     for (const [key, v] of Object.entries(BODY[name] ?? {})) {
       const names = key.startsWith('Both') ? [['Left' + key.slice(4), 1], ['Right' + key.slice(4), -1]] : [[key, 1]];
       for (const [j, sign] of names) {
         if (key === 'BothShoulder') pose.move(j, 0, v * w, 0);
         else if (!UPPER_ARM.test(j)) pose.add(j, v[0] * w, v[1] * sign * w, v[2] * sign * w);
-        else if (armsFree) {
-          const r = pose.r[j]; if (r) for (let i = 0; i < 3; i++) r[i] *= 1 - Math.min(1, w);
-          pose.add(j, v[0] * w, v[1] * sign * w, v[2] * sign * w);
+        else {
+          const r = pose.r[j]; if (r) for (let i = 0; i < 3; i++) r[i] *= 1 - Math.min(1, aw);
+          pose.add(j, v[0] * aw, v[1] * sign * aw, v[2] * sign * aw);
         }
       }
     }
-    if (name === 'thinking' && armsFree) reachArm(pose, 'Right', this.chin, Math.min(1, w / this.p.amp));
+    if (name === 'thinking' && this.arms > 0.01) reachArm(pose, 'Right', this.chin, Math.min(1, aw / this.p.amp));
   }
   look(dt) {
     const a = this.a, p = this.p, o = a.ch.object;

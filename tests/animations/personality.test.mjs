@@ -49,3 +49,17 @@ test('kaki identik dengan dan tanpa kepribadian saat berjalan', () => {
     go(true).forEach((x, i) => assert.ok(Math.abs(x - go(false)[i]) < 1e-6, n));
   }
 });
+test('kaget: Lina mundur, Ayah tetap di tempat, tanpa lompatan pose selama reaksi penuh', () => {
+  const moved = {};
+  for (const n of FAMILY) {
+    const a = make(n); a.personality.react('surprise'); let prev;
+    for (let i = 0; i < 600; i++) {
+      a.update(1 / 60);
+      const q = Object.values(a.ch.rig).map((j) => j.quaternion.clone());
+      prev?.forEach((x, j) => assert.ok(x.angleTo(q[j]) < 0.6, `${n} frame ${i}`));
+      prev = q;
+    }
+    moved[n] = a.ch.object.position.length();
+  }
+  assert.ok(moved.lina > 0.3, String(moved.lina)); assert.ok(moved.father < 0.01);
+});
