@@ -23,7 +23,7 @@ async function record(file, clips) {
   console.log(path.relative(ROOT, file), n, 'frame');
 }
 const ids = Object.keys(SCENARIOS), len = (id) => SCENARIOS[id].length + CALM;
-if (what.has('skenario')) for (const [i, id] of ids.entries()) await record(path.join(OUT, 'skenario', `${String(i + 1).padStart(2, '0')}-${id}.mp4`), [{ kind: 'scene', id, seconds: len(id) }]);
+if (what.has('skenario')) for (const [i, id] of ids.entries()) if (!process.env.ONLY || process.env.ONLY.split(',').includes(id)) await record(path.join(OUT, 'skenario', `${String(i + 1).padStart(2, '0')}-${id}.mp4`), [{ kind: 'scene', id, seconds: len(id) }]);
 if (what.has('karakter')) for (const who of NAMES) await record(path.join(OUT, 'karakter', `${who}.mp4`), ids.map((id) => ({ set: { who }, kind: 'scene', id, seconds: len(id) })));
 const RIG = ['netral', 'hangat', 'dingin', 'horor', 'belakang', 'samping'];
 if (what.has('cahaya')) await record(path.join(OUT, 'cahaya-horor.mp4'), RIG.flatMap((light) => [false, true].map((fill) => ({ set: { light, fill, cam: 'front' }, kind: 'fear', id: 'scared', seconds: 3 }))));

@@ -114,8 +114,15 @@ export class Personality {
     const to = ch.fx.to;
     // badan diatur di sini, bukan oleh preset wajah (agar pinggul dan kaki tidak bergeser)
     to.lean = to.back = to.sh = to.raise = to.spread = to.chin = to.shake = 0;
-    if (/senyum|yakin|senang/.test(preset)) { to.mw *= 1.25; to.mh *= 1.35; }
-    to.ly += p.asym * power; to.open *= p.eye; to.hx *= p.head; to.hy *= p.head; to.hz *= p.head;
+    const laughing = preset === 'senang' && this.smile?.s[5] >= 4;
+    if (preset === 'yakin') { to.mw *= 1.25; to.mh *= 1.35; }
+    to.ly += p.asym * power; to.open *= p.eye;
+    if (/senyum|senang/.test(preset)) {
+      // Mata setengah tertutup, lirikan, dan alis timpang terbaca sebagai seringai licik.
+      // Senyum: mata terbuka, lurus, alis seimbang. Hanya tawa yang memejam, dan memejam penuh.
+      to.mw *= 1.1; to.ly = to.ry = 0.09; to.lt = to.rt = 0; to.gx = to.gy = 0;
+      to.lid = laughing ? 1 : 0; ch.fx.shut = laughing ? 'happy' : null; to.open = p.eye;
+    } to.hx *= p.head; to.hy *= p.head; to.hz *= p.head;
   }
   pose(body, weight) {
     if (body) { if (body !== this.body) { this.shown = this.body; this.sw = this.w; this.body = body; this.w = 0; } }
@@ -280,7 +287,11 @@ export class Personality {
     this.next -= dt;
     if (this.next <= 0) { this.next = p.shift * (0.7 + this.rand() * 0.6); this.glance = (this.rand() - 0.5) * 2 * p.range; }
     if (g === 'search') { this.yaw = 0; this.pitchGoal = 0; return setEyeDirection(a.ch, [this.glance, 0]); }
-    if (!g) { this.turned = false; this.yaw = 0; this.pitchGoal = 0; if (!a.loco.busy) setEyeDirection(a.ch, this.mood === 'thinking' ? [p.range, 0.6] : [this.glance * 0.6, 0]); return; }
+    if (!g) { this.turned = false; this.yaw = 0; this.pitchGoal = 0; if (!a.loco.busy) {
+      const glad = this.smile || ['happy', 'smile', 'bigSmile'].includes(this.mood); // senyum menatap lurus
+      setEyeDirection(a.ch, this.mood === 'thinking' ? [p.range, 0.6] : [glad ? 0 : this.glance * 0.6, 0]);
+      }
+      return; }
     this.since += dt;
     const point = (this.point ??= new THREE.Vector3());
     let yaw, pitch = 0;

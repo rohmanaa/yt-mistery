@@ -121,3 +121,17 @@ test('enam rig cahaya tersedia tanpa emissive atau bloom', () => {
   assert.deepEqual(Object.keys(RIGS), ['netral', 'hangat', 'dingin', 'horor', 'belakang', 'samping']);
   for (const r of Object.values(RIGS)) assert.ok(r.fill[1] > 0 && r.fill[1] <= 0.4);
 });
+
+test('senyum tidak terbaca sebagai seringai: mata terbuka, lurus, alis seimbang; tawa memejam penuh', () => {
+  for (const n of NAMES) for (const [fn, arg] of [['feel', 'happy'], ['feel', 'smile'], ['feel', 'bigSmile'], ['grin', 'gentle'], ['grin', 'warm']]) {
+    const a = make(n); a.personality[fn](arg); for (let i = 0; i < 45; i++) a.update(1 / 30);
+    const v = a.ch.fx.cur;
+    assert.ok(v.lid < 0.05, `${n} ${arg} kelopak ${v.lid}`);
+    assert.ok(Math.abs(a.ch.fx.ex) < 0.1, `${n} ${arg} melirik ${a.ch.fx.ex}`);
+    assert.ok(Math.abs(v.ly - v.ry) < 0.01, `${n} ${arg} alis timpang`);
+  }
+  for (const n of NAMES) {
+    const a = make(n); a.personality.grin('laughing'); for (let i = 0; i < 30; i++) a.update(1 / 30);
+    assert.ok(a.ch.fx.cur.lid > 0.95 && a.ch.fx.shut === 'happy', n);
+  }
+});
