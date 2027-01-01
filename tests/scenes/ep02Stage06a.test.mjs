@@ -9,93 +9,131 @@ const { createVillage } = await import('../../src/episodes/episode-02-village/en
 const { HOUSE } = await import('../../src/episodes/episode-02-village/environment/layout.js');
 const { InteractionRegistry } = await import('../../src/episodes/episode-02-village/environment/interaction/registry.js');
 const { registerHouseInteractions } = await import('../../src/episodes/episode-02-village/environment/interaction/index.js');
-const { handleContact, palmWorld } = await import('../../src/episodes/episode-02-village/environment/interaction/physical/handleContact.js');
+const { handleContact, handleTarget, palmPoint, contactStance } = await import('../../src/episodes/episode-02-village/environment/interaction/physical/handleContact.js');
 
 const V = (...a) => new THREE.Vector3(...a);
 const hd = HOUSE.hiddenDoor, X = HOUSE.w / 2;
-// titik berdiri di sisi ruangan, di luar busur daun (jarak dari engsel > panjang daun)
-const STAND = V(-X + 0.9, 0, hd.z + 0.6);
-const hingeW = () => V(-X, 0, hd.z - hd.w / 2);
-const yawToHandle = () => { const p = palmWorld(api.basement); return Math.atan2(p.x - STAND.x, p.z - STAND.z); };
-let api;
+const KARDUS = new THREE.Box3(V(-5.3, 0.02, -9.5), V(-4.5, 0.64, -8.7)); // kardus pindahan di furnishHouse
+const LIMIT = 0.15;
 
 function setup() {
   const v = createVillage('normal', { car: false }); v.group.updateMatrixWorld(true);
-  api = registerHouseInteractions(new InteractionRegistry(), v.house, {});
-  const a = createCharacter(CAST.ari);
-  a.ch.object.position.copy(STAND); a.loco.last.copy(a.ch.object.position);
-  a.ch.object.rotation.y = yawToHandle();
+  const api = registerHouseInteractions(new InteractionRegistry(), v.house, {});
+  const a = createCharacter(CAST.ari), door = api.basement, s = contactStance(door);
+  a.ch.object.position.copy(s.position); a.loco.last.copy(s.position);
+  a.ch.object.rotation.y = s.yaw;
   v.group.add(a.ch.object);
-  return { v, a };
+  return { v, a, door };
 }
-/** Jalankan dunia: controller, daun basement, dan generator kontak. Catat jarak telapak ke gagang. */
-function run(s, seconds, rec = {}) {
-  const yaw = yawToHandle();
-  s.a.perform('OpeningDoor', handleContact(s.a, api.basement, { yaw }));
-  for (let i = 0; i < seconds * 60; i++) {
-    s.a.update(1 / 60);
-    api.basement.update(1 / 60);
-    s.v.group.updateMatrixWorld(true);
-    rec.onFrame?.(i / 60);
-  }
-}
+const visible = (o) => { for (let n = o; n; n = n.parent) if (!n.visible) return false; return true; };
 
-// TODO: kontak belum presisi. Terukur 0,516 m (telapak vs tangan, saat daun mulai terbuka).
-// Target kontak 0,15 m; test dibiarkan sebagai todo sampai kalibrasi IK selesai (lihat dokumen fase 6 langkah 1).
-test('telapak tangan mengikuti gagang basement saat daun berayun (kontak terjaga)', { todo: 'kontak belum presisi: terukur 0,516 m, target 0,15 m' }, () => {
-  const s = setup();
-  const samples = [];
-  run(s, 9, { onFrame: (t) => {
-    if (t > 1.2 && api.basement.value < 0.95) {
-      const hand = s.a.ch.rig.RightHand.localToWorld(V(0, -0.3, 0));
-      samples.push(hand.distanceTo(palmWorld(api.basement)));
+/** Satu kali jalan 60 fps; semua ukuran diambil dari rig yang benar-benar tergambar. */
+function record() {
+  const s = setup(), { a, door, v } = s, rig = a.ch.rig, debug = {}, frames = [];
+  const meshes = [];
+  a.ch.object.traverse((o) => o.isMesh && meshes.push(o));
+  a.perform('OpeningDoor', handleContact(a, door, { debug }));
+  const p = new THREE.Vector3();
+  for (let i = 0; i < 9 * 60; i++) {
+    door.update(1 / 60); a.update(1 / 60); v.group.updateMatrixWorld(true);
+    const inv = door.pivot.matrixWorld.clone().invert();
+    let leaf = Infinity, wall = Infinity, box = 0;
+    if (i % 3 === 0) for (const m of meshes) {
+      if (!visible(m)) continue;
+      const pos = m.geometry.attributes.position;
+      for (let k = 0; k < pos.count; k++) {
+        p.fromBufferAttribute(pos, k).applyMatrix4(m.matrixWorld);
+        const doorway = p.z > hd.z - hd.w / 2 && p.z < hd.z + hd.w / 2 && p.y < hd.h;
+        if (!doorway) wall = Math.min(wall, p.x - (-X + 0.15), p.z - (-HOUSE.d + 0.15));
+        if (KARDUS.containsPoint(p)) box++;
+        p.applyMatrix4(inv);
+        if (p.z > 0 && p.z < hd.w && Math.abs(p.y) < hd.h / 2) leaf = Math.min(leaf, p.x - 0.06);
+      }
     }
-  } });
-  assert.ok(samples.length > 20, `sampel kontak ${samples.length}`);
-  const worst = Math.max(...samples);
-  assert.ok(worst < 0.15, `jarak telapak-gagang terburuk ${worst.toFixed(3)} m`);
+    const at = (n) => rig[n].getWorldPosition(new THREE.Vector3());
+    const palm = palmPoint(a), shoulder = at('RightUpperArm'), elbow = at('RightForearm'), wrist = at('RightHand');
+    frames.push({
+      phase: debug.phase ?? 'siap', distance: palm.distanceTo(handleTarget(door)), palm, elbow, upper: shoulder.distanceTo(elbow), fore: elbow.distanceTo(wrist), bend: rig.RightForearm.rotation.x,
+      // relatif badan: gerak mundur bersama daun tidak dihitung sebagai sentakan
+      palmLocal: a.ch.object.worldToLocal(palm.clone()).multiplyScalar(a.ch.object.scale.x),
+      door: door.value, w: a.hand.w, leaf, wall, box,
+      feet: ['LeftFoot', 'RightFoot'].map(at),
+    });
+  }
+  return { ...s, frames, debug };
+}
+const run = record();
+const phase = (...names) => run.frames.filter((f) => names.includes(f.phase));
+const worst = (list) => Math.max(...list.map((f) => f.distance));
+
+test('kontak statis: permukaan telapak di gagang saat daun tertutup (<= 0,15 m)', (t) => {
+  const list = phase('kontak');
+  assert.ok(list.length > 15, `sampel ${list.length}`);
+  assert.ok(list.every((f) => f.door === 0));
+  t.diagnostic(`terburuk ${worst(list).toFixed(4)} m, terbaik ${Math.min(...list.map((f) => f.distance)).toFixed(4)} m`);
+  assert.ok(worst(list) <= LIMIT, `terburuk ${worst(list).toFixed(3)} m`);
 });
 
-test('tangan tidak menembus dinding: posisi x tetap di sisi ruangan', () => {
+test('kontak bergerak: telapak mengikuti gagang dari tertutup sampai terbuka penuh (<= 0,15 m)', (t) => {
+  const list = phase('membuka');
+  assert.ok(list.length > 100, `sampel ${list.length}`);
+  assert.ok(list.at(0).door < 0.05 && list.at(-1).door >= 0.96, `pintu ${list.at(0).door}..${list.at(-1).door}`);
+  assert.ok(list.every((f) => f.w === 1));
+  t.diagnostic(`terburuk ${worst(list).toFixed(4)} m, terbaik ${Math.min(...list.map((f) => f.distance)).toFixed(4)} m`);
+  assert.ok(worst(list) <= LIMIT, `terburuk ${worst(list).toFixed(3)} m`);
+});
+
+test('tangan stabil: tanpa loncatan antar-frame, tulang tidak meregang, siku tidak terbalik', () => {
+  const upper = [], fore = [];
+  for (let i = 1; i < run.frames.length; i++) {
+    const now = run.frames[i], before = run.frames[i - 1];
+    assert.ok(now.palmLocal.distanceTo(before.palmLocal) < 0.06, `loncatan telapak di frame ${i}`);
+    assert.ok(now.elbow.distanceTo(before.elbow) < 0.05, `loncatan siku di frame ${i}`);
+    upper.push(now.upper); fore.push(now.fore);
+    assert.ok(now.bend <= 1e-6 && now.bend >= -2.6, `siku ${now.bend.toFixed(2)}`);
+  }
+  for (const list of [upper, fore]) assert.ok(Math.max(...list) - Math.min(...list) < 0.002, 'panjang tulang berubah');
+});
+
+test('tidak menembus daun, dinding, atau kardus sepanjang interaksi', () => {
+  const list = run.frames.filter((f) => f.leaf !== Infinity);
+  assert.ok(Math.min(...list.map((f) => f.leaf)) > -0.01, `daun ${Math.min(...list.map((f) => f.leaf)).toFixed(3)}`);
+  assert.ok(Math.min(...list.map((f) => f.wall)) > -0.01, `dinding ${Math.min(...list.map((f) => f.wall)).toFixed(3)}`);
+  assert.equal(list.reduce((n, f) => n + f.box, 0), 0, 'kardus');
+});
+
+test('kaki melangkah saat mundur, tidak diseret', () => {
+  const list = phase('membuka');
+  for (const i of [0, 1]) {
+    // frame kaki menapak (rendah dan diam) harus ada, dan kaki harus berpindah jauh secara keseluruhan
+    const planted = list.filter((f, k) => k && f.feet[i].distanceTo(list[k - 1].feet[i]) < 0.002).length;
+    assert.ok(planted > list.length * 0.2, `kaki ${i} menapak ${planted}/${list.length}`);
+    assert.ok(list.at(0).feet[i].distanceTo(list.at(-1).feet[i]) > 0.5);
+  }
+});
+
+test('lepas halus: bobot kembali nol, lengan netral, badan tegak lagi', () => {
+  const release = phase('lepas');
+  for (let i = 1; i < release.length; i++) assert.ok(release[i].w <= release[i - 1].w + 1e-6);
+  assert.equal(run.a.hand.w, 0);
+  assert.equal(run.a.body.crouch, 0);
+  assert.equal(run.a.body.lean, 0);
+  assert.equal(run.a.handsFree, false);
+  assert.equal(run.a.task, null, 'generator selesai');
+  assert.ok(run.frames.at(-1).distance > 0.25, 'tangan sudah jauh dari gagang');
+});
+
+test('pintu basement tetap terbuka penuh, tidak menghalangi, dan bisa ditutup lagi', () => {
+  assert.equal(run.door.value, 1);
+  assert.equal(run.door.state().blocks, false);
+  assert.equal(run.door.dir, -1, 'dir pintu tidak ditimpa');
+  run.door.close();
+  for (let i = 0; i < 300; i++) run.door.update(1 / 60);
+  assert.equal(run.door.value, 0);
+});
+
+test('generator menolak karakter yang belum berada di titik berdiri', () => {
   const s = setup();
-  let minX = Infinity;
-  run(s, 9, { onFrame: (t) => { if (t > 1.2 && api.basement.value < 0.95) minX = Math.min(minX, s.a.ch.rig.RightHand.localToWorld(V(0, -0.3, 0)).x); } });
-  assert.ok(minX > -X + 0.15, `x tangan terkecil ${minX.toFixed(2)} harus di sisi ruangan`);
-});
-
-test('daun basement terbuka selama generator kontak berjalan', () => {
-  const s = setup();
-  run(s, 9);
-  assert.ok(api.basement.value >= 0.95, `nilai pintu ${api.basement.value.toFixed(2)}`);
-  assert.equal(api.basement.state().blocks, false);
-});
-
-test('tangan diangkat ke gagang lalu diturunkan: bobot kembali ke netral setelah lepas', () => {
-  const s = setup();
-  let peak = 0;
-  run(s, 9, { onFrame: () => { peak = Math.max(peak, s.a.hand.w); } });
-  assert.ok(peak > 0.9, `bobot puncak ${peak.toFixed(2)}`);
-  assert.ok(s.a.hand.w < 0.05, `bobot akhir ${s.a.hand.w.toFixed(3)}`);
-  assert.equal(s.a.handsFree, false);
-  assert.equal(s.a.task, null, 'generator selesai');
-});
-
-test('posisi berdiri di luar busur daun: tidak menembus daun yang berayun', () => {
-  const standDist = STAND.distanceTo(hingeW());
-  assert.ok(standDist > hd.w + 0.2, `jarak berdiri ${standDist.toFixed(2)} m`);
-});
-
-test('telapak berada di sisi ruangan, bukan di ketebalan dinding', () => {
-  const s = setup();
-  s.v.group.updateMatrixWorld(true);
-  const p = palmWorld(api.basement);
-  assert.ok(p.x > -X + 0.05, `telapak x=${p.x.toFixed(2)} harus di dalam ruangan`);
-});
-
-test('tidak mengubah Interaction.js: generator hanya memakai a.hand dan a.look', () => {
-  // pengujian kontrak ringan: generator tidak memanggil openDoor dan tidak mengubah dir pintu
-  const s = setup();
-  const dirBefore = api.basement.dir;
-  run(s, 3);
-  assert.equal(api.basement.dir, dirBefore, 'dir pintu tidak ditimpa');
+  s.a.ch.object.position.x += 1;
+  assert.throws(() => handleContact(s.a, s.door).next(), /titik berdiri/);
 });

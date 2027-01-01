@@ -1,39 +1,48 @@
-# EP02 Stage 05E fase 6, langkah 1: kontak tangan ke gagang pintu basement
+# EP02 Stage 05E fase 6, langkah 1A–1C: kontak tangan ke gagang pintu basement
 
-Status: **PARTIAL**. Generator dan test ada. Kontak tangan belum presisi. Langkah berikutnya (pickup, place, sitting) belum dimulai.
+Status: target angka **tercapai**; kewajaran visual **PARTIAL** (lengan lurus penuh, belum dinilai pemilik). Matriks: `EP02_STAGE05E_PHASE6_STEP1_QC.md`.
+Pickup/place dan sitting belum dimulai.
 
-## Yang dibangun
+## Penyebab error 0,516 m
+1. **Di luar jangkauan (penyebab utama).** Bahu 0,94 m dari target, panjang lengan 0,56 m. Lengan mentok dan mengarah saja.
+2. **Gagang berpindah jauh.** Lintasannya sekitar 1,2 m selama daun terbuka. Dengan kaki diam, sekadar mengubah offset tidak bisa menutupnya.
+3. **Target salah.** `PALM_OFFSET` 0,2 m menaruh target 5 cm di depan permukaan kenop (kenop berakhir di x lokal 0,15).
+4. **Solver membidik sumbu lengan**, bukan permukaan telapak (selisih 8,8 cm ke samping).
+Titik ukur lama `(0,-0.3,0)` hanya berbeda sekitar 4 mm dari pusat genggam, jadi bukan penyebab.
 
-- `environment/interaction/physical/handleContact.js`: generator `handleContact(a, door, { yaw })`. Hadap gagang, raih dengan tangan kanan, tahan kontak saat daun berayun, lalu lepas.
-- Telapak dihitung 0,2 m di sisi ruangan dari gagang (`PALM_OFFSET`), dan ikut pivot saat daun berayun.
-- Generator memakai runtime yang sudah ada: `a.perform(...)`, `a.hand.point/w/grip`, `a.look`, `a.body.lean`. **Tidak** memakai `openDoor`, sehingga `door.dir` tidak ditimpa dan rumus gagang `Interaction.js` yang salah tidak terpakai.
-- `tests/scenes/ep02Stage06a.test.mjs`: 6 test lulus, 1 todo.
+## Titik telapak dan ruang koordinat
+- Hierarki: RightShoulder → RightUpperArm → RightForearm → RightHand (blok 0,70 × 0,81 × 0,81 unit, skala 0,25; tanpa jari).
+- `palmPoint(a)`: muka dalam blok tangan, setinggi `ARM.grip` (dibaca dari geometri). `RightHand` origin = pergelangan.
+- `solveArm` bekerja di ruang Chest relatif bahu, diterapkan sesudah pose badan (tanpa jeda frame), dan dijepit pada panjang lengan. Tidak diubah.
 
-## Hasil terukur (bukan asumsi)
+## Kalibrasi (hanya `handleContact.js`)
+- Target = permukaan kenop + 5 mm (`KNOB_SURFACE`), ikut pivot.
+- Target solver dikoreksi tiap frame sebesar selisih sumbu lengan → permukaan telapak.
+- Jongkok (`body.crouch` 1,2, badan ditegakkan `lean` -1,02) agar bahu turun tanpa kepala maju.
+- **Karakter mundur mengikuti daun** (rotasi kaku terhadap engsel); kaki melangkah lewat `Locomotion.standFeet` yang sudah ada.
+  Ini gerak selama menarik pintu, bukan navigasi menuju titik berdiri.
+- Titik berdiri: `contactStance(door)` ≈ (-5,48; -6,65). Berbeda dari `standPos` di `basement.js` (tidak diubah); pakai ini saat integrasi lokomosi.
+- Daun dibuka bertahap (±3,2 dtk) lewat `door.target`; versi awal sempat melompat 5% di frame pertama.
+- Urutan per frame: `door.update` lalu `actor.update`.
 
-| Pengukuran | Nilai | Target |
-|---|---|---|
-| Jarak telapak vs tangan saat daun mulai terbuka (terburuk) | **0,516 m** | 0,15 m |
-| Tangan terkecil x (dinding dalam di x = -5,85) | -5,02 m | tidak menembus |
-| Puncak bobot tangan `hand.w` | 1,00 | 1 |
-| Bobot akhir setelah lepas | 0,000 | 0 |
-| Pintu terbuka (≥ 0,95) | t = 1,60 s | — |
-| Generator selesai, `task` kosong | ya | ya |
+## Hasil (60 fps, headless)
+| Ukuran | Nilai |
+|---|---|
+| Statis (daun tertutup), terburuk | 5,7 cm |
+| Bergerak (0° → 81°), terburuk | 5,7 cm (terbaik 4,7 cm) |
+| Batas | 15 cm |
+| Tembus daun / dinding / kardus | tidak ada di atas toleransi 1 cm |
+| Test | 442 lulus, 0 gagal, 0 todo (259 + 104 + 34 + 45) |
 
-## Yang belum terbukti
+Jarak diukur ke titik permukaan kenop, bukan ke target lama yang 20 cm dari daun. Ke pusat gagang nilainya paling besar sekitar 11 cm.
 
-- **Kontak belum presisi.** Jarak 0,516 m berarti tangan tidak benar-benar memegang gagang. Kemungkinan penyebab yang belum diperiksa: titik ukur `RightHand.localToWorld(0,-0.3,0)` belum tentu sama dengan pusat telapak, dan `solveArm` menghasilkan arah lengan, sehingga posisi ujung tangan bisa meleset saat daun bergerak cepat. Test presisi dibuat `todo` agar suite tetap jujur.
-- Belum ada preview browser. Angka di atas dari pengukuran headless.
-- Lokomosi belum diuji: karakter ditempatkan langsung di titik berdiri, belum berjalan ke sana.
-- Daun berayun dari damp pintu, bukan dari kurva gerak tangan.
+## Pratinjau
+`contact.html` (tombol kamera, saat, debug). Rekam: `node qc/ep02-stage05e-contact/render.mjs shots` dan `... video <depan|samping|tigaperempat|badan>`.
+Bukti di `qc/ep02-stage05e-contact/`: 20 gambar, 2 gambar debug, 4 video (30 fps, 200 frame berurutan dari runtime, Chromium SwiftShader). Tanpa error konsol.
 
-## Batasan desain
-
-- Gagang basement berada di ketebalan dinding (x ≈ -5,9). Telapak diletakkan di sisi ruangan untuk menghindari penetrasi.
-- Titik berdiri (`x = -5,1`, `z = -7,2`) berada di luar busur daun (jarak ke engsel 1,46 m, panjang daun 1,1 m).
-
-## Langkah berikutnya yang direkomendasikan
-
-1. Ukur ujung tangan yang sebenarnya (bukan titik lokal) terhadap telapak, dan cek apakah `solveArm` mencapai target pada jarak ini.
-2. Jika error tetap besar, kalibrasi titik ukur atau `PALM_OFFSET`, lalu turunkan ambang todo menjadi assertion biasa.
-3. Baru setelah kontak presisi, lanjut ke pickup/place, lalu sitting.
+## Keterbatasan
+- Target solver ±6 cm di luar jangkauan: siku lurus terkunci selama menarik; sisa 5–6 cm berasal dari sini.
+- Tangan voxel tanpa jari; kenop disentuh ujung/bawah blok tangan, muka telapak menghadap samping.
+- Jongkoknya dalam.
+- Pemeriksaan tembus: verteks tiap 3 frame; hanya daun, dinding, kardus; tabrakan badan sendiri tidak diperiksa.
+- Hanya Ari dan pintu basement. Belum ada jalan menuju titik berdiri. Perangkat nyata belum diuji.
