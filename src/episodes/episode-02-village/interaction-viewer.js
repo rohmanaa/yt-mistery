@@ -8,6 +8,8 @@ import { houseRoot } from './environment/interaction/houseDoors.js';
 import { addCurtain } from './environment/house.js';
 import { buildHouseNav } from './environment/interaction/houseNav.js';
 import { createCharacter } from '../../characters/CharacterFactory.js';
+import { registerWarung } from './environment/interaction/warung.js';
+import * as THREE_ from 'three';
 import * as CAST from '../../characters/index.js';
 
 const $ = (s) => document.querySelector(s);
@@ -29,6 +31,8 @@ const SHOTS = {
   'pintu-luar': { from: [0, 1.7, 6.5], look: [0, 1.4, 0], fov: 42 },
   'pintu-dalam': { from: [0, 1.7, -4.5], look: [0, 1.4, 1], fov: 50 },
   'jendela-dalam': { from: [2.6, 1.6, -5.2], look: [2.6, 2.0, -10], fov: 55 },
+  warung: { from: [-7, 2.2, 20], look: [-16, 1.3, 20], fov: 50 },
+  'warung-atas': { from: [-16, 13, 20.4], look: [-16, 0.5, 20], fov: 60 },
   jalan: { from: [-6, 3, 14], look: [-1, 1, 0], fov: 45 },
 };
 let shotName = 'pintu-luar';
@@ -113,7 +117,28 @@ function walkTo(point) { walker.walkTo(point.x, point.z, 'jalan'); return walker
 function stepWalk(sec) { for (let i = 0; i < Math.round(sec * 30); i++) walker.update(1 / 30); return walkerPos(); }
 const walkerPos = () => (walker ? { x: walker.ch.object.position.x, z: walker.ch.object.position.z, blocked: !!walker.loco.blocked, moving: !!walker.loco.moving } : null);
 
+// Warung Bu Sari: titik interaksi didaftarkan; penanda debug (kotak merah = objek, hijau = titik berdiri).
+const warungPoints = registerWarung(registry);
+let warungMarks = null;
+function markWarung(on) {
+  if (!on && warungMarks) { engine.scene.remove(warungMarks); warungMarks = null; return; }
+  if (!on || warungMarks) return;
+  warungMarks = new THREE_.Group();
+  const box = new THREE_.BoxGeometry(0.16, 0.16, 0.16);
+  const red = new THREE_.MeshBasicMaterial({ color: 0xff3355, depthTest: false });
+  const green = new THREE_.MeshBasicMaterial({ color: 0x33ff66, depthTest: false });
+  for (const { def, item, standPos } of warungPoints) {
+    const a = new THREE_.Mesh(box, red); a.position.copy(item.position); a.name = def.id; warungMarks.add(a);
+    const b = new THREE_.Mesh(box, green); b.position.set(standPos.x, 0.08, standPos.z); warungMarks.add(b);
+  }
+  // cahaya ambient hanya untuk pemeriksaan debug; dilepas lagi saat penanda dimatikan
+  warungMarks.add(new THREE_.AmbientLight(0xffffff, 1.6));
+  engine.scene.add(warungMarks);
+}
+
 window.api = {
+  markWarung,
+  warungCanUse: (id, side) => { const w = warungPoints.find((x) => x.def.id === id); return w ? registry.canUse(id, w.standPos, w.yaw + (side ? 0 : Math.PI)).reason : null; },
   spawnWalker, walkTo, stepWalk, walkerPos,
   walkerCharacter: () => walker,
   ready: true, act, shot, pause: (on) => { paused = !!on; }, actWindows, actCurtains, actLight,

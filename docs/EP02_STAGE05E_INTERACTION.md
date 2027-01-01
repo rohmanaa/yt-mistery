@@ -25,7 +25,7 @@ Lingkup: rumah Ari. Lokasi lain (warung, pos ronda, sawah, sungai, jembatan, hut
 
 ## Verifikasi
 
-- `npm test`: **419/419 lulus** (fase 1: 15 test, fase 2: 12 test, fase 3: 8 test).
+- `npm test`: **427/427 lulus** (sebelumnya 419 sebelum fase 4) (fase 1: 15 test, fase 2: 12 test, fase 3: 8 test).
 - Mutasi: rotasi pintu nol membuat dua test gagal (fase 1). Menghapus rintangan pintu tertutup membuat satu test navigasi gagal (fase 2). Setelah dikembalikan, semua lulus.
 - Browser sungguhan (`interaction.html`, Chromium dari paket npm): pintu, jendela, tirai, dan lampu bisa dikendalikan. Rute luar→dalam: `false` saat pintu tertutup, `true` saat terbuka. Tidak ada error di browser. Reset mengembalikan semua keadaan.
 - Tangkapan layar (`qc/ep02-stage05e/`): pintu tertutup dan terbuka dari luar; bagian dalam dinding belakang dengan tirai terbuka di luar tepi jendela.
@@ -63,3 +63,15 @@ Lingkup: rumah Ari. Lokasi lain (warung, pos ronda, sawah, sungai, jembatan, hut
 - Pintu bawah tanah belum didaftarkan karena belum punya pivot di `house.js`.
 - Lokasi lain (warung, pos ronda, sawah, sungai, hutan) dan objek warung belum dikerjakan.
 - Titik berdiri luar dan dalam pintu mengikuti posisi gagang; apakah cocok dengan layout teras perlu verifikasi visual.
+
+## Fase 4: warung Bu Sari
+
+- **Tidak ada pintu.** Fasad warung terbuka dengan kanopi merah-putih dan depannya lapang. Tidak ada pivot yang bisa dibuka, dan saya tidak membuat pintu baru.
+- `environment/interaction/warung.js`: sembilan titik interaksi (etalase, rak belakang, meja kasir, dua kursi, bangku, tong dan karung untuk diambil, peti untuk diletakkan). Setiap titik punya ID, tipe, posisi dunia, yaw, jangkauan 1,6 m, arah wajib, hook animasi, dan kategori collision.
+- **Konversi koordinat:** `localToWorld` memakai rumus yang sama dengan `lighting/practicals.js` (`X = o.x + lx·cos(ry) + lz·sin(ry)`, `Z = o.z − lx·sin(ry) + lz·cos(ry)`). Dinding belakang tidak bisa diverifikasi dengan bounding box karena geometri warung digabung ke mesh desa.
+- `tests/scenes/ep02Stage05e4.test.mjs`: 8 test (konversi, registrasi, jangkauan dan arah, arah yaw, titik berdiri, tidak ada geometri baru, cleanup).
+- Penanda debug di showcase (kotak merah = objek, hijau = titik berdiri). Cahaya ambient debug hanya aktif saat penanda dinyalakan.
+
+**Batasan verifikasi:** dari sudut depan, penanda etalase dan rak berada di belakang kanopi sehingga tidak bisa dibedakan dari visual. Dari atas, atap menutupi interior. Jadi penempatan per objek baru dibuktikan oleh rumus dan konvensi proyek, belum oleh tangkapan layar yang jelas.
+
+**Belum:** pengecekan visual per objek (perlu potongan atap atau kamera yang tidak terhalang), dan titik berdiri belum diuji dengan locomotion karakter.
