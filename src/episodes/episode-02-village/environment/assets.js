@@ -74,13 +74,13 @@ export function pagar(b, groundY, [ax, az], [bx, bz], skip = () => false) {
 
 export const FLORA = {
   pohonBesar(k, s = 1, rand) {
-    k.box('woodDark', 1.7 * s, 5 * s, 1.7 * s, 0, 2.5 * s, 0);
-    for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) k.box('woodDark', 0.7 * s, 0.6 * s, 0.7 * s, i * s, 0.25 * s, j * s);
+    k.box('bark', 1.7 * s, 5 * s, 1.7 * s, 0, 2.5 * s, 0);
+    for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) k.box('bark', 0.7 * s, 0.6 * s, 0.7 * s, i * s, 0.25 * s, j * s);
     for (const [x, y, z, w, h] of [[0, 6, 0, 6.4, 1.8], [0, 7.6, 0, 4.8, 1.5], [0, 8.8, 0, 2.8, 1], [3.2, 5.4, 0.5, 2.6, 1.5], [-3, 5.8, -0.6, 2.8, 1.6], [0.4, 5.2, 3, 2.6, 1.3], [-0.6, 5.6, -3, 2.4, 1.4]]) k.box(rand() < 0.5 ? 'leaf' : 'leafDark', w * s, h * s, w * s, x * s, y * s, z * s);
   },
   pohon(k, s = 1, rand) {
     const leaf = ['leaf', 'leafDark', 'leaf', 'leafLight'][rand() * 4 | 0], h = 2.4 + rand() * 1.6;
-    k.box('woodDark', 0.6 * s, h * s, 0.6 * s, 0, h * s / 2, 0);
+    k.box('bark', 0.6 * s, h * s, 0.6 * s, 0, h * s / 2, 0);
     k.box(leaf, 3 * s, 1.5 * s, 3 * s, 0, (h + 0.4) * s, 0);
     k.box(leaf, 2 * s, 1.2 * s, 2 * s, (rand() - 0.5) * s, (h + 1.6) * s, (rand() - 0.5) * s);
     k.box('leafDark', 1.4 * s, s, 1.4 * s, (rand() < 0.5 ? 1.7 : -1.7) * s, (h - 0.1) * s, (rand() - 0.5) * 2 * s);
@@ -93,8 +93,8 @@ export const FLORA = {
   },
   bambu(k, rand) { for (let i = 0; i < 9; i++) { const x = (rand() - 0.5) * 1.6, z = (rand() - 0.5) * 1.6, h = 3 + rand() * 2.5; k.box('leafLight', 0.13, h, 0.13, x, h / 2, z); for (let j = 1; j < h; j += 0.8) k.box('bamboo', 0.17, 0.06, 0.17, x, j, z); k.box('leaf', 0.8, 0.4, 0.8, x, h, z); } },
   mangga(k, s = 1, rand) {
-    k.box('woodDark', 0.55 * s, 1.8 * s, 0.55 * s, 0, 0.9 * s, 0);
-    for (const i of [-1, 1]) k.box('woodDark', 0.25 * s, 1 * s, 0.25 * s, i * 0.5 * s, 2.1 * s, 0);
+    k.box('bark', 0.55 * s, 1.8 * s, 0.55 * s, 0, 0.9 * s, 0);
+    for (const i of [-1, 1]) k.box('bark', 0.25 * s, 1 * s, 0.25 * s, i * 0.5 * s, 2.1 * s, 0);
     for (const [x, y, z, w, h] of [[0, 3.1, 0, 3.4, 1.3], [-1, 2.7, 0.8, 1.8, 1], [1.1, 2.8, -0.7, 1.9, 1.1], [0.2, 4.1, 0.1, 2.2, 0.9]]) k.box(rand() < 0.6 ? 'leafDark' : 'leaf', w * s, h * s, w * s, x * s, y * s, z * s);
     for (let i = 0; i < 6; i++) k.box('yellow', 0.16 * s, 0.22 * s, 0.16 * s, (rand() - 0.5) * 2.8 * s, (2.3 + rand() * 0.3) * s, (rand() - 0.5) * 2.8 * s);
   },
@@ -106,7 +106,7 @@ export const FLORA = {
   },
   pohonTinggi(k, s = 1, rand) { // pohon hutan ramping bertajuk runcing
     const h = 4 + rand() * 2;
-    k.box('woodDark', 0.42 * s, h * s, 0.42 * s, 0, h * s / 2, 0);
+    k.box('bark', 0.42 * s, h * s, 0.42 * s, 0, h * s / 2, 0);
     [2.6, 2.1, 1.5, 0.8].forEach((w, i) => k.box(i % 2 ? 'leaf' : 'leafDark', w * s, 0.9 * s, w * s, 0, (h - 1.2 + i * 0.95) * s, 0));
   },
   tunggul(k, rand) { // batang tumbang dan tunggul

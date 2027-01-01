@@ -1,6 +1,9 @@
 // EP02 — blockout lokasi: desa (dua keadaan) dan interior rumah warisan.
 import { Builder } from '../../../core/AssetManager.js';
 import { createVoxelLamp } from '../../../components/environment/builders.js';
+import { applyLook } from '../environment/lookdev.js';
+import { materials, LIBRARY } from '../environment/materials.js';
+import { textSign } from '../../../core/AssetManager.js';
 import { createVillage } from '../environment/village.js';
 import { LOCATIONS, DETAIL_SHOTS, walkY } from '../environment/layout.js';
 import { buildHouseShell, furnishHouse, addCurtain } from '../environment/house.js';
@@ -19,12 +22,16 @@ const LOOK = {
 };
 
 /** Kamera pratinjau: ikhtisar + satu per lokasi (dipanggil lewat id). */
+const closeUp = (from, look, fov = 40) => ({ from, look, fov }); // close-up material
 const villageShots = {
   atas: { from: [1, 165, 8.1], look: [1, 0, 8], fov: 46, noFog: true },
   isometrik: { from: [78, 74, 92], look: [0, -4, 6], fov: 42, noFog: true },
   jalan: { from: [1.2, 1.4, 46], look: [0, 1.0, 18], fov: 52 },
   'jalan desa': { from: [-11.6, 0.9, 27.4], look: [-24, -0.2, 27], fov: 58 },
   belakang: { from: [6.5, 2.4, -14.5], look: [1.6, 1.8, -10], fov: 52 },
+  'dekat-kayu': closeUp([3.2, 1.8, 3.6], [2.6, 1.6, 0]),
+  'dekat-genteng': closeUp([-10.5, 2.6, 27], [-15.5, 1, 21]),
+  'dekat-batu': closeUp([19.5, 0.2, 31.5], [22, -1.6, 28]),
   // Stage 05C: pratinjau samping dan belakang rumah, serta interior warung
   ...Object.fromEntries(DETAIL_SHOTS.map((s) => [s.id, { from: s.from, look: s.look, fov: s.fov }])),
   ...Object.fromEntries(LOCATIONS.map((l) => {
@@ -48,9 +55,9 @@ function buildInterior() {
   // cahaya dingin dari halaman belakang
   createVoxelLamp(b, 'none', 2.6, 2.2, -11.2, { color: 0x6f93d8, intensity: 6, distance: 7 });
   b.box('grass', 40, 0.2, 40, 0, -0.45, -5);
-  const group = b.build();
+  const group = applyLook(b.build(), house);
   const curtain = addCurtain(group);
-  const ceil = new Builder().box('woodDark', 12, 0.2, 10, 0, 4.4, -5).build();
+  const ceil = applyLook(new Builder().box('woodDark', 12, 0.2, 10, 0, 4.4, -5).build());
   group.add(ceil);
   return {
     group, house, curtain, ceiling: ceil, look: LOOK.inside, update: () => {},
@@ -64,6 +71,22 @@ function buildInterior() {
   };
 }
 
+/** Papan pembanding: tiap material sebagai kubus dan lempeng, berlabel. */
+function buildSwatches() {
+  const b = new Builder(), M = materials(), names = Object.keys(LIBRARY).filter((n) => n !== 'cloud'), cols = 10;
+  names.forEach((name, i) => {
+    const x = (i % cols - (cols - 1) / 2) * 2.4, z = Math.floor(i / cols) * 2.8;
+    b.box(M[name], 1.4, 1.4, 1.4, x, 0.7, z, 0.5);
+    const label = textSign([name], 1.9, 0.34, { glow: false, bg: '#1b1d20', color: '#ffffff' });
+    label.position.set(x, 0.2, z + 1.25); label.rotation.x = -0.7; b.add(label);
+  });
+  b.box(M.concrete, cols * 2.4 + 3, 0.2, Math.ceil(names.length / cols) * 2.8 + 3, 0, -0.1, (Math.ceil(names.length / cols) - 1) * 1.4);
+  return {
+    group: applyLook(b.build()), look: LOOK.day, update: () => {},
+    shots: { semua: { from: [0, 21, 29], look: [0, 0, 8.5], fov: 46, noFog: true }, kayu: { from: [-6, 5, 7.5], look: [-6, 0.6, 0.5], fov: 46, noFog: true } },
+  };
+}
+
 export const SCENES = {
   desaSiang: { label: 'Desa (siang)', build: () => village('normal', LOOK.day) },
   desaSoreTerang: { label: 'Desa (sore)', build: () => village('normal', LOOK.afternoon) },
@@ -72,4 +95,5 @@ export const SCENES = {
   desaMisteri: { label: 'Desa (malam misterius)', build: () => village('normal', LOOK.mystery) },
   desaRusak: { label: 'Desa rusak', build: () => village('ruined', LOOK.ruined) },
   rumah: { label: 'Dalam rumah', build: buildInterior },
+  material: { label: 'Pembanding material', build: buildSwatches },
 };

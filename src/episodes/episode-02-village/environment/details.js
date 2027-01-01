@@ -53,7 +53,7 @@ function warung(k, o, rand) {
 }
 
 function ronda(k) {
-  for (const x of [-2.1, 2.1]) for (const z of [-1.6, 1.6]) { k.box('stone', 0.4, 0.18, 0.4, x, 0.36, z); k.box('woodPale', 0.28, 0.12, 0.28, x, 2.35, z); }
+  for (const x of [-2.1, 2.1]) for (const z of [-1.6, 1.6]) { k.box('concrete', 0.4, 0.18, 0.4, x, 0.36, z); k.box('woodPale', 0.28, 0.12, 0.28, x, 2.35, z); }
   for (const x of [-2.1, 2.1]) for (let i = 0; i < 7; i++) k.box('woodDark', 0.09, 0.14, 0.34, x, 1.3 + i * 0.16, -1.3 + i * 0.3); // skor miring
   k.box('woodPale', 1.2, 0.09, 0.7, 0, 0.92, -0.4); for (const x of [-0.5, 0.5]) k.box('woodDark', 0.1, 0.55, 0.5, x, 0.6, -0.4);
   k.box('bamboo', 0.26, 0.85, 0.26, 1.75, 1.65, 1.62); k.box('black', 0.05, 0.6, 0.02, 1.75, 1.65, 1.76); // kentongan
@@ -66,10 +66,10 @@ function rumahAri(b, rand) {
   for (const x of [-3.6, 3.6]) { k.box('woodPale', 2.3, 0.1, 0.42, x, 2.98, 0.22); PARTS.bunga(k, x, 0.55, rand); }
   for (let x = -5.6; x <= 5.6; x += 0.8) if (Math.abs(x) > 1.4) k.box(PICK(rand, ['rock', 'stone']), 0.55, 0.3, 0.16, x, -0.15, 0.3);
   // interior
-  for (const z of [-2.4, -5, -7.6]) k.box('woodDark', 11.6, 0.14, 0.2, 0, 4.05, z); // balok plafon
+  for (const z of [-2.4, -5, -7.6]) k.box('balok', 11.6, 0.14, 0.2, 0, 4.05, z); // balok plafon
   k.box('plaster', 0.16, 3.2, 3.4, 2.4, 1.6, -8.2); k.box('woodDark', 0.22, 3.25, 0.16, 2.4, 1.62, -6.5); // sekat kamar belakang
   for (const y of [1.2, 1.8, 2.4]) { k.box('woodPale', 0.34, 0.07, 1.8, -5.65, y, -3); for (let z = -3.7; z < -2.3; z += 0.24) k.box(PICK(rand, ['red', 'blue', 'white', 'yellow', 'woodDark']), 0.2, 0.22 + rand() * 0.14, 0.14, -5.65, y + 0.18, z); }
-  k.box('red', 3.2, 0.03, 2.2, 0, 0.02, -4); k.box('white', 2.8, 0.035, 1.8, 0, 0.022, -4);
+  k.box('karpet', 3.2, 0.03, 2.2, 0, 0.02, -4); k.box('linen', 2.8, 0.035, 1.8, 0, 0.022, -4);
   k.sign(['KELUARGA'], 1.3, 0.55, -2.2, 2.9, -9.78);
 }
 

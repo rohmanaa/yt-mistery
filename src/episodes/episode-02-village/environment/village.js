@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Builder, rng } from '../../../core/AssetManager.js';
 import { kit, beam, pagar, PROPS, FLORA } from './assets.js';
+import { applyLook } from './lookdev.js';
 import { buildBuilding } from './buildings.js';
 import { materials, setLamps } from './materials.js';
 import { buildHouseShell, furnishHouse } from './house.js';
@@ -13,6 +14,8 @@ const inRect = (x, z, [x0, z0, x1, z1], m = 0) => x >= x0 - m && x <= x1 + m && 
 const inBuilding = (x, z, m = 1) => inRect(x, z, [-6.5, -10.5, 9.5, 2.8], m) || BUILDINGS.some((o) => { const a = L.aabb(o); return inRect(x, z, [a.x0, a.z0, a.x1, a.z1], m); });
 const inPlaza = (x, z) => x >= PLAZA.x0 && x <= PLAZA.x1 && z >= PLAZA.z0 && z <= PLAZA.z1;
 const open = (x, z) => inPlaza(x, z) || roadAt(x, z) || inBuilding(x, z, 0.5) || Math.abs(x - riverX(z)) < 4 || Math.abs(z - MAIN_ROAD_Z) < 4;
+
+const wet = (k) => ({ ...k, box: (m, ...a) => k.box(m === 'rock' ? 'batuKali' : m, ...a) });
 
 /** Terrain voxel 1 m: kolom digabung per baris sehingga tidak ada celah. */
 function terrain(b) {
@@ -31,7 +34,7 @@ function terrain(b) {
         else if (road) m = road.type === 'stone' ? 'cobble' : 'dirt';
         else if (cz < FALL_Z && cx > 33 && cx < 56) m = 'cliff';
         else if (rx < 4.5) m = 'rock';
-        else if (PADDIES.some((p) => inRect(cx, cz, p))) { m = 'soil'; }
+        else if (PADDIES.some((p) => inRect(cx, cz, p))) { m = 'mud'; }
         else if (GARDENS.some((p) => inRect(cx, cz, p))) m = 'soil';
         else m = (Math.floor(x / 5) * 7 + Math.floor(z / 4) * 13) % 5 === 0 ? 'grassDark' : 'grass';
       }
@@ -47,7 +50,7 @@ function river(b, rand) {
     const c = z + 0.5, y = L.waterY(c);
     if (Math.abs(c - MAIN_ROAD_Z) < 3) continue;
     b.box(M.water, 6.6, 0.12, 1.02, riverX(c), y, c);
-    for (const s of [-1, 1]) if (rand() < 0.55) FLORA.batu(kit(b, riverX(c) + s * (2.9 + rand()), y - 0.15, c), rand, 1.1);
+    for (const s of [-1, 1]) if (rand() < 0.55) FLORA.batu(wet(kit(b, riverX(c) + s * (2.9 + rand()), y - 0.15, c)), rand, 1.1);
     if (rand() < 0.2) b.box(M.foam, 0.8, 0.06, 0.25, riverX(c) + (rand() - 0.5) * 4, y + 0.08, c);
   }
   // air terjun: lembar air berlapis dari tebing hulu
@@ -176,7 +179,7 @@ function gateAndRoads(b, ruined, rand, withCar) {
   k.sign(['SELAMAT JALAN'], 5.2, 0.9, 0, 4.55, -0.1).rotation.y = Math.PI;
   if (ruined) sign.rotation.z = -0.12;
   for (let x = BOUNDS.x0; x < BOUNDS.x1; x += 3) if (Math.abs(x - riverX(MAIN_ROAD_Z)) > 4) kit(b, x, groundY(x, MAIN_ROAD_Z), MAIN_ROAD_Z).box('white', 1.4, 0.04, 0.16, 0, 0.02, 0);
-  kit(b, riverX(MAIN_ROAD_Z), BASE, MAIN_ROAD_Z).box('rock', 10, 0.5, 6, 0, -0.25, 0);
+  kit(b, riverX(MAIN_ROAD_Z), BASE, MAIN_ROAD_Z).box('concrete', 10, 0.5, 6, 0, -0.25, 0);
   if (!withCar) return;
   const c = kit(b, CAR.x, groundY(CAR.x, CAR.z), CAR.z);
   c.box('red', 2.2, 0.8, 4.2, 0, 0.85, 0); c.box('glass', 2.0, 0.75, 2.2, 0, 1.62, -0.3); c.box('red', 2.15, 0.14, 2.3, 0, 2.06, -0.3);
@@ -288,7 +291,7 @@ export function createVillage(state = 'normal', { car: withCar = true } = {}) {
   }
   const moon = new THREE.Mesh(new THREE.BoxGeometry(7, 7, 0.5), materials().moon);
   moon.position.set(-55, 55, -140); b.add(moon);
-  const group = b.build();
+  const group = applyLook(b.build(), house);
   /** k = 0 siang .. 1 malam. Hanya cahaya; tidak ada geometri yang berubah. */
   const setTime = (k, night = k > 0.8) => { setLamps(ruined ? 0 : k); for (const l of lamps) l.intensity = l.userData.full * k; moon.visible = night; };
   return { group, house, lamps, setTime };
