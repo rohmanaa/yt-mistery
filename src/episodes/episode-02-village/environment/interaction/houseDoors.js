@@ -14,6 +14,8 @@ export function houseRoot(house) { return house.doors.front.parent; }
 
 /** Jarak langkah berdiri dari gagang (m), di sisi luar dan dalam pintu. */
 export const STAND_DIST = 0.6;
+/** Pergeseran titik berdiri dari pusat pintu (m). Harus dalam jangkauan gagang (1,6 m) dan jauh dari kusen. */
+export const STAND_X = 0.25;
 
 export function registerHouseDoors(registry, house, { onEvent = () => {}, openAngle } = {}) {
   const pivot = house.doors.front;
@@ -35,6 +37,8 @@ export function registerHouseDoors(registry, house, { onEvent = () => {}, openAn
   frame.updateWorldMatrix(true, false);
   const handleWorld = door.handle.getWorldPosition(new THREE.Vector3());
   const normal = new THREE.Vector3(0, 0, 1).applyMatrix4(new THREE.Matrix4().extractRotation(frame.matrixWorld));
-  const stand = (sign) => new THREE.Vector3(handleWorld.x, 0, handleWorld.z).addScaledVector(normal, sign * STAND_DIST);
+  // titik berdiri digeser ke tengah bukaan (x = 0,25 dari pusat pintu): gagang di x ≈ 0,61 terlalu dekat kusen (0,9)
+  // dan berada di dalam dilatasi dinding karakter (radius 0,3), sehingga karakter tidak bisa berjalan dari titik itu
+  const stand = (sign) => new THREE.Vector3(HOUSE.door.x + STAND_X, 0, handleWorld.z).addScaledVector(normal, sign * STAND_DIST);
   return { door, exterior: stand(1), interior: stand(-1) };
 }

@@ -38,7 +38,9 @@ export function furnitureMeshes(root) {
  * Pivot dilepas sementara saat membaca perabot agar daun pintu tidak ikut sebagai perabot.
  */
 export function buildHouseNav(house, { cell = 0.2, radius = 0.3, doorPivot = house.doors.front } = {}) {
-  const grid = new NavGrid(NAV_BOUNDS, { cell, radius, margin: 0.05 });
+  // margin 0: peta pencarian (plan) sama dengan peta tubuh (body). Dengan margin > 0 jalur bisa menyusuri tepi
+  // dinding yang tidak lolos pemeriksaan segmen karakter, lalu karakter dianggap terblokir.
+  const grid = new NavGrid(NAV_BOUNDS, { cell, radius, margin: 0 });
   const root = houseRoot(house); // ambil dulu: saat pivot dilepas, pivot.parent menjadi null
   root.remove(doorPivot);
   for (const m of furnitureMeshes(root)) grid.addObject(m, { yMin: Y_MIN, yMax: Y_MAX });

@@ -7,6 +7,8 @@ import { registerHouseInteractions } from './environment/interaction/index.js';
 import { houseRoot } from './environment/interaction/houseDoors.js';
 import { addCurtain } from './environment/house.js';
 import { buildHouseNav } from './environment/interaction/houseNav.js';
+import { createCharacter } from '../../characters/CharacterFactory.js';
+import * as CAST from '../../characters/index.js';
 
 const $ = (s) => document.querySelector(s);
 const engine = new Engine($('#stage'));
@@ -79,19 +81,42 @@ function renderStatus() {
 function renderLog() { $('#log').textContent = events.map((e) => `${e.id}: ${e.type}${e.value !== undefined ? ` (${e.value.toFixed(2)})` : ''}`).join('\n'); }
 
 let last = performance.now();
+let paused = false; // saat merekam, render otomatis dimatikan agar snap tidak menunggu
 function tick(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   door.update(dt);
   for (const w of windows) w.update(dt);
   for (const c of curtains) c.update(dt);
   renderStatus();
-  engine.render();
+  if (!paused) engine.render();
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 
+// Karakter uji: berjalan dari luar ke dalam rumah lewat grid navigasi rumah (lokomosi natural).
+// Penempatan karakter: lompatan posisi > 0,6 m dianggap teleportasi oleh locomotion (kaki ditanam ulang),
+// jadi posisi baru harus disalin ke loco.last agar perintah jalan tidak dihapus.
+export function placeCharacter(a, x, z, yaw = 0) {
+  a.ch.object.position.set(x, 0, z);
+  a.ch.object.rotation.y = yaw;
+  a.loco.last.copy(a.ch.object.position);
+}
+let walker = null;
+function spawnWalker(who = 'ari') {
+  if (walker) { engine.scene.remove(walker.ch.object); }
+  walker = createCharacter(CAST[who]).useNatural(buildHouseNav(village.house).grid);
+  placeCharacter(walker, exterior.x, exterior.z, Math.PI);
+  engine.scene.add(walker.ch.object);
+  return walker;
+}
+function walkTo(point) { walker.walkTo(point.x, point.z, 'jalan'); return walker.loco.blocked !== true; }
+function stepWalk(sec) { for (let i = 0; i < Math.round(sec * 30); i++) walker.update(1 / 30); return walkerPos(); }
+const walkerPos = () => (walker ? { x: walker.ch.object.position.x, z: walker.ch.object.position.z, blocked: !!walker.loco.blocked, moving: !!walker.loco.moving } : null);
+
 window.api = {
-  ready: true, act, shot, actWindows, actCurtains, actLight,
+  spawnWalker, walkTo, stepWalk, walkerPos,
+  walkerCharacter: () => walker,
+  ready: true, act, shot, pause: (on) => { paused = !!on; }, actWindows, actCurtains, actLight,
   windows: () => windows.map((w) => w.state()), curtains: () => curtains.map((c) => c.state()), light: () => ({ on: house.light.on }),
   route: () => !!buildHouseNav(village.house).grid.findPath(exterior, interior),
   state: () => door.state(),

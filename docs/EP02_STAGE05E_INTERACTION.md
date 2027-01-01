@@ -25,7 +25,7 @@ Lingkup: rumah Ari. Lokasi lain (warung, pos ronda, sawah, sungai, jembatan, hut
 
 ## Verifikasi
 
-- `npm test`: **411/411 lulus** (fase 1: 15 test, fase 2: 12 test).
+- `npm test`: **419/419 lulus** (fase 1: 15 test, fase 2: 12 test, fase 3: 8 test).
 - Mutasi: rotasi pintu nol membuat dua test gagal (fase 1). Menghapus rintangan pintu tertutup membuat satu test navigasi gagal (fase 2). Setelah dikembalikan, semua lulus.
 - Browser sungguhan (`interaction.html`, Chromium dari paket npm): pintu, jendela, tirai, dan lampu bisa dikendalikan. Rute luar→dalam: `false` saat pintu tertutup, `true` saat terbuka. Tidak ada error di browser. Reset mengembalikan semua keadaan.
 - Tangkapan layar (`qc/ep02-stage05e/`): pintu tertutup dan terbuka dari luar; bagian dalam dinding belakang dengan tirai terbuka di luar tepi jendela.
@@ -40,7 +40,26 @@ Lingkup: rumah Ari. Lokasi lain (warung, pos ronda, sawah, sungai, jembatan, hut
 - **Lokasi lain dan objek warung, pos ronda:** belum.
 - **Tangkapan layar kamera luar dan tangkapan dalam sakelar:** tidak ada visual lampu menyala yang jelas karena adegan malam sangat gelap.
 
+## Koreksi
+
+- Kaca depan rumah **tidak** menutupi bukaan pintu. Bounding box `x -4,5..4,5` hanya gabungan dua panel kaca di `±2,7..±4,5`; bukaan pintu berada di antaranya. Navigasi dan locomotion sudah membuktikannya.
+
+## Fase 3: locomotion dan kamera
+
+- `interaction-viewer.js`: karakter uji berjalan lewat `useNatural(grid)` dan `walkTo`. `placeCharacter()` menyalin posisi ke `loco.last`, karena lompatan posisi > 0,6 m dianggap teleportasi.
+- `cameraCheck.js`: `lineOfSight()` (raycast kamera ke target, mengabaikan 0,4 m di sekitar target) dan `insideBox()`.
+- Margin grid rumah diubah ke 0, sehingga peta pencarian dan peta tubuh karakter sama. Dengan margin 0,05 jalur menyusuri tepi dinding dan karakter dinyatakan terblokir.
+- Titik berdiri pintu dipindah ke `x = 0,25` dari pusat pintu (`STAND_X`). Titik lama `x = 0,61` berada di dalam dilatasi dinding karakter.
+- `tests/scenes/ep02Stage05e3.test.mjs`: test locomotion (pintu tertutup, masuk dan keluar saat terbuka, tidak menembus rintangan) dan kamera (termasuk kontrol negatif yang harus terhalang dinding).
+
+## Batasan rendering
+
+- Satu snapshot adegan village memakan 16–65 detik di SwiftShader, dan ukuran resolusi hampir tidak mengubahnya. Video 60 frame tidak bisa direkam dalam satu sesi. Preview spesifikasi (15 kategori) belum selesai.
+- Video jalan Ari masuk lewat pintu **belum tersedia**: percobaan terakhir menghasilkan file kosong dan belum dibuat ulang.
+
 ## Masalah terbuka
 
-- **Kaca depan menutupi bukaan pintu:** satu panel kaca `x -4,5..4,5`, `y 1,2..2,8` di `house.js` menutupi bukaan pintu pada ketinggian badan. Perilakunya sudah terlihat di navigasi (rute tertutup karena kaca), dan kemungkinan juga secara visual. Ini bukan perubahan yang saya buat karena Stage 05E tidak meminta perubahan desain jendela depan, tetapi perlu diperiksa.
+- Sakelar lampu belum memiliki fade.
+- Pintu bawah tanah belum didaftarkan karena belum punya pivot di `house.js`.
+- Lokasi lain (warung, pos ronda, sawah, sungai, hutan) dan objek warung belum dikerjakan.
 - Titik berdiri luar dan dalam pintu mengikuti posisi gagang; apakah cocok dengan layout teras perlu verifikasi visual.
