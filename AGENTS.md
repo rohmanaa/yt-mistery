@@ -47,3 +47,4 @@ Baca sebelum mengerjakan prompt apa pun.
 - 01-01: Stage 05E fase 6 langkah 1 (kontak tangan ke gagang basement, generator handleContact) PARTIAL: 6 test lulus, 1 todo (kontak terukur 0,516 m, target 0,15 m). Belum: kalibrasi kontak, pickup/place, sitting. Lihat docs/EP02_STAGE05E_PHASE6_STEP1.md.
 - 01-01: Stage 05E fase 6 langkah 1A-1C: kontak telapak-kenop 5,7 cm (statis & bergerak), karakter jongkok dan mundur mengikuti daun, contact.html + video; 442/442 test lulus. PARTIAL visual (siku lurus, belum dinilai pemilik). Lihat docs/EP02_STAGE05E_PHASE6_STEP1_QC.md. Catatan: WIP lighting lokal sesi lama tidak di-push.
 - 01-01: Step 1 diterima pemilik ("cukup"). Stage 05E fase 6 langkah 2 (ambil & taruh benda) DIKERJAKAN sesi chat ini: environment/interaction/pickup.js, pickup.html, qc/ep02-stage05e-pickup/. Sesi lain jangan ambil.
+- 01-01: Fase 6 langkah 2 diambil alih sesi chat ini atas perintah pemilik ("Kerjakan").
