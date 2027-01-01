@@ -117,6 +117,7 @@ export class AnimationController {
   aimTorch(target) { this.action = 'angkat senter'; this.perform('Reaching', aimTorch(this, target)); }
   /** Interupsi: tangan dan badan dilepas dengan halus. */
   cancel() {
+    const hook = this.onCancel; this.onCancel = null; hook?.(); // interaksi berbenda membereskan diri
     this.task = null; this.releasing = true; this.aim = null; this.torchRaised = false; this.handsFree = false;
     if (this.body) this.body.crouch = this.body.lean = 0;
     const torch = this.ch.props.torch;

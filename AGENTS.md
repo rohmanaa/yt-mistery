@@ -49,3 +49,4 @@ Baca sebelum mengerjakan prompt apa pun.
 - 01-01: Step 1 diterima pemilik ("cukup"). Stage 05E fase 6 langkah 2 (ambil & taruh benda) DIKERJAKAN sesi chat ini: environment/interaction/pickup.js, pickup.html, qc/ep02-stage05e-pickup/. Sesi lain jangan ambil.
 - 01-01: Fase 6 langkah 2 diambil alih sesi chat ini atas perintah pemilik ("Kerjakan").
 - 01-01: docs/prompts/ dibuat sebagai sumber acuan tunggal prompt dan standar produksi (dokumentasi saja, tanpa perubahan kode). Baca docs/prompts/README.md dan rujuk standarnya di setiap prompt baru.
+- 01-01: Fase 6 langkah 2 (ambil & taruh) selesai PARTIAL: interaction/physical/pickup.js, pickup.html, docs/..._STEP2_QC.md; 457 test, 456 lulus, 1 todo (gait Lina). Menunggu penilaian pemilik; jangan mulai duduk/berdiri.
