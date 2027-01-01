@@ -55,7 +55,7 @@ Lingkup: rumah Ari. Lokasi lain (warung, pos ronda, sawah, sungai, jembatan, hut
 ## Batasan rendering
 
 - Satu snapshot adegan village memakan 16–65 detik di SwiftShader, dan ukuran resolusi hampir tidak mengubahnya. Video 60 frame tidak bisa direkam dalam satu sesi. Preview spesifikasi (15 kategori) belum selesai.
-- Video jalan Ari masuk lewat pintu **belum tersedia**: percobaan terakhir menghasilkan file kosong dan belum dibuat ulang.
+- Video jalan Ari masuk lewat pintu: `qc/ep02-stage05e/video/walk-ari-pintu-depan.mp4` (8 frame, ~1 detik per frame, tidak halus). Frame terakhir menunjukkan Ari berdiri di dalam rumah setelah melewati pintu yang terbuka. Ukuran kanvas 1264x711, bukan 320x180 seperti di URL.
 
 ## Masalah terbuka
 
