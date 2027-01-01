@@ -32,6 +32,7 @@ const SHOTS = {
   'pintu-dalam': { from: [0, 1.7, -4.5], look: [0, 1.4, 1], fov: 50 },
   'jendela-dalam': { from: [2.6, 1.6, -5.2], look: [2.6, 2.0, -10], fov: 55 },
   warung: { from: [-7, 2.2, 20], look: [-16, 1.3, 20], fov: 50 },
+  basement: { from: [-4.3, 1.5, -5.2], look: [-6, 0.9, -7.8], fov: 55 },
   'warung-atas': { from: [-16, 13, 20.4], look: [-16, 0.5, 20], fov: 60 },
   jalan: { from: [-6, 3, 14], look: [-1, 1, 0], fov: 45 },
 };
@@ -45,7 +46,9 @@ function shot(name) {
 shot(shotName);
 
 const act = (cmd) => {
-  if (cmd === 'open') door.open();
+  if (cmd === 'basement-open') house.basement.open();
+  else if (cmd === 'basement-close') house.basement.close();
+  else if (cmd === 'open') door.open();
   else if (cmd === 'close') door.close();
   else if (cmd === 'toggle') door.toggle();
   else throw new Error('perintah tidak dikenal: ' + cmd);
@@ -58,7 +61,7 @@ const actLight = (on) => house.light.set(on);
 const buttons = (el, entries, onPick) => el.replaceChildren(...entries.map(([key, label]) => {
   const b = document.createElement('button'); b.textContent = label; b.onclick = () => onPick(key); return b;
 }));
-buttons($('#acts'), [['open', 'Buka pintu'], ['close', 'Tutup pintu'], ['toggle', 'Ganti']], act);
+buttons($('#acts'), [['open', 'Buka pintu'], ['close', 'Tutup pintu'], ['toggle', 'Ganti'], ['basement-open', 'Buka basement'], ['basement-close', 'Tutup basement']], act);
 buttons($('#more'), [['w-open', 'Buka jendela'], ['w-close', 'Tutup jendela'], ['c-open', 'Buka tirai'], ['c-close', 'Tutup tirai'], ['l-on', 'Nyalakan lampu'], ['l-off', 'Matikan lampu']], (k) => ({
   'w-open': () => actWindows(true), 'w-close': () => actWindows(false),
   'c-open': () => actCurtains(true), 'c-close': () => actCurtains(false),
@@ -77,10 +80,11 @@ const pct = (v) => `${Math.round(v * 100)}%`;
 function renderStatus() {
   const s = door.state();
   const win = windows.map((w) => pct(w.value)).join(' / ');
+  const bs = house.basement.state();
   const cur = curtains.map((c) => pct(c.value)).join(' / ');
   const nav = buildHouseNav(village.house);
   const route = nav.grid.findPath(exterior, interior) ? 'ada' : 'tidak ada';
-  $('#status').textContent = `Pintu: ${s.moving ? 'bergerak' : s.value >= 0.98 ? 'terbuka' : s.value <= 0.02 ? 'tertutup' : 'setengah'} (${pct(s.value)}) · menghalangi: ${s.blocks ? 'ya' : 'tidak'}\nJendela kiri/kanan: ${win} · Tirai kiri/kanan: ${cur} · Lampu: ${house.light.on ? 'nyala' : 'mati'}\nJalur luar→dalam: ${route} · jangkauan: ${JSON.stringify(reachInfo())}`;
+  $('#status').textContent = `Pintu: ${s.moving ? 'bergerak' : s.value >= 0.98 ? 'terbuka' : s.value <= 0.02 ? 'tertutup' : 'setengah'} (${pct(s.value)}) · menghalangi: ${s.blocks ? 'ya' : 'tidak'}\nJendela kiri/kanan: ${win} · Tirai kiri/kanan: ${cur} · Lampu: ${house.light.on ? 'nyala' : 'mati'}\nBasement: ${pct(bs.value)} ${bs.blocks ? 'menghalangi' : 'terbuka'} · Jalur luar→dalam: ${route} · jangkauan: ${JSON.stringify(reachInfo())}`;
 }
 function renderLog() { $('#log').textContent = events.map((e) => `${e.id}: ${e.type}${e.value !== undefined ? ` (${e.value.toFixed(2)})` : ''}`).join('\n'); }
 
@@ -89,6 +93,7 @@ let paused = false; // saat merekam, render otomatis dimatikan agar snap tidak m
 function tick(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   door.update(dt);
+  house.basement.update(dt);
   for (const w of windows) w.update(dt);
   for (const c of curtains) c.update(dt);
   renderStatus();
@@ -146,7 +151,7 @@ window.api = {
   route: () => !!buildHouseNav(village.house).grid.findPath(exterior, interior),
   state: () => door.state(),
   /** Majukan simulasi pintu tanpa render (langkah 1/60 detik), untuk uji deterministik. */
-  advance: (sec) => { for (let i = 0; i < Math.round(sec * 60); i++) { door.update(1 / 60); for (const w of windows) w.update(1 / 60); for (const c of curtains) c.update(1 / 60); } renderStatus(); return door.state(); },
+  advance: (sec) => { for (let i = 0; i < Math.round(sec * 60); i++) { door.update(1 / 60); house.basement.update(1 / 60); for (const w of windows) w.update(1 / 60); for (const c of curtains) c.update(1 / 60); } renderStatus(); return door.state(); },
   /** Render satu frame lalu ambil kanvasnya dalam tugas yang sama (aman di headless). */
   snap: () => { engine.render(); return engine.renderer.domElement.toDataURL('image/png'); },
   reach: () => reachInfo(),

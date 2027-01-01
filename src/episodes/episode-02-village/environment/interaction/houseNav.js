@@ -17,7 +17,9 @@ export const WALLS = [
   { x0: -X - T, z0: -T, x1: -DOOR_HALF, z1: T },   // depan, sisi kiri pintu
   { x0: DOOR_HALF, z0: -T, x1: X + T, z1: T },     // depan, sisi kanan pintu
   { x0: -X - T, z0: -d - T, x1: X + T, z1: -d + T }, // belakang (jendela tidak dilewati: bukaannya di atas 1,1 m)
-  { x0: -X - T, z0: -d - T, x1: -X + T, z1: T },   // kiri (pintu kecil ke ruang bawah tanah tertutup)
+  // kiri: lubang pintu basement (z dari hiddenDoor) tidak termasuk; ditutup lagi oleh daun saat tertutup
+  { x0: -X - T, z0: -d - T, x1: -X + T, z1: HOUSE.hiddenDoor.z - HOUSE.hiddenDoor.w / 2 },
+  { x0: -X - T, z0: HOUSE.hiddenDoor.z + HOUSE.hiddenDoor.w / 2, x1: -X + T, z1: T },
   { x0: X - T, z0: -d - T, x1: X + T, z1: T },     // kanan
 ];
 
@@ -37,16 +39,21 @@ export function furnitureMeshes(root) {
  * Bangun grid. Pintu depan dibaca dari sudut pivotnya: tertutup = rintangan, terbuka = bukaan.
  * Pivot dilepas sementara saat membaca perabot agar daun pintu tidak ikut sebagai perabot.
  */
-export function buildHouseNav(house, { cell = 0.2, radius = 0.3, doorPivot = house.doors.front } = {}) {
+export function buildHouseNav(house, { cell = 0.2, radius = 0.3, doorPivot = house.doors.front, basementPivot = house.doors.hidden } = {}) {
   // margin 0: peta pencarian (plan) sama dengan peta tubuh (body). Dengan margin > 0 jalur bisa menyusuri tepi
   // dinding yang tidak lolos pemeriksaan segmen karakter, lalu karakter dianggap terblokir.
   const grid = new NavGrid(NAV_BOUNDS, { cell, radius, margin: 0 });
   const root = houseRoot(house); // ambil dulu: saat pivot dilepas, pivot.parent menjadi null
   root.remove(doorPivot);
+  root.remove(basementPivot);
   for (const m of furnitureMeshes(root)) grid.addObject(m, { yMin: Y_MIN, yMax: Y_MAX });
   root.add(doorPivot);
+  root.add(basementPivot);
   for (const r of WALLS) grid.addBox(r.x0, r.z0, r.x1, r.z1);
   const closed = Math.abs(doorPivot.rotation.y) < 0.05;
   if (closed) grid.addBox(-DOOR_HALF, -T, DOOR_HALF, T); // daun tertutup menutup bukaan
-  return { grid, doorClosed: closed };
+  const hd = HOUSE.hiddenDoor;
+  const basementClosed = Math.abs(basementPivot.rotation.y) < 0.05;
+  if (basementClosed) grid.addBox(-X - T, hd.z - hd.w / 2, -X + T, hd.z + hd.w / 2); // daun basement tertutup
+  return { grid, doorClosed: closed, basementClosed };
 }

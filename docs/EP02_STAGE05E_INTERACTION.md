@@ -25,7 +25,7 @@ Lingkup: rumah Ari. Lokasi lain (warung, pos ronda, sawah, sungai, jembatan, hut
 
 ## Verifikasi
 
-- `npm test`: **427/427 lulus** (sebelumnya 419 sebelum fase 4) (fase 1: 15 test, fase 2: 12 test, fase 3: 8 test).
+- `npm test`: **434/434 lulus** (termasuk fase 5) (sebelumnya 419 sebelum fase 4) (fase 1: 15 test, fase 2: 12 test, fase 3: 8 test).
 - Mutasi: rotasi pintu nol membuat dua test gagal (fase 1). Menghapus rintangan pintu tertutup membuat satu test navigasi gagal (fase 2). Setelah dikembalikan, semua lulus.
 - Browser sungguhan (`interaction.html`, Chromium dari paket npm): pintu, jendela, tirai, dan lampu bisa dikendalikan. Rute luar→dalam: `false` saat pintu tertutup, `true` saat terbuka. Tidak ada error di browser. Reset mengembalikan semua keadaan.
 - Tangkapan layar (`qc/ep02-stage05e/`): pintu tertutup dan terbuka dari luar; bagian dalam dinding belakang dengan tirai terbuka di luar tepi jendela.
@@ -75,3 +75,14 @@ Lingkup: rumah Ari. Lokasi lain (warung, pos ronda, sawah, sungai, jembatan, hut
 **Batasan verifikasi:** dari sudut depan, penanda etalase dan rak berada di belakang kanopi sehingga tidak bisa dibedakan dari visual. Dari atas, atap menutupi interior. Jadi penempatan per objek baru dibuktikan oleh rumus dan konvensi proyek, belum oleh tangkapan layar yang jelas.
 
 **Belum:** pengecekan visual per objek (perlu potongan atap atau kamera yang tidak terhalang), dan titik berdiri belum diuji dengan locomotion karakter.
+
+## Fase 5: pintu basement
+
+- `environment/interaction/basement.js`: membungkus pivot `house.doors.hidden` yang sudah ada di `house.js` (engsel di `(-6, _, -8,35)`, daun 1,1 m). Tidak ada pivot baru, tidak ada geometri baru. Arah bukaan ke dalam rumah (`dir = -1`).
+- `ari.pintu-basement`: tipe `door`, jangkauan 1,6 m, arah wajib menghadap -x dari dalam rumah, collision `door`.
+- `houseNav.js`: bukaan basement dimodelkan. Dinding kiri dipisah di lubang; daun tertutup menutupnya lagi.
+- `index.js`: basement terdaftar di `registerHouseInteractions`, dan ikut `dispose()`.
+- `tests/scenes/ep02Stage05e5.test.mjs`: 7 test (engsel tetap, arah bukaan, collision, jangkauan dan arah, navigasi, locomotion Ari, stabilitas mesh, cleanup). Mutasi pada nav membuat dua test gagal.
+- Preview: `qc/ep02-stage05e/05-basement-tertutup.png` dan `06-basement-terbuka.png`. Daun berubah posisi dan lubang terbuka.
+
+**Batasan:** tidak ada ruang basement atau tangga di geometri. Di balik lubang hanya kegelapan. Navigasi 2D tidak memeriksa tinggi kepala, padahal lubang hanya 1,7 m. Karakter dewasa bisa menabrak ambang jika benar-benar melewatinya.
