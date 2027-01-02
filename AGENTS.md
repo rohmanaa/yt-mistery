@@ -50,3 +50,4 @@ Baca sebelum mengerjakan prompt apa pun.
 - 01-01: Fase 6 langkah 2 diambil alih sesi chat ini atas perintah pemilik ("Kerjakan").
 - 01-01: docs/prompts/ dibuat sebagai sumber acuan tunggal prompt dan standar produksi (dokumentasi saja, tanpa perubahan kode). Baca docs/prompts/README.md dan rujuk standarnya di setiap prompt baru.
 - 01-01: Fase 6 langkah 2 (ambil & taruh) selesai PARTIAL: interaction/physical/pickup.js, pickup.html, docs/..._STEP2_QC.md; 457 test, 456 lulus, 1 todo (gait Lina). Menunggu penilaian pemilik; jangan mulai duduk/berdiri.
+- 02-01: Fase 6 langkah 2A (penghalusan gerak) PARTIAL: 467 test, 466 lulus, 1 todo. Usulan terpisah perbaikan sol Lina di Locomotion (belum diterapkan). Menunggu penilaian pemilik; jangan mulai duduk/berdiri.

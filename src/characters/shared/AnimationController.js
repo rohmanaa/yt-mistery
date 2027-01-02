@@ -159,7 +159,9 @@ export class AnimationController {
     rig.CharacterRoot.parent.updateMatrixWorld(true);
     const target = rig.Chest.worldToLocal(h.point.clone()).sub(rig.RightShoulder.position);
     const s = solveArm(target, this.ch.metrics?.ARM), q = new THREE.Quaternion();
-    rig.RightUpperArm.quaternion.slerp(q.setFromEuler(new THREE.Euler(...s.upper)), h.w);
+    q.setFromEuler(new THREE.Euler(...s.upper));
+    if (h.pole) swivelElbow(q, target, h.pole.clone().applyQuaternion(rig.Chest.getWorldQuaternion(new THREE.Quaternion()).invert()), this.ch.metrics.ARM.upper); // opsional
+    rig.RightUpperArm.quaternion.slerp(q, h.w);
     rig.RightForearm.quaternion.slerp(q.setFromEuler(new THREE.Euler(s.fore, 0, 0)), h.w);
     rig.RightHand.quaternion.slerp(q.setFromEuler(new THREE.Euler(0, h.twist, 0)), h.w);
   }
@@ -307,6 +309,7 @@ export class AnimationController {
     applyBook(this, pose, dt);
     applyProps(this, pose);
     pose.add('Spine', 0.95 * crouch + lean).add('Neck', -0.35 * crouch).move('Hips', 0, -1.2 * crouch, -0.3 * crouch);
+    this.bodyLayer?.(pose, dt); // lapisan badan interaksi; diterapkan sebelum IK kaki agar telapak tetap menapak
     loco.solveFeet(pose, dt);
     postureLayer(this, pose, dt);
     clearChin(pose, c);
@@ -360,6 +363,16 @@ function limitHead(pose, limit) {
     const sum = head[i] + neck[i];
     head[i] += Math.max(lo, Math.min(hi, sum)) - sum;
   });
+}
+
+/** Putar lengan atas pada garis bahu-target sampai siku mengarah ke `pole`; ujung lengan tidak berpindah. Ruang dada. */
+function swivelElbow(upper, target, pole, length) {
+  const axis = target.clone().normalize(), now = new THREE.Vector3(0, -length, 0).applyQuaternion(upper);
+  now.addScaledVector(axis, -now.dot(axis));
+  pole.addScaledVector(axis, -pole.dot(axis));
+  if (now.lengthSq() < 1e-6 || pole.lengthSq() < 1e-6) return;
+  const angle = Math.atan2(axis.dot(new THREE.Vector3().crossVectors(now, pole)), now.dot(pole));
+  upper.premultiply(new THREE.Quaternion().setFromAxisAngle(axis, angle));
 }
 
 function pressLayer(a, pose, dt) {

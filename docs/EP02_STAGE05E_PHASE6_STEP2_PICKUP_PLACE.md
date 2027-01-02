@@ -32,3 +32,6 @@ Foto dan video yang direkam hanya Ari dengan ember.
 - Uji tembus perabot hanya pada skenario demo (sampel verteks tiap 4 frame).
 - Langkah maju/mundur dekat perabot berupa pergeseran posisi dengan pijakan `standFeet`.
 - Gait jalan Lina (Stage 03) menenggelamkan telapak kaki ~4,3 cm, juga tanpa interaksi ini. Tidak diubah.
+
+## Pembaruan 2A
+Gerak badan, siku, pergelangan, dan pratinjau empat karakter: lihat `EP02_STAGE05E_PHASE6_STEP2A_REFINEMENT.md` (angka di sana menggantikan angka di atas).

@@ -45,6 +45,10 @@ const VIEWS = {
   depan: () => at(side() > 0 ? [V(-0.15, 1.5, -5.75), V(-1.2, 0.95, -4.4), 46] : [V(5.2, 1.7, -0.15), V(3.6, 0.8, -0.95), 50]),
   samping: () => at(side() > 0 ? [V(1.4, 1.3, -4.35), V(-1.1, 0.85, -4.35), 38] : [V(3.6, 1.35, -3.5), V(3.65, 0.75, -0.9), 38]),
   tigaperempat: () => at(side() > 0 ? [V(0.9, 2.1, -2.5), V(-1.2, 0.85, -4.4), 42] : [V(2.7, 1.75, -0.12), V(3.8, 0.7, -1.05), 52]),
+  /** Seluruh tubuh dari samping dekat karakter. */
+  penuh: () => { const p = actor.ch.object.position, yaw = actor.ch.object.rotation.y; const from = p.clone().add(V(Math.cos(yaw) * 2.6, 1.5, -Math.sin(yaw) * 2.6)); from.z = Math.min(from.z, -0.15); return [from, p.clone().add(V(0, 0.75, 0)), 44]; },
+  /** Badan dan kaki. */
+  kaki: () => { const p = actor.ch.object.position, yaw = actor.ch.object.rotation.y; const from = p.clone().add(V(Math.cos(yaw) * 1.7 + Math.sin(yaw) * 0.5, 0.75, -Math.sin(yaw) * 1.7 + Math.cos(yaw) * 0.5)); from.z = Math.min(from.z, -0.15); return [from, p.clone().add(V(0, 0.55, 0)), 44]; },
   badan: () => [V(1.0, 8.6, -0.1), V(0.9, 0.2, -3.0), 56],
   dekat: () => { const p = item.getWorldPosition(V()); return [p.clone().add(side() > 0 ? V(-0.55, 0.45, -0.45) : V(0.25, 0.5, -0.65)), p.add(V(0, 0.08, 0)), 44]; },
 };
