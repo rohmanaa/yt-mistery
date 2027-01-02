@@ -42,3 +42,20 @@ Penyebab: pembatas laju lutut di `Locomotion.solveFeet` memakai `Math.min(low, t
 - Foto dekat saat membawa sebagian tertutup kepala/lengan.
 - Kardus tidak direkam video. Hanya tangan kanan; rute manual.
 - FPS perangkat Android belum diukur. Penilaian pemilik belum ada.
+
+## Revisi 2: "masih kaku seperti robot" (penilaian pemilik)
+Penyebab terbesar: skenario ambil/taruh memakai `Locomotion` lama, bukan Natural Locomotion Stage 03.
+Sekarang `pickAndPlace` mengaktifkan `useNatural()`; maju dan mundur melangkah sungguhan, titik belok tidak berhenti penuh,
+pegas `inertia.js` pada tulang belakang, dada, leher, dan lengan bebas, ancang-ancang sebelum meraih, lintasan tangan melengkung, jeda diam dipangkas.
+
+| Teknik | Status |
+|---|---|
+| Gait control (tumit), foot locking, counter rotation | dipakai (Stage 03) |
+| Overlapping action, inertialization, kinetic chain | dipakai (pegas per sendi) |
+| Additive lean, anticipation, hand IK | dipakai |
+| Motion warping | sebagian: titik berdiri dan jongkok disesuaikan dengan target |
+| Stride warping, hang time, landing recovery, surface normal, active ragdoll | tidak relevan untuk ambil/taruh |
+
+Test: 467, 466 lulus, 0 gagal, 1 todo; ambang tidak diubah. Video: `qc/ep02-stage05e-natural/`.
+Angka pada tabel "Pengukuran" di atas berasal dari revisi 1.
+Masih kurang: tanpa jari; bagian membawa berjalan pelan dan panjang (rute manual memutar); menaruh lebih berupa bungkuk; FPS Android belum diukur. Status tetap PARTIAL sampai pemilik menilai videonya.

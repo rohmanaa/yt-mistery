@@ -11,7 +11,7 @@ export const FURNITURE = {
   kardusBesar: B(4.4, 0, -1.7, 5.4, 0.8, -0.7),
 };
 export const PLAN = {
-  from: new THREE.Vector3(-1.2, 0.94, -4.6), to: new THREE.Vector3(3.99, 0.56, -0.9),
+  from: new THREE.Vector3(-1.2, 0.94, -4.6), to: new THREE.Vector3(3.95, 0.56, -0.9),
   fromYaw: Math.PI, toYaw: Math.PI / 2,
   start: new THREE.Vector3(-0.2, 0, -2.2),
   approach: [new THREE.Vector3(-1.0, 0, -2.8)],

@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { createCharacter } from '../../../../../characters/CharacterFactory.js';
 import { palmPoint } from './handleContact.js';
+import { createInertia } from './inertia.js';
 import { bodyPose, wristTwist, chain, ease, REST } from './bodyMechanics.js';
 
 const V = (...a) => new THREE.Vector3(...a);
@@ -23,7 +24,7 @@ const PAD = 0.008; // jempol menonjol ~5 mm di luar bidang telapak
  */
 export const MANNERS = {
   ari: { look: 0.7, hesitate: 0.35, tempo: 1, bend: 0.42, shift: 1, twist: 1, flare: 0.6, tilt: 0.12 },
-  lina: { look: 0.9, hesitate: 0.7, tempo: 1.15, bend: 0.32, shift: 0.7, twist: 0.7, flare: 0.3, tilt: -0.16, extend: 0.76 },
+  lina: { look: 0.9, hesitate: 0.7, tempo: 1.15, bend: 0.32, shift: 0.7, twist: 0.7, flare: 0.3, tilt: -0.16, extend: 0.76, holdOut: 0.47, holdDrop: 0.57, holdAhead: 0.38, sink: 0.4 },
   father: { look: 0.4, hesitate: 0, tempo: 0.85, bend: 0.36, shift: 1.2, twist: 1.1, flare: 0.75, tilt: 0.03 },
   mother: { look: 0.6, hesitate: 0.15, tempo: 1.25, bend: 0.3, shift: 0.8, twist: 0.8, flare: 0.25, tilt: -0.1 },
 };
@@ -36,7 +37,7 @@ function shoulderAt(def, crouch, lean, manner = null) {
   if (!cache) probes.set(def, (cache = new Map()));
   const key = `${crouch}:${lean}:${manner ? manner.bend : 0}`;
   if (!cache.has(key)) {
-    const p = createCharacter(def);
+    const p = createCharacter(def).useNatural(); // bahu diukur dengan gait yang sama
     p.body.crouch = crouch; p.body.lean = lean;
     if (manner) p.bodyLayer = (pose) => bodyPose(pose, manner, FULL);
     for (let i = 0; i < 90; i++) p.update(1 / 60);
@@ -53,7 +54,7 @@ export function planStance(a, spot, yaw, size, manner = MANNERS[a.ch.name] ?? MA
   for (let i = 0; i <= 24; i++) {
     crouch = i / 10; lean = Math.round(1.25 * Math.max(0, crouch - 1) * 100) / 100; // lantai: membungkuk lebih dalam
     shoulder = shoulderAt(a.ch.def, crouch, lean, manner);
-    if (shoulder.y - height <= reach * 0.55) break;
+    if (shoulder.y - height <= reach * 0.55 && (spot.y > 0.7 || crouch >= (manner.sink ?? 0.6))) break; // tempat rendah: lutut ikut menekuk
   }
   // jarak bahu-genggam 0,78 jangkauan (3D, termasuk selisih menyamping), jadi siku selalu masih tertekuk
   const drop = shoulder.y - height, side = 0.05;
@@ -75,6 +76,7 @@ export function pickAndPlace(a, item, { to, fromYaw, toYaw, approach = [], route
   let state = 'IDLE', held = false, lock = 0, blend = 1, fall = null, done = false;
   const offset = V(), yawOffset = itemYaw - o.rotation.y, body = REST();
   a.bodyLayer = (pose) => bodyPose(pose, manner, body);
+  const inertia = createInertia(a.ch.rig);
   /** Rantai gerak ke tekukan penuh (k 0..1) atau kembali tegak (1..0), sekaligus jongkok menurut rencana. */
   const posture = (stance, k) => {
     Object.assign(body, chain(k));
@@ -100,8 +102,8 @@ export function pickAndPlace(a, item, { to, fromYaw, toYaw, approach = [], route
     a.hand.point.copy(point).add(axis.sub(palmPoint(a)));
     if (debug) Object.assign(debug, { target: point.clone(), palm: palmPoint(a) });
   };
-  const holdPoint = () => o.position.clone().addScaledVector(forwardOf(o.rotation.y), 0.36).addScaledVector(rightOf(o.rotation.y), 0.4)
-    .setY(shoulderAt(a.ch.def, 0, 0).y - a.ch.metrics.REACH * o.scale.x * 0.45);
+  const holdPoint = () => o.position.clone().addScaledVector(forwardOf(o.rotation.y), manner.holdAhead ?? 0.36).addScaledVector(rightOf(o.rotation.y), manner.holdOut ?? 0.4)
+    .setY(shoulderAt(a.ch.def, 0, 0).y - a.ch.metrics.REACH * o.scale.x * (manner.holdDrop ?? 0.45));
   /** Titik telapak yang menjaga benda tetap di atas tinggi `floor` selama di dekat perabot, ikut badan saat melangkah. */
   const clear = (floor) => holdPoint().setY(Math.max(holdPoint().y, floor + size.y * GRIP_HEIGHT + 0.07));
 
@@ -113,21 +115,35 @@ export function pickAndPlace(a, item, { to, fromYaw, toYaw, approach = [], route
   function* during(seconds, fn) {
     for (let t = 0; t < seconds;) { const dt = yield; t += dt; fn?.(smooth(t / seconds), dt); }
   }
-  function* walk(points) {
-    for (const p of points) {
-      if (held) { // berputar pelan di tempat dulu; berbelok cepat membuat benda di ujung lengan melesat
-        const from = o.rotation.y, turn = wrap(Math.atan2(p.x - o.position.x, p.z - o.position.z) - from);
-        yield* during(0.25 + Math.abs(turn) * 0.45, (k) => { a.heading = from + turn * k; aim(holdPoint()); });
-      }
-      a.loco.go(held ? 'slow' : 'walk', { x: p.x, z: p.z }); // membawa benda: pelan
+  /** Lewati titik-titik tanpa berhenti di tengah: titik berikutnya diambil sebelum badan mengerem. */
+  function* walk(points, mode = held ? 'slow' : 'walk') {
+    for (let n = 0; n < points.length; n++) {
+      const p = points[n], last = n === points.length - 1;
+      a.loco.go(last && !held && points.length > 1 ? 'slow' : mode, { x: p.x, z: p.z });
       let guard = 0;
-      do { yield; if (held) aim(holdPoint()); } while ((a.loco.moving || a.loco.speed > 0.02) && ++guard < 1500);
+      do {
+        yield; if (held) aim(holdPoint());
+        if (!last && Math.hypot(p.x - o.position.x, p.z - o.position.z) < 0.75) break;
+      } while (a.loco.busy && ++guard < 1500);
     }
   }
+  /** Melangkah mundur sungguhan (gait backWalk Stage 03) sambil tetap menghadap perabot. */
+  function* retreat(stance, each) {
+    a.loco.go('backWalk', { x: stance.position.x, z: stance.position.z });
+    for (let i = 0, t = 0; i < 400 && a.loco.busy; i++) { const dt = yield; t += dt ?? 0; each?.(smooth(t / 0.8)); }
+  }
+  /** Sisa selisih beberapa cm dari titik berdiri dirapikan halus sebagai pindah tumpuan. */
+  function* align(stance, hold) {
+    const start = o.position.clone();
+    yield* during(0.3, (k) => { o.position.x = THREE.MathUtils.lerp(start.x, stance.position.x, k); o.position.z = THREE.MathUtils.lerp(start.z, stance.position.z, k); a.loco.last.copy(o.position); hold?.(); });
+  }
+  /** Tunggu sampai kedua telapak menapak. */
+  function* planted() { for (let i = 0; i < 90 && (a.loco.busy || a.loco.feet.some((f) => f.step > 0 || f.swing)); i++) { yield; } }
   /** Titik 0,45 m di belakang titik berdiri: berputar dan berjalan dilakukan di sana, jauh dari perabot. */
   const back = (stance) => ({ ...stance, position: stance.position.clone().addScaledVector(forwardOf(stance.yaw), -0.45) });
   /** Hadap sekaligus melangkah lurus ke posisi, dengan gerak tangan opsional. */
   function* settle(stance, seconds = 0.45, hold = () => held && aim(holdPoint())) {
+    yield* planted();
     a.heading = stance.yaw;
     const start = o.position.clone();
     yield* during(seconds, (k) => { o.position.x = THREE.MathUtils.lerp(start.x, stance.position.x, k); o.position.z = THREE.MathUtils.lerp(start.z, stance.position.z, k); hold(k); });
@@ -140,24 +156,28 @@ export function pickAndPlace(a, item, { to, fromYaw, toYaw, approach = [], route
     set('LOOKING'); a.look(centre());
     yield* during(manner.look, (k) => { body.glance = k; body.weight = 0.3 * k; }); // mata dan kepala dulu, tumpuan mulai pindah
     set('APPROACHING');
-    yield* walk([...approach, back(pick).position]);
+    yield* walk([...approach, back(pick).position, pick.position.clone().lerp(back(pick).position, 0.45)]);
     set('PREPARING'); a.look(centre());
-    yield* settle(back(pick));
     // tangan sudah terangkat saat melangkah masuk, jadi tidak menyapu tepi meja
     const ready = gripOf(from).addScaledVector(rightOf(pick.yaw), 0.12).addScaledVector(forwardOf(pick.yaw), -0.08).addScaledVector(UP, 0.18);
-    yield* settle(pick, 0.7, (k) => { a.hand.w = Math.min(1, k * 2); aim(ready); });
+    a.loco.go('slow', { x: pick.position.x, z: pick.position.z }); // langkah terakhir sambil tangan sudah naik
+    for (let i = 0, t = 0; i < 400 && (a.loco.busy || t < 0.4); i++) { const dt = yield; t += dt ?? 0; a.hand.w = ease(t / 0.4); body.weight = ease(t / 0.45); aim(ready); }
+    a.hand.w = 1; a.heading = pick.yaw;
+    yield* planted();
+    yield* align(pick, () => aim(ready));
+    // anticipation: badan dan tangan menarik sedikit ke arah berlawanan sebelum meraih
+    yield* during(0.28 * T, (k) => { const s = Math.sin(Math.PI * k * 0.5); body.torso = -0.12 * s; aim(ready.clone().addScaledVector(forwardOf(pick.yaw), -0.07 * s).addScaledVector(UP, 0.03 * s)); });
     if (manner.hesitate) { yield* during(manner.hesitate, (k) => { body.torso = -0.18 * Math.sin(Math.PI * k); }); body.torso = 0; } // ragu: badan menarik diri sedikit
 
-    yield* during(0.45, () => aim(ready)); // kaki selesai menapak sebelum badan membungkuk
     set('REACHING');
     const grip = gripOf(from), out = rightOf(pick.yaw);
-    yield* during(1.15 * T, (k) => {
-      posture(pick, k); body.glance = 1 - k * 0.6;
+    yield* during(0.9 * T, (k) => {
+      posture(pick, k); body.torso -= 0.12 * (1 - ease(k / 0.35)); body.glance = 1 - k * 0.6;
       // antisipasi: datang dari sisi luar, baru masuk ke permukaan benda
-      aim(ready.clone().lerp(grip.clone().addScaledVector(out, 0.09 * (1 - smooth((k - 0.55) / 0.45))), ease((k - 0.2) / 0.8)));
+      aim(ready.clone().addScaledVector(forwardOf(pick.yaw), -0.07 * (1 - ease(k / 0.5))).lerp(grip.clone().addScaledVector(out, 0.09 * (1 - smooth((k - 0.55) / 0.45))), ease((k - 0.1) / 0.9)).addScaledVector(UP, 0.06 * Math.sin(Math.PI * k))); // lintasan melengkung
     });
     set('CONTACTING');
-    yield* during(0.3 * T, () => aim(grip));
+    yield* during(0.22 * T, () => aim(grip));
     set('GRIPPING');
     hand.attach(item); held = true;
     offset.copy(item.getWorldPosition(V())).sub(fromPalm()); blend = 0; carryYawOffset = yawOffset;
@@ -165,24 +185,27 @@ export function pickAndPlace(a, item, { to, fromYaw, toYaw, approach = [], route
 
     set('LIFTING');
     const rise = grip.clone().add(V(0, 0.1, 0));
-    yield* during(0.45 * T, (k) => aim(within(grip.clone().lerp(rise, k))));
-    yield* during(1.3 * T, (k) => { posture(pick, 1 - k); body.glance = 0.4 * (1 - k); aim(within(rise.clone().lerp(clear(from.y), k))); }); // panggul dan dada mengangkat, lengan mengikuti
+    yield* during(0.3 * T, (k) => aim(within(grip.clone().lerp(rise, k))));
+    yield* during((pick.crouch > 0.9 ? 1.4 : 0.95) * T, (k) => { posture(pick, 1 - k); body.glance = 0.4 * (1 - k); aim(within(rise.clone().lerp(clear(from.y), k).addScaledVector(forwardOf(pick.yaw), 0.16 * Math.sin(Math.PI * k)))); }); // busur ke depan, tidak melipat ke dada // panggul dan dada mengangkat, lengan mengikuti
     set('HOLDING'); a.look(null);
-    yield* during(0.35, () => aim(clear(from.y)));
+    yield* during(0.12, () => aim(clear(from.y)));
 
     set('MOVING');
-    yield* settle(back(pick), 0.7, () => aim(clear(from.y)));
-    yield* during(0.4, (k) => aim(clear(from.y).lerp(holdPoint(), k)));
-    yield* walk([...route, back(place).position]);
+    yield* retreat(back(pick), () => aim(clear(from.y)));
+    yield* during(0.9, (k) => aim(clear(from.y).lerp(holdPoint(), k)));
+    yield* walk([...route, back(place).position, place.position.clone().lerp(back(place).position, 0.45)]);
     a.look(to);
-    yield* settle(back(place));
     yield* during(0.4, (k) => aim(holdPoint().lerp(clear(to.y), k)));
-    yield* settle(place, 0.7, () => aim(clear(to.y)));
+    a.loco.go('slow', { x: place.position.x, z: place.position.z });
+    for (let i = 0; i < 400 && a.loco.busy; i++) { yield; aim(clear(to.y)); }
+    a.heading = place.yaw;
+    yield* planted();
+    yield* align(place, () => aim(clear(to.y)));
 
     set('LOWERING');
     const dest = gripOf(to), over = dest.clone().add(V(0, 0.1, 0)), start = clear(to.y);
-    yield* during(1.15 * T, (k) => { posture(place, k); body.glance = k; aim(start.clone().lerp(over, ease(k / 0.75))); });
-    yield* during(0.6 * T, (k) => { lock = k; aim(over.clone().lerp(dest, k)); });
+    yield* during(0.9 * T, (k) => { posture(place, k); body.glance = k; aim(within(start.clone().lerp(over, ease(k / 0.75)))); });
+    yield* during(0.45 * T, (k) => { lock = k; aim(within(over.clone().lerp(dest, k))); });
     yield* during(0.25 * T, () => { lock = 1; aim(dest); });
 
     set('RELEASING');
@@ -191,11 +214,11 @@ export function pickAndPlace(a, item, { to, fromYaw, toYaw, approach = [], route
     yield* during(0.35 * T, (k) => { a.hand.grip = 1 - k; aim(dest.clone().lerp(away, k)); });
 
     set('RECOVERING'); a.look(null);
-    yield* during(0.8 * T, (k) => { posture(place, 1 - k); body.glance = 1 - k; aim(within(away)); });
+    yield* during(0.65 * T, (k) => { posture(place, 1 - k); body.glance = 1 - k; aim(within(away)); });
     // tarik lengan ke posisi dekat badan (ikut melangkah mundur), baru dilepas
     const rest = () => holdPoint().setY(Math.max(holdPoint().y, away.y));
-    yield* settle(back(place), 0.9, (k) => aim(within(away.clone().lerp(rest(), k))));
-    yield* during(0.7 * T, (k) => { a.hand.w = 1 - k; });
+    yield* retreat(back(place), (k) => aim(within(away.clone().lerp(rest(), k))));
+    yield* during(0.45 * T, (k) => { a.hand.w = 1 - k; });
     a.hand.w = a.hand.grip = 0; a.body.crouch = a.body.lean = 0;
     a.handsFree = false; a.onCancel = null; a.bodyLayer = null; a.hand.pole = null; done = true;
     set('COMPLETE');
@@ -230,6 +253,7 @@ export function pickAndPlace(a, item, { to, fromYaw, toYaw, approach = [], route
     set('INTERRUPTED');
   }
 
+  if (!a.loco.profile) a.useNatural(); // gait natural Stage 03 wajib untuk interaksi ini
   a.handsFree = true;
   a.perform('Reaching', run());
   a.handsFree = true;
@@ -243,14 +267,16 @@ export function pickAndPlace(a, item, { to, fromYaw, toYaw, approach = [], route
     interrupt() { if (!done) a.cancel(); },
     update(dt) {
       // siku ke bawah-luar (solveHand, a.hand.pole) dan pergelangan menghadapkan telapak ke sisi benda
+      if (!done) { inertia(dt); a.ch.object.updateMatrixWorld(true); }
       const w = a.hand.w;
       if (w > 0.001 && !done) {
         const right = rightOf(o.rotation.y), face = right.clone().negate();
         (a.hand.pole ??= V()).copy(right).multiplyScalar(manner.flare).addScaledVector(UP, -1).addScaledVector(forwardOf(o.rotation.y), -0.25);
-        const wrist = () => { a.hand.twist = wristTwist(a.ch.rig, face); hand.rotation.set(0, a.hand.twist * w, 0); };
+        const before = a.hand.twist, limit = held ? 2.4 * dt : Math.PI; // pergelangan tidak menyentak saat membawa
+        const wrist = () => { a.hand.twist = before + THREE.MathUtils.clamp(wristTwist(a.ch.rig, face) - before, -limit, limit); hand.rotation.set(0, a.hand.twist * w, 0); };
         // bobot penuh: ulangi target -> IK sampai telapak tepat
         if (w > 0.999 && target) for (let i = 0; i < 4; i++) { wrist(); aim(target); a.solveHand(0); wrist(); }
-        else wrist();
+        else { a.solveHand(0); wrist(); }
         hand.updateWorldMatrix(true, true);
         if (debug && target) debug.palm = palmPoint(a);
       }
